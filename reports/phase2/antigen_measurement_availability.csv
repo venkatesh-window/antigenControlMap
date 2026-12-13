@@ -1,0 +1,8 @@
+dataset_accession,n_samples,CD19_measured_samples,CD22_measured_samples,MS4A1_measured_samples,CD79A_measured_samples,CD72_measured_samples,CD276_measured_samples
+DEPMAP_24Q4_PUBLIC,1673,1673,1673,1673,1673,1673,1673
+GSE153670,27,27,27,27,27,27,27
+GSE153697,4,4,4,4,4,4,4
+GSE191007,41,41,41,41,41,41,41
+GSE255306,2,2,2,2,2,2,2
+GSE283984,4,4,4,4,4,4,4
+GSE309375,7,7,7,7,7,7,7

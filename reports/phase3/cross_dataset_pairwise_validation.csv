@@ -1,0 +1,5 @@
+discovery_dataset,validation_dataset,common_genes,rank_consistency_spearman_rho,rank_consistency_p_value,directional_agreement_all_genes,top100_pos_overlap_count,top100_fdr_replicated_rate,cellgemma_training_overlap_risk
+GSE153670_PreCART19_BM,GSE191007_BCell_Lines,15678,0.22034102786523657,1.1202431939514725e-171,0.5801122592167368,0,0.08080808080808081,None (GSE153670/GSE191007/DepMap bulk RNA were not in CellGemma scRNA decoders)
+GSE153670_PreCART19_BM,DEPMAP_Lymphoid_Lines,16123,0.33952651977115983,0.0,0.6101221856974508,0,0.30303030303030304,None (GSE153670/GSE191007/DepMap bulk RNA were not in CellGemma scRNA decoders)
+GSE191007_BCell_Lines,DEPMAP_Lymphoid_Lines,16408,0.25589330392232057,1.3152623948945676e-243,0.5872745002437835,0,0.23232323232323232,None (GSE153670/GSE191007/DepMap bulk RNA were not in CellGemma scRNA decoders)
+GSE153697_CD19neg_vs_pos,GSE255306_REH_Resistant_vs_Parental,7164,0.08896687788120788,4.5632430679132494e-14,0.4765494137353434,0,,None (independent B-ALL relapse & REH resistance cohorts)

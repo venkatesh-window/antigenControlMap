@@ -59,3 +59,8 @@ temp/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Large genome-wide Phase 3 CSV dumps (regenerable via pipeline; keep lightweight summary reports)
+reports/phase3/de_tables/*.csv
+!reports/phase3/de_tables/de_contrasts_summary.csv
+reports/phase3/correlations/*_spearman_correlations.csv

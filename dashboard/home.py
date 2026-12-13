@@ -25,8 +25,9 @@ def render_home() -> None:
     )
 
     st.info(
-        "Current Implementation Stage: Phase 0 (Project Setup) and Phase 1 (Dataset Discovery and Verification). "
-        "Biological prediction modules, CellGemma inference, and drug scoring are planned for Phases 2-5 and are not active here."
+        "Current Implementation Stage: Phase 0 (Project Setup), Phase 1 (Dataset Discovery and Verification), "
+        "Phase 2 (Data Acquisition & Assay-Specific Preprocessing), and Phase 3 (Baseline Biological Analysis) are completed. "
+        "CellGemma inference, drug scoring, and predictive modeling are reserved for Phases 4-5."
     )
 
     # Lead Summary Metrics (computed from verified registry)
@@ -71,8 +72,8 @@ def render_home() -> None:
     st.markdown("---")
     st.subheader("Six-Pillar Computational Framework")
     st.caption(
-        "Each pillar below represents a planned modular pipeline under src/pillars/. "
-        "Current status reflects Phase 0 scaffolding and Phase 1 dataset verification only."
+        "Each pillar below represents a modular research pipeline under src/pillars/. "
+        "Phase 2 preprocessed cohorts and Phase 3 non-CellGemma baseline analyses are available in the sidebar pages."
     )
 
     pillars = cfg["pillars"]

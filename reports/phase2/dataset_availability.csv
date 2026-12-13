@@ -1,0 +1,14 @@
+dataset_key,registry_accession,suitability,category,processing_status,qc_passed,cd19_present,notes
+GSE191007,GSE191007,HIGH,bulk_expression,completed,True,True,"n_genes=46918, n_samples=41, missing_fraction=0.0"
+GSE153670,GSE153670,HIGH,bulk_expression,completed,True,True,"n_genes=19238, n_samples=27, missing_fraction=0.0"
+GSE255306,GSE255306,HIGH,bulk_expression,completed,True,True,"n_genes=61408, n_samples=2, missing_fraction=0.0"
+DEPMAP_24Q4_PUBLIC,DEPMAP_24Q4_PUBLIC,HIGH,bulk_expression,completed,True,True,"n_genes=19193, n_samples=1673, missing_fraction=0.0"
+GSE153697,GSE153697,HIGH,single_cell,completed,True,True,"n_cells_after_qc=2919, n_genes_after_qc=17516"
+GSE309375,GSE309375,HIGH,single_cell,completed,True,True,"n_cells_after_qc=25772, n_genes_after_qc=29278"
+GSE283984,GSE283984,MEDIUM,single_cell_citeseq,completed,True,True,"n_cells_after_qc=16909, n_genes_after_qc=27471"
+GSE130819,GSE130819,HIGH,perturbation_crispr,completed,True,,"{""short_term_genes"": 19112, ""long_term_genes"": 19112}"
+GSE190841,GSE190844,HIGH,perturbation_apa,completed,True,,
+DEPMAP_24Q4_CRISPR,DEPMAP_24Q4_PUBLIC,HIGH,perturbation_crispr,completed,True,,
+CCLE_PROTEOMICS_2020,CCLE_PROTEOMICS_2020,HIGH,protein_total,completed,True,True,"n_samples=375, n_proteins=12196, missing_fraction=0.268906"
+PXD016800,PXD016800,HIGH,protein_surface,completed,True,True,"n_samples=27, n_proteins=4705, missing_fraction=0.471681"
+HPA_ANTIGEN_PANEL,HPA_ANTIGEN_PANEL,HIGH,protein_and_tissue_reference,completed,True,,"{""annotated_genes"": 11, ""tissue_rna_consensus_rows"": 561, ""immune_cell_rna_rows"": 209, ""normal_ihc_protein_rows"": 1009}"

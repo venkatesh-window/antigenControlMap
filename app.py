@@ -1,4 +1,4 @@
-"""Streamlit entry point for CellGemma Antigen Control Map (Phase 0 & Phase 1)."""
+"""Streamlit entry point for CellGemma Antigen Control Map (Phases 0-3)."""
 
 from __future__ import annotations
 
@@ -36,6 +36,11 @@ def main() -> None:
         st.Page("dashboard/home.py", title="Overview & Six Pillars", default=True),
         st.Page("dashboard/pages/dataset_discovery_page.py", title="Dataset Registry & Discovery"),
         st.Page("dashboard/pages/pillar_coverage_page.py", title="Pillar & Measurement Matrix"),
+        st.Page("dashboard/pages/processed_datasets_page.py", title="Processed Datasets (Phase 2)"),
+        st.Page("dashboard/pages/cd19_expression_and_de_page.py", title="CD19 Expression & DE (Phase 3)"),
+        st.Page("dashboard/pages/regulators_and_pathways_page.py", title="Regulators & Pathways (Phase 3)"),
+        st.Page("dashboard/pages/multi_antigen_and_perturbation_page.py", title="Multi-Antigen & Perturbations"),
+        st.Page("dashboard/pages/cross_dataset_validation_page.py", title="Cross-Dataset Validation"),
         st.Page("dashboard/pages/cellgemma_compatibility_page.py", title="CellGemma Compatibility"),
         st.Page("dashboard/pages/limitations_and_sources_page.py", title="Sources & Scientific Limits"),
     ]

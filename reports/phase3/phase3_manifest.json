@@ -1,0 +1,35 @@
+{
+  "generated_at_utc": "2026-12-13T12:10:38Z",
+  "python_version": "3.12.10",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "executable": "C:\\Users\\gsven\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+  "random_seed": 42,
+  "cellgemma_inference_executed": false,
+  "figures": [
+    "C:\\Users\\gsven\\antigenControlMap\\reports\\phase3\\figures\\cd19_expression_distributions.png",
+    "C:\\Users\\gsven\\antigenControlMap\\reports\\phase3\\figures\\gse191007_cd19_cellline_heatmap.png",
+    "C:\\Users\\gsven\\antigenControlMap\\reports\\phase3\\figures\\gse153670_cd19_cr_vs_nr_violin.png",
+    "C:\\Users\\gsven\\antigenControlMap\\reports\\phase3\\figures\\gse191007_regulator_cd19_log2fc.png",
+    "C:\\Users\\gsven\\antigenControlMap\\reports\\phase3\\figures\\rna_vs_total_protein_concordance.png",
+    "C:\\Users\\gsven\\antigenControlMap\\reports\\phase3\\figures\\multi_antigen_cd19_correlation_heatmap.png"
+  ],
+  "corr_outputs": {
+    "GSE153670": {
+      "csv": "C:\\Users\\gsven\\antigenControlMap\\reports\\phase3\\correlations\\GSE153670_cd19_spearman_correlations.csv",
+      "n_genes_tested": 17321,
+      "fdr_lt_0_05": 74
+    },
+    "GSE191007": {
+      "csv": "C:\\Users\\gsven\\antigenControlMap\\reports\\phase3\\correlations\\GSE191007_cd19_spearman_correlations.csv",
+      "n_genes_tested": 33152,
+      "fdr_lt_0_05": 4328
+    },
+    "DEPMAP_lymphoid": {
+      "csv": "C:\\Users\\gsven\\antigenControlMap\\reports\\phase3\\correlations\\DEPMAP_lymphoid_cd19_spearman_correlations.csv",
+      "n_genes_tested": 17830,
+      "fdr_lt_0_05": 6943
+    },
+    "rna_to_total_protein": "C:\\Users\\gsven\\antigenControlMap\\reports\\phase3\\correlations\\depmap_rna_vs_ccle_total_protein_concordance.csv"
+  },
+  "de_summary_csv": "C:\\Users\\gsven\\antigenControlMap\\reports\\phase3\\de_tables\\de_contrasts_summary.csv"
+}

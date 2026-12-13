@@ -4,43 +4,45 @@
 
 **CellGemma Antigen Control Map** is an open-source, zero-budget computational oncology framework designed to investigate CAR-T target-antigen loss (starting with **CD19** in B-cell malignancies such as B-ALL), prioritize molecular regulators and candidate antigen-restoring compounds, and evaluate supporting RNA, protein, genetic, and healthy-tissue selectivity evidence.
 
-This architecture document distinguishes **currently implemented modules (Phase 0 and Phase 1)** from **planned computational modules (Phases 2–5)**.
+This architecture document distinguishes **currently implemented modules (Phases 0–3)** from **planned predictive modules (Phases 4–5)**.
 
 ## 2. Repository Structure
 
 ```text
 antigenControlMap/
-├── app.py                        # Streamlit multipage dashboard entry point
-├── requirements.txt              # Zero-budget CPU-only Phase 0-1 dependencies
+├── app.py                        # Streamlit multipage dashboard entry point (10 pages)
+├── requirements.txt              # Zero-budget CPU-only Phase 0-3 dependencies
 ├── README.md
 ├── LICENSE                       # MIT License
-├── .gitignore                    # Excludes .env, .venv/, data/raw/, data/processed/, weights
+├── .gitignore                    # Excludes .env, .venv/, data/raw/, data/processed/, multi-MB CSVs
 ├── .env.example                  # Sample environment variables (no secrets)
 ├── config/
 │   ├── project_config.yaml       # Six pillars, phases, antigen scope, suitability schema
 │   └── settings.py               # Environment-aware paths and polite NCBI settings
 ├── data/
 │   ├── raw/                      # Git-ignored local download target
-│   ├── processed/                # Git-ignored normalized intermediates (Phase 2+)
+│   ├── processed/                # Git-ignored normalized intermediates (Phase 2)
 │   ├── registry/                 # Git-tracked verified metadata catalog (CSV, JSON, MD)
 │   └── README.md
 ├── src/
 │   ├── data/
 │   │   ├── metadata_validator.py # Pydantic v2 schema + scientific verification invariants
 │   │   ├── dataset_registry.py   # Idempotent upsert, deduplication, CSV/JSON/MD export
-│   │   └── dataset_discovery.py  # Public API clients (GEO, HPA, PDC, DepMap, CELLxGENE)
-│   ├── preprocessing/            # Planned (Phase 2): pseudobulk, log1p, top-1000 ranking
-│   ├── baseline/                 # Planned (Phase 2): mean-shift & average-effect baselines
-│   ├── cellgemma/                # Planned (Phase 3): Stage 1 prompt + Stage 2 decoder
-│   ├── pillars/                  # Planned (Phases 2-5): Six modular pillar packages
+│   │   ├── dataset_discovery.py  # Public API clients (GEO, HPA, PDC, DepMap, CELLxGENE)
+│   │   └── *downloader*.py       # Resumable Phase 2 dataset downloaders & manifest manager
+│   ├── preprocessing/            # Implemented (Phase 2): assay-specific loaders, normalizers, QC
+│   ├── baseline/                 # Implemented (Phase 3): DE, correlations, GSEApy, perturbations
+│   ├── cellgemma/                # Planned (Phase 4+): Stage 1 prompt + Stage 2 decoder
+│   ├── pillars/                  # Planned (Phases 4-5): Six modular pillar packages
 │   └── visualization/
-│       └── registry_views.py     # Phase 0-1 metadata & pillar matrix tables
+│       ├── registry_views.py     # Phase 1 metadata & pillar matrix tables
+│       └── phase2_phase3_views.py# Phase 2 & Phase 3 Streamlit artifact loaders
 ├── dashboard/
 │   ├── home.py                   # Overview, research objective, phase tracker, 6 pillars
-│   └── pages/                    # Discovery, Pillar Matrix, CellGemma Audit, Limitations
-├── tests/                        # Automated unit and registry integrity tests
-├── docs/                         # Architecture, methodology, compatibility, development log
-└── reports/                      # Future evaluation reports
+│   └── pages/                    # Discovery, Pillar Matrix, Phase 2 Explorer, Phase 3 Views, Limits
+├── tests/                        # Automated config, registry, Phase 2, Phase 3 & AppTest suite
+├── docs/                         # Architecture, methodologies, acquisition log, audit, dev log
+└── reports/                      # Phase 2 & Phase 3 evaluation outputs and figures
 ```
 
 ## 3. Implemented Data Pipeline (Phase 0 & Phase 1)

@@ -1,0 +1,8 @@
+dataset_accession,processed_samples,measurement_unit,cd19_state_distribution
+DEPMAP_24Q4_PUBLIC,1673,log2(TPM+1) CCLE/DepMap bulk RNA-seq,"{""antigen_intermediate"": 721, ""antigen_low"": 529, ""antigen_high"": 423}"
+GSE153670,27,log2(CPM+1) bulk RNA-seq,"{""CR"": 19, ""NR"": 8}"
+GSE153697,4,log2(CPM+1) scRNA pseudobulk,"{""CD19neg"": 2, ""CD19pos"": 2}"
+GSE191007,41,log2(CPM+1) bulk RNA-seq,"{""ROSA26 (control)"": 18, ""NUDT21"": 17, ""ZNF143"": 6}"
+GSE255306,2,log2(CPM+1) bulk RNA-seq,"{""resistant_CD19low_CD22low"": 1, ""parental_CD19high"": 1}"
+GSE283984,4,log2(CPM+1) CITE-seq RNA pseudobulk,"{""antigen_high"": 2, ""antigen_low"": 2}"
+GSE309375,7,log2(CPM+1) scRNA pseudobulk,"{""antigen_high"": 4, ""antigen_low"": 3}"

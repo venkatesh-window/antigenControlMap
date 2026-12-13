@@ -109,7 +109,7 @@ def render_sidebar_status(cfg: dict[str, Any], registry: DatasetRegistry | None)
             f"Target: {cfg['project']['initial_focus']['target_antigen']} | "
             f"Budget: INR {cfg['project']['budget_limit']}"
         )
-        st.caption("Phase 0 & Phase 1 active. Prediction modules (Phases 2-5) not yet active.")
+        st.caption("Phases 0-3 complete (discovery, preprocessing, baseline analysis). CellGemma inference (Phases 4-5) not yet active.")
         if registry is not None:
             stats = registry.compute_summary_stats()
             st.markdown("---")
