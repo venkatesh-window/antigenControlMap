@@ -1,0 +1,75 @@
+# Architecture Overview — CellGemma Antigen Control Map
+
+## 1. Purpose and Scope
+
+**CellGemma Antigen Control Map** is an open-source, zero-budget computational oncology framework designed to investigate CAR-T target-antigen loss (starting with **CD19** in B-cell malignancies such as B-ALL), prioritize molecular regulators and candidate antigen-restoring compounds, and evaluate supporting RNA, protein, genetic, and healthy-tissue selectivity evidence.
+
+This architecture document distinguishes **currently implemented modules (Phase 0 and Phase 1)** from **planned computational modules (Phases 2–5)**.
+
+## 2. Repository Structure
+
+```text
+antigenControlMap/
+├── app.py                        # Streamlit multipage dashboard entry point
+├── requirements.txt              # Zero-budget CPU-only Phase 0-1 dependencies
+├── README.md
+├── LICENSE                       # MIT License
+├── .gitignore                    # Excludes .env, .venv/, data/raw/, data/processed/, weights
+├── .env.example                  # Sample environment variables (no secrets)
+├── config/
+│   ├── project_config.yaml       # Six pillars, phases, antigen scope, suitability schema
+│   └── settings.py               # Environment-aware paths and polite NCBI settings
+├── data/
+│   ├── raw/                      # Git-ignored local download target
+│   ├── processed/                # Git-ignored normalized intermediates (Phase 2+)
+│   ├── registry/                 # Git-tracked verified metadata catalog (CSV, JSON, MD)
+│   └── README.md
+├── src/
+│   ├── data/
+│   │   ├── metadata_validator.py # Pydantic v2 schema + scientific verification invariants
+│   │   ├── dataset_registry.py   # Idempotent upsert, deduplication, CSV/JSON/MD export
+│   │   └── dataset_discovery.py  # Public API clients (GEO, HPA, PDC, DepMap, CELLxGENE)
+│   ├── preprocessing/            # Planned (Phase 2): pseudobulk, log1p, top-1000 ranking
+│   ├── baseline/                 # Planned (Phase 2): mean-shift & average-effect baselines
+│   ├── cellgemma/                # Planned (Phase 3): Stage 1 prompt + Stage 2 decoder
+│   ├── pillars/                  # Planned (Phases 2-5): Six modular pillar packages
+│   └── visualization/
+│       └── registry_views.py     # Phase 0-1 metadata & pillar matrix tables
+├── dashboard/
+│   ├── home.py                   # Overview, research objective, phase tracker, 6 pillars
+│   └── pages/                    # Discovery, Pillar Matrix, CellGemma Audit, Limitations
+├── tests/                        # Automated unit and registry integrity tests
+├── docs/                         # Architecture, methodology, compatibility, development log
+└── reports/                      # Future evaluation reports
+```
+
+## 3. Implemented Data Pipeline (Phase 0 & Phase 1)
+
+```text
+Public Repositories                Discovery Clients             Validation Gate               Verified Artifacts
+───────────────────                ─────────────────             ───────────────               ──────────────────
+NCBI GEO (E-utils + SOFT)  ───┐
+Human Protein Atlas (JSON) ───┼──▶ src/data/dataset_discovery ──▶ metadata_validator.py  ──▶ data/registry/
+CZ CELLxGENE (REST API)    ───┤    (retries, rate-limits,         (19 criteria, URL checks,      dataset_registry.json
+PDC / CPTAC (GraphQL)      ───┤     accession format checks)       HIGH requires VERIFIED +       dataset_registry.csv
+DepMap / Tahoe / TISCH2    ───┘                                    inspected fields, surface      dataset_summary.md
+(Catalog & Primary Studies)                                        protein guard, no synthetic)
+```
+
+### Key Architectural Invariants
+
+1. **No Unverified HIGH Suitability**: `DatasetRecord` enforces that `overall_suitability="HIGH"` cannot be assigned unless `verification_status="VERIFIED"` and `inspected_metadata_fields` is non-empty (blocking title/snippet-only classification).
+2. **Non-Interchangeable Measurement Separation**: `MeasurementCategory` strictly separates single-cell RNA, bulk RNA, total protein, surface protein (flow/CITE-seq ADT), genetic alterations (copy-number loss/mutations), drug-induced expression changes, and CRISPR perturbations.
+3. **Synthetic Isolation**: Unit test fixtures carry `is_synthetic_test_fixture=True` and are rejected by `DatasetRegistry(allow_synthetic=False)`.
+4. **Idempotent Re-Discovery**: `DatasetRegistry.upsert_many()` deduplicates by case-insensitive canonical accession.
+
+## 4. Planned Six-Pillar Pipeline (Phases 2–5)
+
+| Pillar | Module | Planned Role | Primary Verified Evidence Modalities |
+| --- | --- | --- | --- |
+| 1 | `src/pillars/pillar1_context` | Antigen-loss layer stratification & genetic irreversibility filter | Single-cell/bulk B-ALL RNA, DepMap CN/mutations |
+| 2 | `src/pillars/pillar2_regulators` | Virtual CRISPR screen + regulator-to-drug mapping + two-route scoring | Perturb-seq, Tahoe-100M, SciPlex 3, LINCS, ChEMBL |
+| 3 | `src/pillars/pillar3_protein` | RNA-to-protein concordance & RNA-blind mechanism flagging (e.g., SPPL3) | CITE-seq surface ADT, DepMap/CCLE total proteomics, PRIDE |
+| 4 | `src/pillars/pillar4_drug_risk` | Antigen Therapeutic Index & immunosuppressive/stress gene penalties | Human Protein Atlas healthy tissue expression, CellGemma predictions |
+| 5 | `src/pillars/pillar5_escape` | Secondary escape profiling for CD22, MS4A1 (CD20), CD79A, CD276 | Multi-antigen B-ALL relapse cohorts & CellGemma multi-gene outputs |
+| 6 | `src/pillars/pillar6_validation` | Held-out split checks, AntigenBench blind recovery, ablations | Published ground-truth chains, independent clinical cohorts |

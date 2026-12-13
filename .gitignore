@@ -1,0 +1,61 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*secret*
+*credentials*
+
+# Python virtual environments and caches
+.venv/
+venv/
+env/
+ENV/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Data directories (never commit raw or processed biological datasets)
+data/raw/
+data/processed/
+
+# Downloaded model weights and checkpoints
+models/
+weights/
+checkpoints/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.h5
+*.h5ad
+*.loom
+*.parquet
+*.feather
+*.gz
+*.tar
+*.zip
+
+# Temporary, scratch, and log files
+tmp/
+temp/
+*.tmp
+*.log
+*.bak
+*.swp
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
