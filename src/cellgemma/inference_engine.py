@@ -29,7 +29,7 @@ from src.cellgemma.output_parser import reconstruct_continuous_expression, valid
 from src.cellgemma.perturbation_adapter import build_perturbation_spec, load_or_fetch_kg_sentences
 from src.cellgemma.uncertainty import summarize_repeated_predictions
 from src.cloud.cloud_checkpoint import CheckpointManager
-from src.cloud.cloud_runtime import audit_phase5_runtime
+from src.cloud.cloud_runtime import PINNED_CELLGEMMA_REVISION, audit_phase5_runtime, audit_phase6_runtime
 
 PRIORITY_REGULATORS = ["ZNF143", "NUDT21", "PAX5", "SRSF3", "SPPL3"]
 ANTIGEN_GENES = ["CD19", "CD22", "MS4A1", "CD79A", "CD72", "CD276"]
@@ -845,6 +845,450 @@ def run_phase5_cellgemma_inference(
             f"| `{t['perturbation_id']}` | {t['perturbation_type']} | `{t['perturbation_target']}` | `{t['decoder']}` | {sm_flag} | `{sub_s}` |"
         )
     rep_md = p5_dir / "phase5_cellgemma_inference_report.md"
+    rep_md.write_text("\n".join(md_lines) + "\n", encoding="utf-8")
+
+    return {
+        "cellgemma_inference_executed": inference_executed,
+        "weights_downloaded": bool(load_info),
+        "executed_perturbations": executed_count,
+        "planned_perturbations": len(tasks),
+        "predictions_df": pred_df,
+        "predictions_csv": str(pred_csv),
+        "manifest": inf_manifest,
+        "manifest_json": str(manifest_p),
+        "decoder_compatibility": dec_compat,
+        "report_md": str(rep_md),
+    }
+
+
+PHASE6_VALID_STATUSES = {
+    "executed",
+    "skipped_hardware",
+    "skipped_model_incompatible",
+    "skipped_missing_input",
+    "failed_runtime",
+    "not_executed",
+}
+
+
+def convert_log2_baseline_to_log1p(baseline_log2: dict[str, float]) -> dict[str, float]:
+    """Convert log2(CPM/TPM+1) values to library-size-10k log1p scale matching CellGemma training."""
+    if not baseline_log2:
+        return {}
+    syms = [str(k).upper() for k in baseline_log2.keys()]
+    vals = np.array([max(0.0, float(v)) for v in baseline_log2.values()], dtype=np.float64)
+    linear = np.maximum(0.0, np.power(2.0, vals) - 1.0)
+    total = float(linear.sum())
+    if total <= 0.0 or not np.isfinite(total):
+        return {s: 0.0 for s in syms}
+    norm_10k = (linear / total) * 10000.0
+    log1p_vals = np.log1p(norm_10k)
+    return {s: float(v) for s, v in zip(syms, log1p_vals)}
+
+
+def run_phase6_cellgemma_inference(
+    *,
+    settings: AppSettings | None = None,
+    execute_model: bool = False,
+    allow_model_download: bool = False,
+    query_live_hf: bool = True,
+    fetch_decoder_jsons: bool = True,
+    genetic_decoder: str = "jurkat",
+    drug_decoder: str = "tahoe",
+    n_repeats: int = 3,
+    random_seed: int = 42,
+    models_cache_dir: Path | None = None,
+    checkpoint_dir: Path | None = None,
+    resume_from_checkpoint: bool = True,
+    model_revision: str = PINNED_CELLGEMMA_REVISION,
+) -> dict[str, Any]:
+    """Execute Phase 6 resource-gated & architecture-checked CellGemma inference with SHA-256 resume."""
+    cfg = settings or get_settings()
+    p6_dir = cfg.reports_dir / "phase6"
+    p6_dir.mkdir(parents=True, exist_ok=True)
+    ref_cg_dir = cfg.raw_data_dir / "reference" / "cellgemma"
+    dec_cache_dir = (models_cache_dir / "decoders") if models_cache_dir else (ref_cg_dir / "decoders")
+
+    np.random.seed(random_seed)
+    hw = audit_phase6_runtime(settings=cfg, save_report=True)
+    feas = hw["cellgemma_feasibility"]
+    p6_model_chk = hw.get("phase6_model_compatibility", {})
+
+    kg_cache = (models_cache_dir or ref_cg_dir) / "kg_sentences.json"
+    kg_map = load_or_fetch_kg_sentences(kg_cache, allow_download=bool(allow_model_download))
+
+    dec_compat = build_phase5_decoder_compatibility(
+        cache_dir=dec_cache_dir,
+        output_path=p6_dir / "phase6_decoder_compatibility.json",
+        query_live_hf=query_live_hf,
+        fetch_decoder_jsons=fetch_decoder_jsons,
+        kg_sentences_map=kg_map if kg_map else None,
+    )
+
+    tasks = build_phase5_perturbation_tasks(
+        settings=cfg,
+        genetic_decoder=genetic_decoder,
+        drug_decoder=drug_decoder,
+    )
+    raw_baseline_dict, baseline_source = _load_ball_baseline_expression_dict(cfg)
+    baseline_dict = convert_log2_baseline_to_log1p(raw_baseline_dict)
+    norm_mode = "log2_to_10k_log1p_aligned"
+
+    ckpt = CheckpointManager(
+        checkpoint_dir or (cfg.project_root / "checkpoints" / "phase6_cellgemma"),
+        random_seed=random_seed,
+    )
+
+    gemma4_ok = bool(p6_model_chk.get("gemma4_transformers_compatible", False))
+    raw_gpu_ok = bool(feas["bf16_supported"] or feas["quantized_4bit_supported"])
+    can_attempt = bool(execute_model and allow_model_download and raw_gpu_ok and gemma4_ok)
+
+    rows: list[dict[str, Any]] = []
+    executed_count = 0
+    inference_executed = False
+    load_info: dict[str, Any] = {}
+    status_reason = ""
+    now_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    if not can_attempt:
+        if feas.get("recommended_execution_mode") == "skipped_model_incompatible" or (hw.get("cuda_available") and not gemma4_ok):
+            row_status = "skipped_model_incompatible"
+            status_reason = str(p6_model_chk.get("gemma4_compatibility_note") or "Incompatible transformers for gemma4_text.")
+        elif not raw_gpu_ok and execute_model:
+            row_status = "skipped_hardware"
+            status_reason = f"Hardware gate blocked GPU inference: {feas['feasibility_note']}"
+        elif not raw_gpu_ok:
+            row_status = "skipped_hardware"
+            status_reason = f"Hardware gate blocked GPU inference: {feas['feasibility_note']}"
+        elif not execute_model:
+            row_status = "not_executed"
+            status_reason = "execute_model=False; CellGemma Stage 1+2 inference deferred to cloud GPU runtime."
+        else:
+            row_status = "skipped_hardware"
+            status_reason = "allow_model_download=False; 15.46 GB weights were not downloaded."
+
+        for t in tasks:
+            dec_spec = validate_decoder_name(t["decoder"])
+            smiles_ok = True if t["perturbation_type"] != "small_molecule" else bool(t.get("smiles"))
+            t_status = "skipped_missing_input" if not smiles_ok else row_status
+            for ag in ANTIGEN_GENES:
+                rows.append(
+                    {
+                        "perturbation_id": t["perturbation_id"],
+                        "perturbation_type": t["perturbation_type"],
+                        "perturbation_target": t["perturbation_target"],
+                        "drug_name": t["drug_name"],
+                        "smiles_verified": t.get("smiles") or "",
+                        "decoder": t["decoder"],
+                        "decoder_context": dec_spec.training_context,
+                        "is_out_of_context_for_ball": not dec_spec.is_b_all_matched,
+                        "target_antigen": ag,
+                        "execution_status": t_status,
+                        "predicted_expression": float("nan"),
+                        "predicted_log2_fc": float("nan"),
+                        "mean_global_baseline_lfc": float("nan"),
+                        "uncertainty_std": float("nan"),
+                        "sign_agreement_fraction": float("nan"),
+                        "n_repeats": 0,
+                        "input_data_id": baseline_source,
+                        "input_normalization_mode": norm_mode,
+                        "model_id": MODEL_ID,
+                        "model_revision": model_revision,
+                        "checkpoint_sha256": "",
+                        "executed_at_utc": now_utc,
+                        "status_note": status_reason,
+                    }
+                )
+    else:
+        import hashlib
+        import torch
+
+        torch.manual_seed(random_seed)
+        if torch.cuda.is_available():
+            torch.cuda.manual_seed_all(random_seed)
+
+        try:
+            model, tokenizer, load_info = load_cellgemma_stage1_model(
+                settings=cfg,
+                allow_download=True,
+                models_cache_dir=models_cache_dir,
+                model_revision=model_revision,
+            )
+            dec_cache: dict[str, Any] = {}
+
+            for t in tasks:
+                pid = t["perturbation_id"]
+                per_task_cache = ckpt.checkpoint_dir / f"{pid}.json"
+                if resume_from_checkpoint and ckpt.is_stage_valid(pid, verify_checksums=True) and per_task_cache.exists():
+                    cached_rows = json.loads(per_task_cache.read_text(encoding="utf-8"))
+                    rows.extend(cached_rows)
+                    if any(r.get("execution_status") == "executed" for r in cached_rows):
+                        executed_count += 1
+                        inference_executed = True
+                    continue
+
+                dec_name = t["decoder"]
+                dec_spec = validate_decoder_name(dec_name)
+                if dec_name not in dec_cache:
+                    dec_cache[dec_name] = load_expression_decoder(
+                        dec_name,
+                        cache_dir=dec_cache_dir,
+                        allow_download=True,
+                        model_revision=model_revision,
+                    )
+                bundle = dec_cache[dec_name]
+
+                spec = build_perturbation_spec(
+                    perturbation_type=t["perturbation_type"],
+                    target_or_name=t.get("drug_name") or t["perturbation_target"],
+                    smiles=t.get("smiles"),
+                    concentration=t.get("concentration") or "0.5 uM",
+                    kg_sentences=kg_map,
+                )
+                task_rows: list[dict[str, Any]] = []
+                if not spec["supported"]:
+                    for ag in ANTIGEN_GENES:
+                        task_rows.append(
+                            {
+                                "perturbation_id": pid,
+                                "perturbation_type": t["perturbation_type"],
+                                "perturbation_target": t["perturbation_target"],
+                                "drug_name": t["drug_name"],
+                                "smiles_verified": t.get("smiles") or "",
+                                "decoder": dec_name,
+                                "decoder_context": dec_spec.training_context,
+                                "is_out_of_context_for_ball": not dec_spec.is_b_all_matched,
+                                "target_antigen": ag,
+                                "execution_status": "skipped_missing_input",
+                                "predicted_expression": float("nan"),
+                                "predicted_log2_fc": float("nan"),
+                                "mean_global_baseline_lfc": float("nan"),
+                                "uncertainty_std": float("nan"),
+                                "sign_agreement_fraction": float("nan"),
+                                "n_repeats": 0,
+                                "input_data_id": baseline_source,
+                                "input_normalization_mode": norm_mode,
+                                "model_id": MODEL_ID,
+                                "model_revision": model_revision,
+                                "checkpoint_sha256": "",
+                                "executed_at_utc": now_utc,
+                                "status_note": str(spec["unsupported_reason"]),
+                            }
+                        )
+                    rows.extend(task_rows)
+                    per_task_cache.write_text(json.dumps(task_rows, indent=2), encoding="utf-8")
+                    ckpt.save_stage(pid, status="completed", outputs=[per_task_cache], notes="skipped_missing_input")
+                    continue
+
+                ctrl_vec, map_stats = align_expression_to_decoder_genes(baseline_dict, bundle.genes)
+                mean_base = compute_mean_global_baseline(ctrl_vec, bundle.genes, bundle.mean_deltas)
+                prompt = build_cellgemma_prompt(
+                    perturbation_text=spec["prompt_fragment"],
+                    genes=bundle.genes,
+                    ctrl_expr=ctrl_vec,
+                    baseline_expr=mean_base,
+                )
+                wrapped = wrap_gemma4_non_conversational_turn(prompt)
+                inputs = tokenizer(wrapped, return_tensors="pt", add_special_tokens=False).to(model.device)
+                eot_id = tokenizer.convert_tokens_to_ids("<turn|>")
+
+                lfc_runs: list[np.ndarray] = []
+                expr_runs: list[np.ndarray] = []
+                try:
+                    for _ in range(max(1, n_repeats)):
+                        with torch.no_grad():
+                            out_ids = model.generate(
+                                **inputs,
+                                max_new_tokens=8192,
+                                do_sample=True,
+                                temperature=0.7,
+                                pad_token_id=tokenizer.pad_token_id,
+                                eos_token_id=[tokenizer.eos_token_id, eot_id],
+                            )
+                        gen_txt = tokenizer.decode(
+                            out_ids[0, inputs["input_ids"].shape[1] :], skip_special_tokens=True
+                        ).strip()
+                        p_expr, lfc_vec, _ = reconstruct_continuous_expression(
+                            generated_text=gen_txt,
+                            genes=bundle.genes,
+                            ctrl_expr=ctrl_vec,
+                            baseline_expr=mean_base,
+                            decoder=bundle.decoder,
+                        )
+                        validate_stage1_stage2_outputs(
+                            predicted_expr=p_expr,
+                            predicted_lfc=lfc_vec,
+                            genes=bundle.genes,
+                            decoder_input_dim=bundle.decoder.input_dim,
+                            required_targets=ANTIGEN_GENES,
+                        )
+                        expr_runs.append(p_expr)
+                        lfc_runs.append(lfc_vec)
+                except Exception as run_exc:
+                    if "out of memory" in str(run_exc).lower() and torch.cuda.is_available():
+                        torch.cuda.empty_cache()
+                    for ag in ANTIGEN_GENES:
+                        task_rows.append(
+                            {
+                                "perturbation_id": pid,
+                                "perturbation_type": t["perturbation_type"],
+                                "perturbation_target": t["perturbation_target"],
+                                "drug_name": t["drug_name"],
+                                "smiles_verified": t.get("smiles") or "",
+                                "decoder": dec_name,
+                                "decoder_context": dec_spec.training_context,
+                                "is_out_of_context_for_ball": not dec_spec.is_b_all_matched,
+                                "target_antigen": ag,
+                                "execution_status": "failed_runtime",
+                                "predicted_expression": float("nan"),
+                                "predicted_log2_fc": float("nan"),
+                                "mean_global_baseline_lfc": float("nan"),
+                                "uncertainty_std": float("nan"),
+                                "sign_agreement_fraction": float("nan"),
+                                "n_repeats": len(lfc_runs),
+                                "input_data_id": baseline_source,
+                                "input_normalization_mode": norm_mode,
+                                "model_id": MODEL_ID,
+                                "model_revision": model_revision,
+                                "checkpoint_sha256": "",
+                                "executed_at_utc": now_utc,
+                                "status_note": f"{type(run_exc).__name__}: {run_exc}",
+                            }
+                        )
+                    # Do NOT overwrite any existing valid checkpoint with a failed run
+                    rows.extend(task_rows)
+                    continue
+
+                executed_count += 1
+                inference_executed = True
+                unc = summarize_repeated_predictions(lfc_runs, bundle.genes, ANTIGEN_GENES)
+                mean_expr_mat = np.mean(np.vstack(expr_runs), axis=0)
+                mean_delta_vec = mean_base - ctrl_vec
+                g2i = {g: i for i, g in enumerate(bundle.genes)}
+                for ag in ANTIGEN_GENES:
+                    u = unc[ag]
+                    pred_ex = float(mean_expr_mat[g2i[ag]]) if ag in g2i else float("nan")
+                    mg_lfc = float(mean_delta_vec[g2i[ag]]) if ag in g2i else float("nan")
+                    task_rows.append(
+                        {
+                            "perturbation_id": pid,
+                            "perturbation_type": t["perturbation_type"],
+                            "perturbation_target": t["perturbation_target"],
+                            "drug_name": t["drug_name"],
+                            "smiles_verified": t.get("smiles") or "",
+                            "decoder": dec_name,
+                            "decoder_context": dec_spec.training_context,
+                            "is_out_of_context_for_ball": not dec_spec.is_b_all_matched,
+                            "target_antigen": ag,
+                            "execution_status": "executed" if u["in_decoder_vocab"] else "skipped_missing_input",
+                            "predicted_expression": pred_ex,
+                            "predicted_log2_fc": u["mean_lfc"],
+                            "mean_global_baseline_lfc": mg_lfc,
+                            "uncertainty_std": u["std_lfc"],
+                            "sign_agreement_fraction": u["sign_agreement_fraction"],
+                            "n_repeats": u["n_repeats"],
+                            "input_data_id": baseline_source,
+                            "input_normalization_mode": norm_mode,
+                            "model_id": MODEL_ID,
+                            "model_revision": model_revision,
+                            "checkpoint_sha256": "",
+                            "executed_at_utc": now_utc,
+                            "status_note": f"OUT_OF_CONTEXT_FOR_B_ALL ({dec_name}); gene_coverage={map_stats['coverage_fraction']}",
+                        }
+                    )
+                payload_txt = json.dumps(task_rows, indent=2)
+                sha_hex = hashlib.sha256(payload_txt.encode("utf-8")).hexdigest()
+                for tr in task_rows:
+                    tr["checkpoint_sha256"] = sha_hex
+                per_task_cache.write_text(json.dumps(task_rows, indent=2), encoding="utf-8")
+                ckpt.save_stage(pid, status="completed", outputs=[per_task_cache], notes=f"executed sha256={sha_hex[:12]}")
+                rows.extend(task_rows)
+
+        except Exception as load_exc:
+            status_reason = f"{type(load_exc).__name__}: {load_exc}"
+            err_code = "skipped_model_incompatible" if ("incompatible" in status_reason.lower() or "gemma4" in status_reason.lower() or "config" in status_reason.lower()) else "failed_runtime"
+            if not rows:
+                for t in tasks:
+                    dec_spec = validate_decoder_name(t["decoder"])
+                    for ag in ANTIGEN_GENES:
+                        rows.append(
+                            {
+                                "perturbation_id": t["perturbation_id"],
+                                "perturbation_type": t["perturbation_type"],
+                                "perturbation_target": t["perturbation_target"],
+                                "drug_name": t["drug_name"],
+                                "smiles_verified": t.get("smiles") or "",
+                                "decoder": t["decoder"],
+                                "decoder_context": dec_spec.training_context,
+                                "is_out_of_context_for_ball": not dec_spec.is_b_all_matched,
+                                "target_antigen": ag,
+                                "execution_status": err_code,
+                                "predicted_expression": float("nan"),
+                                "predicted_log2_fc": float("nan"),
+                                "mean_global_baseline_lfc": float("nan"),
+                                "uncertainty_std": float("nan"),
+                                "sign_agreement_fraction": float("nan"),
+                                "n_repeats": 0,
+                                "input_data_id": baseline_source,
+                                "input_normalization_mode": norm_mode,
+                                "model_id": MODEL_ID,
+                                "model_revision": model_revision,
+                                "checkpoint_sha256": "",
+                                "executed_at_utc": now_utc,
+                                "status_note": status_reason,
+                            }
+                        )
+
+    pred_df = pd.DataFrame(rows)
+    assert set(pred_df["execution_status"].unique()).issubset(PHASE6_VALID_STATUSES)
+    pred_csv = p6_dir / "phase6_cellgemma_predictions.csv"
+    pred_df.to_csv(pred_csv, index=False)
+
+    inf_manifest = {
+        "generated_at_utc": now_utc,
+        "model_id": MODEL_ID,
+        "model_revision": model_revision,
+        "weights_downloaded": bool(load_info),
+        "cellgemma_inference_executed": inference_executed,
+        "executed_perturbations": executed_count,
+        "planned_perturbations": len(tasks),
+        "genetic_decoder": genetic_decoder,
+        "drug_decoder": drug_decoder,
+        "b_all_decoder_exists": False,
+        "baseline_input_id": baseline_source,
+        "input_normalization_mode": norm_mode,
+        "hardware_feasibility": feas,
+        "model_compatibility": p6_model_chk,
+        "load_info": load_info,
+        "status_note": status_reason or "Completed Phase 6 cloud CellGemma inference run.",
+    }
+    manifest_p = p6_dir / "phase6_cellgemma_manifest.json"
+    manifest_p.write_text(json.dumps(inf_manifest, indent=2) + "\n", encoding="utf-8")
+
+    md_lines = [
+        "# Phase 6 Cloud Execution & CellGemma Readiness Report",
+        "",
+        f"- **Generated UTC:** {now_utc}",
+        f"- **Model & Pinned Revision:** `{MODEL_ID}` @ `{model_revision}` (`Gemma4ForCausalLM`, `gemma4_text`, `transformers >= 5.18.0` required)",
+        f"- **Platform:** `{hw['platform_detected']}` | **CUDA GPU:** `{hw['cuda_available']}` ({hw.get('gpu_name') or 'None'}) | **RAM:** `{hw.get('system_ram_total_gb')} GB` | **Free Disk:** `{hw.get('disk_free_gb')} GB`",
+        f"- **Weights Downloaded:** `{bool(load_info)}` | **Inference Executed:** `{inference_executed}`",
+        f"- **Executed / Planned Perturbations:** `{executed_count} / {len(tasks)}` (`6` genetic KDs, `7` SMILES compounds)",
+        f"- **Out-of-Context Decoders:** genetic=`{genetic_decoder}` (T-ALL CRISPRi), drug=`{drug_decoder}` (solid tumors); `b_all_decoder_exists=False`",
+        f"- **Input Scale Alignment:** `{norm_mode}` on `{baseline_source}`",
+        f"- **Execution / Gate Note:** {inf_manifest['status_note']}",
+        "",
+        "## Perturbation-Level Execution Table",
+        "",
+        "| Perturbation ID | Type | Target | Decoder (Out-of-Context) | SMILES Valid | Execution Status |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
+    for t in tasks:
+        sub_s = pred_df[pred_df["perturbation_id"] == t["perturbation_id"]]["execution_status"].iloc[0]
+        sm_flag = "N/A (KG genetic)" if t["perturbation_type"] != "small_molecule" else str(bool(t.get("smiles")))
+        md_lines.append(
+            f"| `{t['perturbation_id']}` | {t['perturbation_type']} | `{t['perturbation_target']}` | `{t['decoder']}` | {sm_flag} | `{sub_s}` |"
+        )
+    rep_md = p6_dir / "phase6_cloud_execution_report.md"
     rep_md.write_text("\n".join(md_lines) + "\n", encoding="utf-8")
 
     return {

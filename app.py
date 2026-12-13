@@ -71,6 +71,18 @@ def main() -> None:
             st.Page("dashboard/pages/phase5_wetlab_protocol_page.py", title="Wet-Lab Validation Readiness"),
             st.Page("dashboard/pages/phase5_reproducibility_page.py", title="Phase 5 Reproducibility & Limits"),
         ],
+        "Phase 6: Translation & Independent Validation": [
+            st.Page("dashboard/pages/phase6_overview_page.py", title="Phase 6 Research Overview"),
+            st.Page("dashboard/pages/phase6_cloud_execution_page.py", title="Cloud Inference Execution"),
+            st.Page("dashboard/pages/phase6_prediction_validation_page.py", title="CellGemma Prediction Validation"),
+            st.Page("dashboard/pages/phase6_antigen_evidence_page.py", title="Antigen Restoration Evidence"),
+            st.Page("dashboard/pages/phase6_secondary_tradeoffs_page.py", title="Secondary Antigen Trade-offs"),
+            st.Page("dashboard/pages/phase6_drug_audit_page.py", title="Drug Evidence Audit"),
+            st.Page("dashboard/pages/phase6_independent_datasets_page.py", title="Independent Dataset Comparison"),
+            st.Page("dashboard/pages/phase6_six_pillar_page.py", title="Updated Six-Pillar Ranking"),
+            st.Page("dashboard/pages/phase6_manuscript_page.py", title="Research Manuscript Status"),
+            st.Page("dashboard/pages/phase6_reproducibility_page.py", title="Phase 6 Reproducibility"),
+        ],
     }
     nav = st.navigation(pages)
     nav.run()

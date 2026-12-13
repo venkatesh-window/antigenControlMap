@@ -4,7 +4,7 @@
 
 **CellGemma Antigen Control Map** is an open-source, zero-budget computational oncology framework designed to investigate CAR-T target-antigen loss (starting with **CD19** in B-cell malignancies such as B-ALL), prioritize molecular regulators and candidate antigen-restoring compounds, and evaluate supporting RNA, protein, genetic, and healthy-tissue selectivity evidence.
 
-This architecture document details **currently implemented modules (Phases 0–5)** and distinguishes executed CPU-feasible computations from cloud GPU CellGemma inference (`google/cellgemma-e4b`).
+This architecture document details **currently implemented modules (Phases 0–6)** and distinguishes executed CPU-feasible computations from cloud GPU CellGemma inference (`google/cellgemma-e4b`).
 
 ## 2. Repository Structure
 
@@ -13,7 +13,7 @@ antigenControlMap/
 ├── app.py                        # Streamlit multipage dashboard entry point (Phases 0-5)
 ├── requirements.txt              # Zero-budget CPU-only dependencies
 ├── requirements-cloud.txt        # Optional Colab/Kaggle GPU ML dependencies
-├── notebooks/                    # Phase 4 & Phase 5 Google Colab Free & Kaggle Notebooks Free workflows
+├── notebooks/                    # Phase 4-6 Google Colab Free & Kaggle Notebooks Free workflows
 ├── README.md
 ├── LICENSE                       # MIT License
 ├── .gitignore                    # Excludes .env, .venv/, data/raw/, data/processed/, multi-MB CSVs
@@ -21,6 +21,7 @@ antigenControlMap/
 ├── config/
 │   ├── project_config.yaml       # Six pillars, phases, antigen scope, suitability schema
 │   ├── phase5_config.yaml        # Phase 5 targets, GEO/DepMap CN/HPA scope, hardware gates
+│   ├── phase6_config.yaml        # Phase 6 pinned CellGemma SHA, Gemma4 gate, B-ALL/AbSeq & 7-tier drug audit
 │   └── settings.py               # Environment-aware paths and polite NCBI settings
 ├── data/
 │   ├── raw/                      # Git-ignored local download target
@@ -35,24 +36,25 @@ antigenControlMap/
 │   │   └── *downloader*.py       # Resumable Phase 2 dataset downloaders & manifest manager
 │   ├── preprocessing/            # Implemented (Phase 2): assay-specific loaders, normalizers, QC
 │   ├── baseline/                 # Implemented (Phase 3): DE, correlations, GSEApy, perturbations
-│   ├── cellgemma/                # Implemented (Phase 4-5): resource-gated compatibility, loader, inference engine, decoders
-│   ├── cloud/                    # Implemented (Phase 4-5): Colab/Kaggle adapters, runtime audit, SHA-256 checkpoints
+│   ├── cellgemma/                # Implemented (Phase 4-6): Gemma4 version gate, pinned SHA loader, log1p engine, decoders
+│   ├── cloud/                    # Implemented (Phase 4-6): Colab/Kaggle adapters, Gemma4 runtime audit, SHA-256 checkpoints
 │   ├── genetics/                 # Implemented (Phase 5): DepMap 24Q4 OmicsAbsoluteCNGene copy-number & alteration analyzer
 │   ├── safety/                   # Implemented (Phase 5): 20-gene Human Protein Atlas tissue, immune-cell & IHC expansion
-│   ├── validation/               # Implemented (Phase 5): independent B-ALL GEO validation & wet-lab protocol spec
-│   ├── drug_discovery/           # Implemented (Phase 4-5): free DGIdb/PubChem/ChEMBL registry & Phase 5 drug refinement
-│   ├── pillars/                  # Implemented (Phase 4-5): Pillars 1-6 + phase4_pipeline & phase5_pipeline orchestrators
+│   ├── validation/               # Implemented (Phase 5-6): B-ALL GEO expansion, AbSeq surfaceome, trade-offs & wet-lab protocol
+│   ├── drug_discovery/           # Implemented (Phase 4-6): free APIs, Phase 5 refinement & Phase 6 strict 7-tier audit
+│   ├── pillars/                  # Implemented (Phase 4-6): Pillars 1-6, phase4_pipeline, phase5_pipeline & phase6_consolidation
 │   └── visualization/
 │       ├── registry_views.py     # Phase 1 metadata & pillar matrix tables
 │       ├── phase2_phase3_views.py# Phase 2 & Phase 3 Streamlit artifact loaders
 │       ├── phase4_views.py       # Read-only Phase 4 CSV/JSON/PNG artifact loaders (never downloads weights)
-│       └── phase5_views.py       # Read-only Phase 5 CSV/JSON/PNG artifact loaders (never downloads weights)
+│       ├── phase5_views.py       # Read-only Phase 5 CSV/JSON/PNG artifact loaders (never downloads weights)
+│       └── phase6_views.py       # Read-only Phase 6 CSV/JSON/PNG/manuscript artifact loaders
 ├── dashboard/
 │   ├── home.py                   # Overview, research objective, phase tracker, 6 pillars
-│   └── pages/                    # Phases 0-5 multipage views (Discovery through Phase 5 Refinement)
-├── tests/                        # Automated config, registry, Phase 2, Phase 3, Phase 4 & Phase 5 tests
-├── docs/                         # Architecture, methodologies, Phase 4-5 guides, protocol, dev log
-└── reports/                      # Phase 2, Phase 3, Phase 4 & Phase 5 evaluation outputs and figures
+│   └── pages/                    # Phases 0-6 multipage views (Discovery through Phase 6 Manuscript & Translation)
+├── tests/                        # Automated unit & UI test suite across Phases 0-6
+├── docs/                         # Architecture, methodologies, Phase 6 research manuscript/methods/refs, dev log
+└── reports/                      # Phase 2, Phase 3, Phase 4, Phase 5 & Phase 6 evaluation outputs and figures
 ```
 
 ## 3. Implemented Data Pipeline (Phase 0 & Phase 1)

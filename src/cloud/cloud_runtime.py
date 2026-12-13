@@ -7,6 +7,7 @@ import importlib.metadata
 import json
 import os
 import platform
+import re
 import shutil
 import subprocess
 from datetime import datetime, timezone
@@ -16,6 +17,38 @@ from typing import Any
 import yaml
 
 from config.settings import PROJECT_ROOT, AppSettings, get_settings
+
+PINNED_CELLGEMMA_REVISION = "6212145e0131d3744171739ea5232afc6aaa7c76"
+MIN_TRANSFORMERS_FOR_GEMMA4 = "5.18.0"
+
+
+def _parse_version_tuple(version_str: str | None) -> tuple[int, ...]:
+    if not version_str:
+        return (0,)
+    nums = [int(m) for m in re.findall(r"\d+", version_str.split("+")[0])[:3]]
+    return tuple(nums) if nums else (0,)
+
+
+def check_gemma4_transformers_support() -> tuple[bool, str]:
+    """Verify whether installed transformers supports Gemma4ForCausalLM (gemma4_text >= 5.18.0)."""
+    tver = _get_package_version("transformers")
+    if tver is None:
+        return False, "transformers package is not installed (requires >=5.18.0 for gemma4_text)."
+    vt = _parse_version_tuple(tver)
+    req = _parse_version_tuple(MIN_TRANSFORMERS_FOR_GEMMA4)
+    if vt < req:
+        return (
+            False,
+            f"Installed transformers=={tver} is older than required >={MIN_TRANSFORMERS_FOR_GEMMA4} for gemma4_text / Gemma4ForCausalLM.",
+        )
+    try:
+        import transformers  # type: ignore[import-not-found]
+
+        if not hasattr(transformers, "Gemma4ForCausalLM"):
+            return False, f"transformers=={tver} lacks Gemma4ForCausalLM class required by google/cellgemma-e4b."
+    except Exception as exc:
+        return False, f"Failed inspecting installed transformers=={tver}: {type(exc).__name__}: {exc}"
+    return True, f"transformers=={tver} supports Gemma4ForCausalLM."
 
 
 def load_cloud_config(config_path: Path | None = None) -> dict[str, Any]:
@@ -268,3 +301,37 @@ def audit_phase5_runtime(
         out_path.write_text(json.dumps(base, indent=2) + "\n", encoding="utf-8")
 
     return base
+
+
+def audit_phase6_runtime(
+    *,
+    settings: AppSettings | None = None,
+    save_report: bool = True,
+) -> dict[str, Any]:
+    """Produce Phase 6 cloud readiness audit including Gemma4 transformers architecture verification."""
+    cfg = settings or get_settings()
+    report = audit_phase5_runtime(settings=cfg, save_report=False)
+    gemma4_ok, gemma4_note = check_gemma4_transformers_support()
+    feas = report["cellgemma_feasibility"]
+    feas["gemma4_transformers_compatible"] = gemma4_ok
+    feas["gemma4_compatibility_note"] = gemma4_note
+    if (feas["bf16_supported"] or feas["quantized_4bit_supported"]) and not gemma4_ok:
+        feas["bf16_supported"] = False
+        feas["quantized_4bit_supported"] = False
+        feas["recommended_execution_mode"] = "skipped_model_incompatible"
+        feas["feasibility_note"] = f"GPU detected but {gemma4_note}"
+
+    report["phase6_model_compatibility"] = {
+        "model_id": "google/cellgemma-e4b",
+        "pinned_revision": PINNED_CELLGEMMA_REVISION,
+        "required_architecture": "Gemma4ForCausalLM",
+        "required_model_type": "gemma4_text",
+        "min_transformers_version": MIN_TRANSFORMERS_FOR_GEMMA4,
+        "gemma4_transformers_compatible": gemma4_ok,
+        "gemma4_compatibility_note": gemma4_note,
+    }
+    if save_report:
+        out_path = cfg.reports_dir / "phase6" / "phase6_runtime_report.json"
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    return report

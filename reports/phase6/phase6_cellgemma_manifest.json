@@ -1,0 +1,33 @@
+{
+  "generated_at_utc": "2026-12-13T16:59:50Z",
+  "model_id": "google/cellgemma-e4b",
+  "model_revision": "6212145e0131d3744171739ea5232afc6aaa7c76",
+  "weights_downloaded": false,
+  "cellgemma_inference_executed": false,
+  "executed_perturbations": 0,
+  "planned_perturbations": 13,
+  "genetic_decoder": "jurkat",
+  "drug_decoder": "tahoe",
+  "b_all_decoder_exists": false,
+  "baseline_input_id": "GSE191007 BCP-ALL sgROSA control median (n=12)",
+  "input_normalization_mode": "log2_to_10k_log1p_aligned",
+  "hardware_feasibility": {
+    "bf16_supported": false,
+    "quantized_4bit_supported": false,
+    "recommended_execution_mode": "conventional_pillars_and_drug_discovery_only",
+    "feasibility_note": "CUDA GPU unavailable; transformers not installed",
+    "gemma4_transformers_compatible": false,
+    "gemma4_compatibility_note": "transformers package is not installed (requires >=5.18.0 for gemma4_text)."
+  },
+  "model_compatibility": {
+    "model_id": "google/cellgemma-e4b",
+    "pinned_revision": "6212145e0131d3744171739ea5232afc6aaa7c76",
+    "required_architecture": "Gemma4ForCausalLM",
+    "required_model_type": "gemma4_text",
+    "min_transformers_version": "5.18.0",
+    "gemma4_transformers_compatible": false,
+    "gemma4_compatibility_note": "transformers package is not installed (requires >=5.18.0 for gemma4_text)."
+  },
+  "load_info": {},
+  "status_note": "Hardware gate blocked GPU inference: CUDA GPU unavailable; transformers not installed"
+}

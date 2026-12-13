@@ -1,0 +1,119 @@
+# Phase 6: Cloud Execution Readiness, Independent Validation, Drug Audit & Manuscript Package
+
+random_seed: 42
+phase: "phase_6"
+project_name: "CellGemma Antigen Control Map — Phase 6"
+repository_url: "https://github.com/venkatesh-window/antigenControlMap"
+
+cellgemma:
+  model_id: "google/cellgemma-e4b"
+  pinned_revision: "6212145e0131d3744171739ea5232afc6aaa7c76"
+  architecture: "Gemma4ForCausalLM"
+  model_type: "gemma4_text"
+  min_transformers_version: "5.18.0"
+  bf16_weight_size_gb: 15.46
+  genetic_perturbations:
+    - "ZNF143"
+    - "NUDT21"
+    - "PAX5"
+    - "SRSF3"
+    - "SPPL3"
+    - "EBF1"
+  drug_perturbations:
+    - "Panobinostat"
+    - "Decitabine"
+    - "5-Azacytidine"
+    - "Tucidinostat"
+    - "Belinostat"
+    - "Tirabrutinib"
+    - "Fostamatinib"
+  default_genetic_decoder: "jurkat"
+  default_drug_decoder: "tahoe"
+  ball_decoder_available: false
+  valid_execution_statuses:
+    - "executed"
+    - "skipped_hardware"
+    - "skipped_model_incompatible"
+    - "skipped_missing_input"
+    - "failed_runtime"
+    - "not_executed"
+
+biological_panel:
+  primary_antigen: "CD19"
+  antigens:
+    - "CD19"
+    - "CD22"
+    - "CD79A"
+    - "CD72"
+    - "MS4A1"
+    - "CD276"
+  priority_regulators:
+    - "PAX5"
+    - "EBF1"
+    - "ZNF143"
+    - "NUDT21"
+    - "SRSF3"
+    - "SPPL3"
+    - "CD81"
+
+independent_cohorts:
+  phase5_cohorts:
+    - "GSE225754"
+    - "GSE78234"
+    - "GSE34880"
+    - "GSE304223"
+  phase6_expanded_cohorts:
+    - accession: "GSE212591"
+      pmid: "36380143"
+      role: "Azacitidine & Decitabine (72h) across 6 KMT2A-rearranged human ALL lines (n=54 RNA-seq)"
+      max_size_mb: 6.31
+      surface_protein_measured: false
+    - accession: "GSE169152"
+      pmid: ""
+      role: "10 uM Ibrutinib (BTKi) & Asparaginase (24h) in NALM6 and SEM B-ALL lines (n=24 RNA-seq)"
+      max_size_mb: 6.71
+      surface_protein_measured: false
+    - accession: "GSE176418"
+      pmid: "35759797"
+      role: "NALM-6 B-ALL cells exposed to CD19 CAR T-cells vs control T-cells (scRNA CAR-T escape)"
+      max_size_mb: 8.00
+      surface_protein_measured: false
+    - accession: "GSE302493"
+      pmid: ""
+      role: "Adult patient-derived BCP-ALL (PDLTC-CR/PDLTC-BV) single-cell RNA + AbSeq surface CD19/CD22/CD81"
+      max_size_mb: 11.69
+      surface_protein_measured: true
+    - accession: "GSE221273"
+      pmid: "37767562"
+      role: "Pharmacologic MALT1 inhibition (MI-2) vs DMSO across 12 human B-ALL lines (n=24 RNA-seq)"
+      max_size_mb: 2.68
+      surface_protein_measured: false
+
+drug_evidence_hierarchy:
+  - tier: 1
+    label: "Direct experimental CD19 surface restoration"
+  - tier: 2
+    label: "Direct experimental total-protein restoration"
+  - tier: 3
+    label: "Experimental CD19 RNA increase"
+  - tier: 4
+    label: "Computational perturbation prediction"
+  - tier: 5
+    label: "Mechanistic hypothesis"
+  - tier: 6
+    label: "Unsupported target association"
+  - tier: 7
+    label: "Disqualified safety concern"
+
+scoring:
+  surface_restoration_cap: 0.70
+  focus_compounds:
+    - "Panobinostat"
+    - "Decitabine"
+    - "5-Azacytidine"
+    - "Tucidinostat"
+    - "Belinostat"
+    - "Tirabrutinib"
+    - "Fostamatinib"
+    - "Imatinib"
+    - "Fludarabine"

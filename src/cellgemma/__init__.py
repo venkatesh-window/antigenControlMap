@@ -12,6 +12,7 @@ from src.cellgemma.decoder_registry import (
 from src.cellgemma.inference_engine import (
     run_cellgemma_perturbation_suite,
     run_phase5_cellgemma_inference,
+    run_phase6_cellgemma_inference,
 )
 
 __all__ = [
@@ -23,5 +24,6 @@ __all__ = [
     "run_cellgemma_perturbation_suite",
     "run_compatibility_audit",
     "run_phase5_cellgemma_inference",
+    "run_phase6_cellgemma_inference",
     "validate_decoder_name",
 ]

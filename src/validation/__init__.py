@@ -1,10 +1,18 @@
 """Phase 5 B-ALL independent validation and future wet-lab readiness protocol."""
 
 from src.validation.b_all_validation import PHASE5_BALL_COHORTS, run_b_all_independent_validation
+from src.validation.phase6_prediction_validation import (
+    PHASE6_EXPANDED_COHORTS,
+    run_phase6_independent_ball_analyses,
+    validate_cellgemma_predictions_against_ball,
+)
 from src.validation.wetlab_protocol import generate_wetlab_validation_protocol
 
 __all__ = [
     "PHASE5_BALL_COHORTS",
+    "PHASE6_EXPANDED_COHORTS",
     "generate_wetlab_validation_protocol",
     "run_b_all_independent_validation",
+    "run_phase6_independent_ball_analyses",
+    "validate_cellgemma_predictions_against_ball",
 ]

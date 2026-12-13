@@ -49,14 +49,16 @@ Build a modular, reproducible, open-access computational platform that integrate
 
 ```text
 antigenControlMap/
-├── app.py                        # Streamlit multipage dashboard entry point (Phases 0-5)
+├── app.py                        # Streamlit multipage dashboard entry point (Phases 0-6)
 ├── requirements.txt              # Zero-budget CPU-only dependencies
-├── requirements-cloud.txt        # Optional Colab/Kaggle GPU dependencies for CellGemma 4-bit inference
+├── requirements-cloud.txt        # Optional Colab/Kaggle GPU dependencies (transformers>=5.18.0 for gemma4_text)
 ├── notebooks/
 │   ├── phase4_colab.ipynb        # Phase 4 free cloud execution notebook (Google Colab Free + Drive sync)
 │   ├── phase4_kaggle.ipynb       # Phase 4 backup cloud execution notebook (Kaggle Notebooks Free)
 │   ├── phase5_colab.ipynb        # Phase 5 primary free cloud GPU notebook (CellGemma + B-ALL validation)
-│   └── phase5_kaggle.ipynb       # Phase 5 backup cloud notebook (Kaggle Notebooks Free)
+│   ├── phase5_kaggle.ipynb       # Phase 5 backup cloud notebook (Kaggle Notebooks Free)
+│   ├── phase6_colab.ipynb        # Phase 6 Gemma4-verified Colab notebook (pinned HF SHA + prediction validation)
+│   └── phase6_kaggle.ipynb       # Phase 6 Kaggle Notebooks Free equivalent
 ├── pyproject.toml                # Pytest configuration
 ├── LICENSE                       # MIT License
 ├── .gitignore                    # Excludes .env, .venv/, data/raw/, data/processed/, multi-MB dumps
@@ -64,6 +66,7 @@ antigenControlMap/
 ├── config/
 │   ├── project_config.yaml       # Project scope, 6 pillars, phases, suitability rules
 │   ├── phase5_config.yaml        # Phase 5 targets, GEO/DepMap CN/HPA scope, hardware gates
+│   ├── phase6_config.yaml        # Phase 6 pinned CellGemma revision, new GEO/AbSeq cohorts, 7-tier drug audit
 │   └── settings.py               # Environment-aware paths & NCBI settings
 ├── data/
 │   ├── raw/                      # Git-ignored raw dataset download directory + manifest
@@ -74,20 +77,20 @@ antigenControlMap/
 │   ├── data/                     # Metadata schema, registry, discovery, download managers
 │   ├── preprocessing/            # Phase 2 assay-specific loaders, normalizers, QC, antigen states
 │   ├── baseline/                 # Phase 3 DE, correlations, GSEApy pathways, perturbations, validation
-│   ├── cloud/                    # Phase 4-5 runtime hardware audit, Colab/Kaggle adapters, SHA-256 checkpoints
-│   ├── cellgemma/                # Resource-gated google/cellgemma-e4b compatibility, loader, inference engine, decoders
+│   ├── cloud/                    # Phase 4-6 runtime hardware audit, Gemma4 version check, Colab/Kaggle, SHA-256 checkpoints
+│   ├── cellgemma/                # Resource-gated google/cellgemma-e4b compatibility, loader (pinned SHA), log1p engine, decoders
 │   ├── genetics/                 # Phase 5 DepMap 24Q4 OmicsAbsoluteCNGene copy-number & alteration analyzer
 │   ├── safety/                   # Phase 5 20-gene Human Protein Atlas tissue, immune-cell & IHC safety audit
-│   ├── validation/               # Phase 5 independent B-ALL GEO validation & wet-lab protocol spec
-│   ├── pillars/                  # Six-pillar scoring modules, phase4_pipeline & phase5_pipeline orchestrators
-│   ├── drug_discovery/           # Free DGIdb/PubChem/ChEMBL/Tahoe-100M registry, safety & Phase 5 drug refinement
-│   └── visualization/            # Phase 1-5 table formatting & read-only Streamlit artifact loaders
+│   ├── validation/               # Phase 5-6 B-ALL GEO expansion, GSE302493 AbSeq surfaceome, trade-offs & wet-lab protocol
+│   ├── pillars/                  # Six-pillar scoring modules + phase4_pipeline, phase5_pipeline & phase6_consolidation
+│   ├── drug_discovery/           # Free DGIdb/PubChem/ChEMBL registry, Phase 5 refinement & Phase 6 strict 7-tier audit
+│   └── visualization/            # Phase 1-6 table formatting & read-only Streamlit artifact loaders
 ├── dashboard/
 │   ├── home.py                   # Overview, research objective, phase tracker, 6 pillars
-│   └── pages/                    # Phases 0-5 multipage views (Discovery through Phase 5 Refinement)
-├── tests/                        # Isolated synthetic unit, Phase 2, Phase 3, Phase 4 & Phase 5 tests
-├── docs/                         # Architecture, methodologies, acquisition log, CellGemma audit, dev log
-└── reports/                      # Phase 2, Phase 3, Phase 4 & Phase 5 summaries, CSVs, and figures
+│   └── pages/                    # Phases 0-6 multipage views (Discovery through Phase 6 Manuscript & Translation)
+├── tests/                        # Isolated synthetic unit & UI tests across Phases 0-6
+├── docs/                         # Architecture, methodologies, Phase 6 research manuscript/methods/refs, dev log
+└── reports/                      # Phase 2, Phase 3, Phase 4, Phase 5 & Phase 6 evaluation outputs and figures
 ```
 
 See [docs/architecture.md](docs/architecture.md) for the detailed pipeline architecture.
@@ -126,10 +129,11 @@ Start the research dashboard locally (no GPU required):
 streamlit run app.py
 ```
 
-The application opens at `http://localhost:8501` organized cleanly into three sidebar sections:
+The application opens at `http://localhost:8501` organized cleanly into four sidebar sections:
 - **Baseline Research (Phases 0-3):** Overview, Dataset Registry, Pillar Coverage Matrix, Processed Datasets (Phase 2), CD19 Expression & DE (Phase 3), Regulators & Pathways (Phase 3), Multi-Antigen & Perturbations, Cross-Dataset Validation, CellGemma Compatibility (Phase 1).
 - **Phase 4: Cloud, CellGemma & Six Pillars:** Cloud Execution & Runtime Status, CellGemma Compatibility, CellGemma Perturbation Results, Antigen-Loss Mechanism Analysis (Pillar 1), Regulator Discovery (Pillar 2), RNA-to-Protein Validation (Pillar 3), Safety and Selectivity (Pillar 4), Secondary Antigen Escape (Pillar 5), Independent Validation (Pillar 6), Drug Candidate Discovery, Integrated Candidate Ranking (with Sensitivity Analysis), Scientific Limitations.
 - **Phase 5: Cloud GPU, Validation & Refinement:** Phase 5 Overview, Live Cloud Runtime Status, CellGemma Inference Results, Decoder Compatibility, B-ALL Validation, Expanded HPA Safety Evidence, Copy-Number & Genetic Alterations, Refined Drug Candidates, Phase 5 Six-Pillar Comparison, Wet-Lab Validation Readiness, Phase 5 Reproducibility & Limitations.
+- **Phase 6: Translation & Independent Validation:** Phase 6 Research Overview, Cloud Inference Execution, CellGemma Prediction Validation, Antigen Restoration Evidence, Secondary Antigen Trade-offs, Drug Evidence Audit, Independent Dataset Comparison, Updated Six-Pillar Ranking, Research Manuscript Status, Phase 6 Reproducibility.
 
 ## 9. Running Dataset Discovery, Preprocessing, and Baseline Pipelines
 
@@ -164,14 +168,15 @@ To incrementally process only uncached datasets without re-running completed mat
 python -m src.preprocessing.preprocessing_pipeline --skip-existing
 ```
 
-### Run Phase 4 & Phase 5 CPU Pipelines (Pillars 1-6, CN/HPA/B-ALL Validation, Drug Refinement)
+### Run Phase 4, Phase 5 & Phase 6 CPU Pipelines
 
 ```bash
 python -m src.pillars.phase4_pipeline
 python -m src.pillars.phase5_pipeline
+python -m src.pillars.phase6_consolidation
 ```
 
-To execute full Phase 5 with free cloud GPUs (4-bit NF4 quantization when T4/P100 VRAM >= 11.5 GB and disk >= 22 GB are verified), open [notebooks/phase5_colab.ipynb](notebooks/phase5_colab.ipynb) on Google Colab Free or [notebooks/phase5_kaggle.ipynb](notebooks/phase5_kaggle.ipynb) on Kaggle Notebooks Free (see [docs/phase5_execution_guide.md](docs/phase5_execution_guide.md) and [docs/free_cloud_execution_guide.md](docs/free_cloud_execution_guide.md)).
+To execute genuine CellGemma 4-bit NF4 GPU inference (`google/cellgemma-e4b` @ pinned revision `6212145e0131d3744171739ea5232afc6aaa7c76`, requiring `transformers>=5.18.0`, T4/P100 VRAM >= 11.5 GB, and disk >= 22 GB), open [notebooks/phase6_colab.ipynb](notebooks/phase6_colab.ipynb) on Google Colab Free or [notebooks/phase6_kaggle.ipynb](notebooks/phase6_kaggle.ipynb) on Kaggle Notebooks Free (see [docs/phase5_execution_guide.md](docs/phase5_execution_guide.md) and [docs/free_cloud_execution_guide.md](docs/free_cloud_execution_guide.md)).
 
 ## 10. Dataset Sources Investigated
 
@@ -194,6 +199,7 @@ Every cataloged dataset is checked across **19 required metadata fields**, assig
 - **Phase 3 (Baseline Biological Analysis):** Completed across statistical DE, correlation, pathway enrichment, multi-antigen, perturbation, and cross-dataset validation (`reports/phase3/`, [docs/baseline_analysis_methodology.md](docs/baseline_analysis_methodology.md)).
 - **Phase 4 (Cloud-Based CellGemma Integration, Six-Pillar Evidence Synthesis & Drug Discovery):** Implemented across `src/cloud/`, `src/cellgemma/`, `src/pillars/`, `src/drug_discovery/`, and `notebooks/phase4_{colab,kaggle}.ipynb` (`reports/phase4/`, [docs/phase4_methodology.md](docs/phase4_methodology.md)). Pillars 1–6 and Free-API Drug Discovery ran completely on CPU; CellGemma (`google/cellgemma-e4b`) GPU inference was deferred locally (`cellgemma_inference_executed = false`, no weights downloaded locally).
 - **Phase 5 (Cloud GPU Readiness, B-ALL Validation, DepMap Copy-Number & Candidate Refinement):** Implemented across `src/genetics/`, `src/safety/`, `src/validation/`, Phase 5 `cellgemma`/`cloud`/`drug_discovery`/`pillars` modules, `notebooks/phase5_{colab,kaggle}.ipynb`, 11 Streamlit Phase 5 pages, [docs/phase5_methodology.md](docs/phase5_methodology.md), [docs/phase5_execution_guide.md](docs/phase5_execution_guide.md), and [docs/phase5_validation_protocol.md](docs/phase5_validation_protocol.md). CPU components (DepMap `OmicsAbsoluteCNGene` CN analysis, 20-gene HPA expansion, independent B-ALL GEO validation, drug candidate refinement, 6-pillar comparison, wet-lab protocol) execute locally; cloud GPU `google/cellgemma-e4b` inference remains hardware-gated for free Colab/Kaggle runtimes.
+- **Phase 6 (Execution Readiness, Expanded B-ALL/AbSeq Validation, 7-Tier Drug Audit & Manuscript Package):** Implemented across `src/validation/phase6_prediction_validation.py`, `src/drug_discovery/phase6_evidence_audit.py`, `src/pillars/phase6_consolidation.py`, `notebooks/phase6_{colab,kaggle}.ipynb`, 10 Streamlit Phase 6 pages, [docs/phase6_research_manuscript.md](docs/phase6_research_manuscript.md), [docs/phase6_supplementary_methods.md](docs/phase6_supplementary_methods.md), and [docs/phase6_references.md](docs/phase6_references.md). Expanded validation covered `GSE212591`, `GSE176418`, `GSE302493` (paired BD AbSeq `CD19:SJ25C1`/`CD22`/`CD81` across 42,999 BCP-ALL cells), `GSE221273`, and rejected corrupted `GSE169152`; CellGemma inference (`0/13`) remains deferred to free cloud GPU execution and wet-lab testing remains prospective.
 
 ## 13. Zero-Budget Constraints
 

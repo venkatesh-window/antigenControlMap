@@ -12,7 +12,11 @@ from torch import nn
 
 from config.settings import AppSettings, get_settings
 from src.cellgemma.decoder_registry import MODEL_ID, validate_decoder_name
-from src.cloud.cloud_runtime import audit_runtime_resources
+from src.cloud.cloud_runtime import (
+    PINNED_CELLGEMMA_REVISION,
+    audit_runtime_resources,
+    check_gemma4_transformers_support,
+)
 
 
 class ExpressionDecoder(nn.Module):
@@ -54,6 +58,7 @@ def load_expression_decoder(
     *,
     cache_dir: Path | None = None,
     allow_download: bool = False,
+    model_revision: str = PINNED_CELLGEMMA_REVISION,
 ) -> LoadedDecoderBundle:
     """Load named ExpressionDecoder (<= ~1 MB weights + mean_delta_global.json)."""
     spec = validate_decoder_name(decoder_name)
@@ -72,9 +77,30 @@ def load_expression_decoder(
             )
         from huggingface_hub import hf_hub_download  # type: ignore[import-not-found]
 
-        cfg_p = Path(hf_hub_download(MODEL_ID, f"decoders/{spec.name}/config.json", local_dir=str(cache_dir) if cache_dir else None))
-        w_p = Path(hf_hub_download(MODEL_ID, f"decoders/{spec.name}/model.safetensors", local_dir=str(cache_dir) if cache_dir else None))
-        d_p = Path(hf_hub_download(MODEL_ID, f"decoders/{spec.name}/mean_delta_global.json", local_dir=str(cache_dir) if cache_dir else None))
+        cfg_p = Path(
+            hf_hub_download(
+                MODEL_ID,
+                f"decoders/{spec.name}/config.json",
+                revision=model_revision,
+                local_dir=str(cache_dir) if cache_dir else None,
+            )
+        )
+        w_p = Path(
+            hf_hub_download(
+                MODEL_ID,
+                f"decoders/{spec.name}/model.safetensors",
+                revision=model_revision,
+                local_dir=str(cache_dir) if cache_dir else None,
+            )
+        )
+        d_p = Path(
+            hf_hub_download(
+                MODEL_ID,
+                f"decoders/{spec.name}/mean_delta_global.json",
+                revision=model_revision,
+                local_dir=str(cache_dir) if cache_dir else None,
+            )
+        )
 
     import safetensors.torch  # type: ignore[import-not-found]
 
@@ -97,8 +123,9 @@ def load_cellgemma_stage1_model(
     allow_download: bool = False,
     prefer_4bit: bool = True,
     models_cache_dir: Path | None = None,
+    model_revision: str = PINNED_CELLGEMMA_REVISION,
 ) -> tuple[Any, Any, dict[str, Any]]:
-    """Lazily load google/cellgemma-e4b ONLY when hardware and explicit permission checks pass."""
+    """Lazily load google/cellgemma-e4b ONLY when hardware, transformers>=5.18, and permission checks pass."""
     if not allow_download:
         raise PermissionError(
             "Refusing automatic download of 15.46 GB CellGemma weights (allow_download=False)."
@@ -111,10 +138,14 @@ def load_cellgemma_stage1_model(
             f"Hardware check blocked CellGemma model loading: {feas['feasibility_note']}"
         )
 
+    gemma4_ok, gemma4_note = check_gemma4_transformers_support()
+    if not gemma4_ok:
+        raise RuntimeError(f"Incompatible model architecture environment: {gemma4_note}")
+
     from transformers import AutoModelForCausalLM, AutoTokenizer  # type: ignore[import-not-found]
 
     cache_kw = {"cache_dir": str(models_cache_dir)} if models_cache_dir else {}
-    tokenizer = AutoTokenizer.from_pretrained(MODEL_ID, **cache_kw)
+    tokenizer = AutoTokenizer.from_pretrained(MODEL_ID, revision=model_revision, **cache_kw)
 
     use_4bit = bool(prefer_4bit and feas["quantized_4bit_supported"]) or (not feas["bf16_supported"] and feas["quantized_4bit_supported"])
     if use_4bit:
@@ -128,6 +159,7 @@ def load_cellgemma_stage1_model(
         )
         model = AutoModelForCausalLM.from_pretrained(
             MODEL_ID,
+            revision=model_revision,
             device_map="auto",
             quantization_config=bnb_cfg,
             **cache_kw,
@@ -136,6 +168,7 @@ def load_cellgemma_stage1_model(
     else:
         model = AutoModelForCausalLM.from_pretrained(
             MODEL_ID,
+            revision=model_revision,
             device_map="auto",
             dtype=torch.bfloat16,
             **cache_kw,
@@ -144,6 +177,7 @@ def load_cellgemma_stage1_model(
 
     load_info = {
         "model_id": MODEL_ID,
+        "model_revision": model_revision,
         "precision": precision,
         "gpu_name": hw.get("gpu_name"),
         "gpu_vram_gb": hw.get("gpu_vram_gb"),
