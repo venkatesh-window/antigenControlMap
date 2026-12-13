@@ -1,0 +1,59 @@
+# Phase 4 CellGemma integration, perturbation targets, and biological panel configuration.
+
+random_seed: 42
+project_name: "CellGemma Antigen Control Map — Phase 4"
+repository_url: "https://github.com/venkatesh-window/antigenControlMap"
+
+cellgemma:
+  model_id: "google/cellgemma-e4b"
+  base_model: "google/gemma-4-E4B-it"
+  license: "Apache-2.0"
+  architecture: "Gemma4ForCausalLM"
+  model_type: "gemma4_text"
+  gated: false
+  total_parameters: "8B (with Per-Layer Embeddings)"
+  effective_parameters: "4.5B"
+  context_length: 16384
+  vocab_size: 282240
+  safetensors_total_bytes: 15461140028
+  inference:
+    do_sample: true
+    temperature: 0.7
+    max_new_tokens: 8192
+    uncertainty_repeats: 3
+    default_genetic_decoder: "jurkat"
+    default_drug_decoder: "tahoe"
+  ball_decoder_exists: false
+
+biological_panel:
+  primary_antigen: "CD19"
+  secondary_antigens:
+    - "CD22"
+    - "MS4A1"
+    - "CD79A"
+    - "CD72"
+    - "CD276"
+  priority_regulators:
+    - "ZNF143"
+    - "NUDT21"
+    - "PAX5"
+    - "SRSF3"
+    - "SPPL3"
+  extended_context_regulators:
+    - "EBF1"
+    - "IKZF1"
+    - "TCF3"
+    - "CUL1"
+    - "CD81"
+    - "RHOA"
+    - "EZH2"
+    - "BTK"
+    - "SYK"
+
+drug_discovery:
+  enabled_public_apis:
+    - "DGIdb GraphQL (https://dgidb.org/api/graphql)"
+    - "PubChem PUG-REST (https://pubchem.ncbi.nlm.nih.gov/rest/pug)"
+    - "ChEMBL REST API (https://www.ebi.ac.uk/chembl/api/data)"
+    - "Tahoe-100M public metadata (data/raw/tahoe_100m/drug_metadata.parquet)"
+  require_experimental_cd19_proof_for_restoration_claim: true

@@ -1,4 +1,4 @@
-"""Streamlit entry point for CellGemma Antigen Control Map (Phases 0-3)."""
+"""Streamlit entry point for CellGemma Antigen Control Map (Phases 0-4)."""
 
 from __future__ import annotations
 
@@ -32,18 +32,33 @@ def main() -> None:
     registry, _ = load_verified_registry()
     render_sidebar_status(cfg, registry)
 
-    pages = [
-        st.Page("dashboard/home.py", title="Overview & Six Pillars", default=True),
-        st.Page("dashboard/pages/dataset_discovery_page.py", title="Dataset Registry & Discovery"),
-        st.Page("dashboard/pages/pillar_coverage_page.py", title="Pillar & Measurement Matrix"),
-        st.Page("dashboard/pages/processed_datasets_page.py", title="Processed Datasets (Phase 2)"),
-        st.Page("dashboard/pages/cd19_expression_and_de_page.py", title="CD19 Expression & DE (Phase 3)"),
-        st.Page("dashboard/pages/regulators_and_pathways_page.py", title="Regulators & Pathways (Phase 3)"),
-        st.Page("dashboard/pages/multi_antigen_and_perturbation_page.py", title="Multi-Antigen & Perturbations"),
-        st.Page("dashboard/pages/cross_dataset_validation_page.py", title="Cross-Dataset Validation"),
-        st.Page("dashboard/pages/cellgemma_compatibility_page.py", title="CellGemma Compatibility"),
-        st.Page("dashboard/pages/limitations_and_sources_page.py", title="Sources & Scientific Limits"),
-    ]
+    pages = {
+        "Baseline Research (Phases 0-3)": [
+            st.Page("dashboard/home.py", title="Overview & Six Pillars", default=True),
+            st.Page("dashboard/pages/dataset_discovery_page.py", title="Dataset Registry & Discovery"),
+            st.Page("dashboard/pages/pillar_coverage_page.py", title="Pillar & Measurement Matrix"),
+            st.Page("dashboard/pages/processed_datasets_page.py", title="Processed Datasets (Phase 2)"),
+            st.Page("dashboard/pages/cd19_expression_and_de_page.py", title="CD19 Expression & DE (Phase 3)"),
+            st.Page("dashboard/pages/regulators_and_pathways_page.py", title="Regulators & Pathways (Phase 3)"),
+            st.Page("dashboard/pages/multi_antigen_and_perturbation_page.py", title="Multi-Antigen & Perturbations"),
+            st.Page("dashboard/pages/cross_dataset_validation_page.py", title="Cross-Dataset Validation"),
+            st.Page("dashboard/pages/cellgemma_compatibility_page.py", title="CellGemma Compatibility (Phase 1)"),
+        ],
+        "Phase 4: Cloud, CellGemma & Six Pillars": [
+            st.Page("dashboard/pages/cloud_runtime_page.py", title="Cloud Execution & Runtime Status"),
+            st.Page("dashboard/pages/phase4_cellgemma_compat_page.py", title="CellGemma Compatibility"),
+            st.Page("dashboard/pages/cellgemma_perturbations_page.py", title="CellGemma Perturbation Results"),
+            st.Page("dashboard/pages/pillar1_mechanism_page.py", title="Antigen-Loss Mechanism Analysis"),
+            st.Page("dashboard/pages/pillar2_regulators_page.py", title="Regulator Discovery"),
+            st.Page("dashboard/pages/pillar3_protein_page.py", title="RNA-to-Protein Validation"),
+            st.Page("dashboard/pages/pillar4_safety_page.py", title="Safety and Selectivity"),
+            st.Page("dashboard/pages/pillar5_escape_page.py", title="Secondary Antigen Escape"),
+            st.Page("dashboard/pages/pillar6_validation_page.py", title="Independent Validation"),
+            st.Page("dashboard/pages/drug_discovery_page.py", title="Drug Candidate Discovery"),
+            st.Page("dashboard/pages/integrated_ranking_page.py", title="Integrated Candidate Ranking"),
+            st.Page("dashboard/pages/limitations_and_sources_page.py", title="Scientific Limitations"),
+        ],
+    }
     nav = st.navigation(pages)
     nav.run()
 

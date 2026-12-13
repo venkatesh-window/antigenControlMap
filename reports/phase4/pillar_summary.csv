@@ -1,0 +1,7 @@
+pillar,status,records_evaluated,primary_output_csv,key_limitation
+Pillar 1: Antigen-Loss Mechanism Discovery,Executed (CPU),7,reports/phase4/pillar1_mechanism_scores.csv,DepMap copy-number file (1.33 GB) excluded under zero-cost free-tier limit.
+Pillar 2: Regulator Discovery,Executed (CPU),21,reports/phase4/pillar2_regulator_scores.csv,CellGemma inference executed=False; RNA perturbation != proven protein restoration.
+Pillar 3: RNA-to-Protein Validation,Executed (CPU),27,reports/phase4/pillar3_protein_validation.csv,No paired perturbation surface-protein dataset (only baseline PXD016800 B-cell surfaceome & CCLE total proteome).
+Pillar 4: Biological Safety & Selectivity,Executed (CPU),27,reports/phase4/pillar4_safety_selectivity.csv,"Normal HPA expression and DepMap Chronos are preclinical risk screens, NOT clinical safety validation."
+Pillar 5: Secondary Antigen Escape,Executed (CPU),26,reports/phase4/pillar5_secondary_escape.csv,"GSE191007 tracks CD22/MS4A1/CD79A/CD72 RNA after ZNF143/NUDT21 KO, not surface protein kinetics."
+Pillar 6: Independent Validation & Reproducibility,Executed (CPU),20,reports/phase4/pillar6_validation.csv,"GSE153670 patient cohort is N=27 (CR=19, NR=8); GSE153697 represents N=1 donor; GSE255306 is n=1 vs 1."

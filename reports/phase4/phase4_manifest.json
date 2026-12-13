@@ -1,0 +1,98 @@
+{
+  "execution_timestamp_utc": "2026-12-13T14:25:01Z",
+  "git_commit": "d120a58921039722cc8994c897cb8b33edd9ebf2",
+  "cloud_platform": "local_cpu_or_workstation",
+  "hardware": {
+    "audited_at_utc": "2026-12-13T14:24:50Z",
+    "platform_detected": "local_cpu_or_workstation",
+    "os": "Windows-11-10.0.26300-SP0",
+    "python_version": "3.12.10",
+    "git_commit": "d120a58921039722cc8994c897cb8b33edd9ebf2",
+    "cpu_count": 12,
+    "system_ram_total_gb": 15.64,
+    "system_ram_available_gb": 4.88,
+    "disk_total_gb": 475.79,
+    "disk_free_gb": 189.41,
+    "cuda_available": false,
+    "gpu_count": 0,
+    "gpu_name": null,
+    "gpu_vram_gb": null,
+    "packages": {
+      "torch": "2.14.1+cpu",
+      "transformers": null,
+      "accelerate": null,
+      "safetensors": null,
+      "huggingface_hub": null,
+      "bitsandbytes": null,
+      "pandas": "3.0.5",
+      "scipy": "1.18.1"
+    },
+    "cellgemma_feasibility": {
+      "bf16_supported": false,
+      "quantized_4bit_supported": false,
+      "recommended_execution_mode": "conventional_pillars_and_drug_discovery_only",
+      "feasibility_note": "CUDA GPU unavailable; transformers not installed"
+    }
+  },
+  "random_seed": 42,
+  "model_identifier": "google/cellgemma-e4b",
+  "model_version_or_architecture": "Gemma4ForCausalLM (gemma4_text, 42 layers, 16,384 context, 282,240 vocab)",
+  "ball_decoder_exists": false,
+  "selected_decoders": {
+    "genetic_kd": "jurkat (T-ALL, OUT-OF-CONTEXT for B-ALL)",
+    "small_molecule": "tahoe (Pan-cancer solid tumor, OUT-OF-CONTEXT for B-ALL)"
+  },
+  "cellgemma_weights_downloaded": false,
+  "cellgemma_inference_executed": false,
+  "cellgemma_status_note": "execute_model=False; CellGemma Stage 1 inference deferred cleanly per cloud-execution policy.",
+  "perturbations_executed": 0,
+  "perturbations_planned": 13,
+  "dataset_input_audit": {
+    "all_required_present": true,
+    "all_processed_present": true,
+    "missing_processed_paths": []
+  },
+  "pillar_completion_status": {
+    "pillar1_mechanism": "completed",
+    "pillar2_regulator": "completed",
+    "pillar3_protein_validation": "completed",
+    "pillar4_safety_selectivity": "completed",
+    "pillar5_secondary_escape": "completed",
+    "pillar6_validation": "completed"
+  },
+  "drug_evidence_availability": {
+    "dgidb_status": 200,
+    "candidates_audited": 82,
+    "direct_experimental_ball_cd19_drug_proof": false,
+    "zero_interaction_regulators": [
+      "NUDT21",
+      "SRSF3",
+      "SPPL3",
+      "EBF1",
+      "CUL1"
+    ]
+  },
+  "outputs": {
+    "runtime_resource_report": "C:\\Users\\gsven\\antigenControlMap\\reports\\phase4\\runtime_resource_report.json",
+    "cellgemma_compatibility_report": "C:\\Users\\gsven\\antigenControlMap\\reports\\phase4\\cellgemma_compatibility_report.md",
+    "cellgemma_prediction_report": "C:\\Users\\gsven\\antigenControlMap\\reports\\phase4\\cellgemma_prediction_report.md",
+    "pillar_summary": "C:\\Users\\gsven\\antigenControlMap\\reports\\phase4\\pillar_summary.csv",
+    "integrated_candidate_ranking": "C:\\Users\\gsven\\antigenControlMap\\reports\\phase4\\integrated_candidate_ranking.csv",
+    "scoring_sensitivity_analysis": "C:\\Users\\gsven\\antigenControlMap\\reports\\phase4\\scoring_sensitivity_analysis.csv",
+    "drug_prioritisation_report": "C:\\Users\\gsven\\antigenControlMap\\reports\\phase4\\drug_prioritisation_report.md",
+    "figures": [
+      "C:\\Users\\gsven\\antigenControlMap\\reports\\phase4\\figures\\pillar1_mechanism_layers.png",
+      "C:\\Users\\gsven\\antigenControlMap\\reports\\phase4\\figures\\integrated_six_pillar_heatmap.png",
+      "C:\\Users\\gsven\\antigenControlMap\\reports\\phase4\\figures\\pillar4_safety_vs_efficacy_scatter.png",
+      "C:\\Users\\gsven\\antigenControlMap\\reports\\phase4\\figures\\pillar3_rna_total_surface_audit.png",
+      "C:\\Users\\gsven\\antigenControlMap\\reports\\phase4\\figures\\drug_discovery_dgidb_coverage.png"
+    ]
+  },
+  "known_limitations": [
+    "No B-ALL specific decoder exists in google/cellgemma-e4b (13 available decoders cover T-ALL Jurkat, K562, RPE1, HepG2, and pan-cancer solid-tumor cell lines).",
+    "CellGemma inference not executed on CPU-only / <16GB local RAM systems to respect zero-cost local hardware boundaries.",
+    "DepMap OmicsCNGene.csv (1.33 GB) skipped under free-tier storage limits; genetic copy-number deletion analysis incomplete.",
+    "Paired perturbation-to-cell-surface CD19 proteomics is absent across available public cohorts; RNA restoration != surface protein restoration.",
+    "All small-molecule drug candidates carry MECHANISTIC_HYPOTHESIS_ONLY status due to lack of experimental B-ALL drug-induced surface CD19 assays."
+  ]
+}

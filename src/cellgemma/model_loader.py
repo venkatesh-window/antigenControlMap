@@ -1,0 +1,153 @@
+"""Lazy PyTorch/Transformers CellGemma loader and official ExpressionDecoder architecture."""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import torch
+from torch import nn
+
+from config.settings import AppSettings, get_settings
+from src.cellgemma.decoder_registry import MODEL_ID, validate_decoder_name
+from src.cloud.cloud_runtime import audit_runtime_resources
+
+
+class ExpressionDecoder(nn.Module):
+    """Exact Stage 2 MLP decoder from google/cellgemma-e4b keeping baseline + delta >= 0."""
+
+    def __init__(self, input_dim: int, hidden_dims: list[int], max_exp_arg: float = 88.0) -> None:
+        super().__init__()
+        self.input_dim = input_dim
+        self.max_exp_arg = max_exp_arg
+        self.bn0 = nn.BatchNorm1d(input_dim + 1)
+        layers: list[nn.Module] = [self.bn0]
+        d = input_dim + 1
+        for h in hidden_dims:
+            layers += [nn.Linear(d, h), nn.ReLU()]
+            d = h
+        self.mlp = nn.Sequential(*layers, nn.Linear(d, 1))
+
+    def forward(self, features: torch.Tensor, control_expression: torch.Tensor) -> torch.Tensor:
+        eps, ctrl = 1e-6, control_expression.view(-1, 1)
+        x = self.mlp(torch.cat([features, ctrl], dim=1))
+        ctrl_safe = ctrl - torch.where(x >= 0, eps, -eps)
+        exp_term = (x / ctrl_safe).clamp(max=self.max_exp_arg)
+        neg_delta = ctrl_safe * (torch.exp(exp_term) - 1.0)
+        return torch.where(x > 0, x, neg_delta) + eps
+
+
+@dataclass
+class LoadedDecoderBundle:
+    """Loaded Stage 2 decoder weights + metadata."""
+
+    decoder_name: str
+    decoder: ExpressionDecoder
+    mean_deltas: dict[str, float]
+    genes: list[str]
+
+
+def load_expression_decoder(
+    decoder_name: str,
+    *,
+    cache_dir: Path | None = None,
+    allow_download: bool = False,
+) -> LoadedDecoderBundle:
+    """Load named ExpressionDecoder (<= ~1 MB weights + mean_delta_global.json)."""
+    spec = validate_decoder_name(decoder_name)
+    if cache_dir is not None:
+        local_dir = Path(cache_dir) / spec.name
+        cfg_p = local_dir / "config.json"
+        w_p = local_dir / "model.safetensors"
+        d_p = local_dir / "mean_delta_global.json"
+    else:
+        cfg_p = w_p = d_p = Path("__missing__")
+
+    if not (cfg_p.exists() and w_p.exists() and d_p.exists()):
+        if not allow_download:
+            raise FileNotFoundError(
+                f"Decoder {spec.name!r} artifacts not cached locally and allow_download=False."
+            )
+        from huggingface_hub import hf_hub_download  # type: ignore[import-not-found]
+
+        cfg_p = Path(hf_hub_download(MODEL_ID, f"decoders/{spec.name}/config.json", local_dir=str(cache_dir) if cache_dir else None))
+        w_p = Path(hf_hub_download(MODEL_ID, f"decoders/{spec.name}/model.safetensors", local_dir=str(cache_dir) if cache_dir else None))
+        d_p = Path(hf_hub_download(MODEL_ID, f"decoders/{spec.name}/mean_delta_global.json", local_dir=str(cache_dir) if cache_dir else None))
+
+    import safetensors.torch  # type: ignore[import-not-found]
+
+    cfg_json = json.loads(cfg_p.read_text(encoding="utf-8"))
+    mean_deltas = {str(k).upper(): float(v) for k, v in json.loads(d_p.read_text(encoding="utf-8")).items()}
+    decoder = ExpressionDecoder(cfg_json["input_dim"], list(cfg_json["hidden_dims"]))
+    decoder.load_state_dict(safetensors.torch.load_file(str(w_p)))
+    decoder.eval()
+    return LoadedDecoderBundle(
+        decoder_name=spec.name,
+        decoder=decoder,
+        mean_deltas=mean_deltas,
+        genes=sorted(mean_deltas.keys()),
+    )
+
+
+def load_cellgemma_stage1_model(
+    *,
+    settings: AppSettings | None = None,
+    allow_download: bool = False,
+    prefer_4bit: bool = True,
+    models_cache_dir: Path | None = None,
+) -> tuple[Any, Any, dict[str, Any]]:
+    """Lazily load google/cellgemma-e4b ONLY when hardware and explicit permission checks pass."""
+    if not allow_download:
+        raise PermissionError(
+            "Refusing automatic download of 15.46 GB CellGemma weights (allow_download=False)."
+        )
+
+    hw = audit_runtime_resources(settings=settings, save_report=False)
+    feas = hw["cellgemma_feasibility"]
+    if not (feas["bf16_supported"] or feas["quantized_4bit_supported"]):
+        raise RuntimeError(
+            f"Hardware check blocked CellGemma model loading: {feas['feasibility_note']}"
+        )
+
+    from transformers import AutoModelForCausalLM, AutoTokenizer  # type: ignore[import-not-found]
+
+    cache_kw = {"cache_dir": str(models_cache_dir)} if models_cache_dir else {}
+    tokenizer = AutoTokenizer.from_pretrained(MODEL_ID, **cache_kw)
+
+    use_4bit = bool(prefer_4bit and feas["quantized_4bit_supported"]) or (not feas["bf16_supported"] and feas["quantized_4bit_supported"])
+    if use_4bit:
+        from transformers import BitsAndBytesConfig  # type: ignore[import-not-found]
+
+        bnb_cfg = BitsAndBytesConfig(
+            load_in_4bit=True,
+            bnb_4bit_quant_type="nf4",
+            bnb_4bit_compute_dtype=torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16,
+            bnb_4bit_use_double_quant=True,
+        )
+        model = AutoModelForCausalLM.from_pretrained(
+            MODEL_ID,
+            device_map="auto",
+            quantization_config=bnb_cfg,
+            **cache_kw,
+        ).eval()
+        precision = "4bit_nf4"
+    else:
+        model = AutoModelForCausalLM.from_pretrained(
+            MODEL_ID,
+            device_map="auto",
+            dtype=torch.bfloat16,
+            **cache_kw,
+        ).eval()
+        precision = "bfloat16"
+
+    load_info = {
+        "model_id": MODEL_ID,
+        "precision": precision,
+        "gpu_name": hw.get("gpu_name"),
+        "gpu_vram_gb": hw.get("gpu_vram_gb"),
+        "transformers_version": hw["packages"].get("transformers"),
+        "torch_version": hw["packages"].get("torch"),
+    }
+    return model, tokenizer, load_info

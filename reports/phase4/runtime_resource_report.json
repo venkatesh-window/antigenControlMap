@@ -1,0 +1,32 @@
+{
+  "audited_at_utc": "2026-12-13T14:24:50Z",
+  "platform_detected": "local_cpu_or_workstation",
+  "os": "Windows-11-10.0.26300-SP0",
+  "python_version": "3.12.10",
+  "git_commit": "d120a58921039722cc8994c897cb8b33edd9ebf2",
+  "cpu_count": 12,
+  "system_ram_total_gb": 15.64,
+  "system_ram_available_gb": 4.88,
+  "disk_total_gb": 475.79,
+  "disk_free_gb": 189.41,
+  "cuda_available": false,
+  "gpu_count": 0,
+  "gpu_name": null,
+  "gpu_vram_gb": null,
+  "packages": {
+    "torch": "2.14.1+cpu",
+    "transformers": null,
+    "accelerate": null,
+    "safetensors": null,
+    "huggingface_hub": null,
+    "bitsandbytes": null,
+    "pandas": "3.0.5",
+    "scipy": "1.18.1"
+  },
+  "cellgemma_feasibility": {
+    "bf16_supported": false,
+    "quantized_4bit_supported": false,
+    "recommended_execution_mode": "conventional_pillars_and_drug_discovery_only",
+    "feasibility_note": "CUDA GPU unavailable; transformers not installed"
+  }
+}

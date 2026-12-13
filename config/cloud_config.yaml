@@ -1,0 +1,48 @@
+# Zero-budget cloud execution settings for Google Colab Free and Kaggle Notebooks Free.
+
+platforms:
+  primary: "google_colab_free"
+  secondary: "kaggle_notebooks_free"
+  local_role: "code_editing_git_dashboard_only"
+
+github:
+  repository_url: "https://github.com/venkatesh-window/antigenControlMap"
+  branch: "main"
+
+storage:
+  colab_drive_root: "/content/drive/MyDrive/antigenControlMap/phase4"
+  colab_temp_root: "/content/antigenControlMap/phase4"
+  kaggle_working_root: "/kaggle/working/antigenControlMap/phase4"
+  subdirectories:
+    - "data/raw"
+    - "data/processed"
+    - "models"
+    - "checkpoints"
+    - "logs"
+    - "reports"
+    - "figures"
+
+hardware_thresholds:
+  # Exact CellGemma BF16 weight footprint: 15,461,140,028 bytes across 3 shards (~15.46 GB)
+  bf16_weight_size_gb: 15.46
+  min_vram_gb_bf16: 22.0
+  min_vram_gb_4bit: 11.5
+  min_system_ram_gb_4bit: 12.0
+  min_free_disk_gb_for_download: 22.0
+
+checkpointing:
+  stages:
+    - "stage_01_hardware_audit"
+    - "stage_02_data_verification"
+    - "stage_03_cellgemma_compatibility"
+    - "stage_04_cellgemma_inference"
+    - "stage_05_six_pillars"
+    - "stage_06_drug_discovery"
+    - "stage_07_integrated_scoring"
+    - "stage_08_reports_and_manifest"
+
+free_tier_guardrails:
+  auto_download_model_weights: false
+  continue_without_cellgemma: true
+  max_data_file_size_mb: 550.0
+  request_timeout_seconds: 25

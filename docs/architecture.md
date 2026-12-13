@@ -4,14 +4,16 @@
 
 **CellGemma Antigen Control Map** is an open-source, zero-budget computational oncology framework designed to investigate CAR-T target-antigen loss (starting with **CD19** in B-cell malignancies such as B-ALL), prioritize molecular regulators and candidate antigen-restoring compounds, and evaluate supporting RNA, protein, genetic, and healthy-tissue selectivity evidence.
 
-This architecture document distinguishes **currently implemented modules (Phases 0–3)** from **planned predictive modules (Phases 4–5)**.
+This architecture document details **currently implemented modules (Phases 0–4)** and distinguishes executed CPU-feasible computations from cloud GPU CellGemma inference (`google/cellgemma-e4b`).
 
 ## 2. Repository Structure
 
 ```text
 antigenControlMap/
-├── app.py                        # Streamlit multipage dashboard entry point (10 pages)
-├── requirements.txt              # Zero-budget CPU-only Phase 0-3 dependencies
+├── app.py                        # Streamlit multipage dashboard entry point (Phases 0-4)
+├── requirements.txt              # Zero-budget CPU-only dependencies
+├── requirements-cloud.txt        # Optional Colab/Kaggle GPU ML dependencies
+├── notebooks/                    # Phase 4 Google Colab Free & Kaggle Notebooks Free workflows
 ├── README.md
 ├── LICENSE                       # MIT License
 ├── .gitignore                    # Excludes .env, .venv/, data/raw/, data/processed/, multi-MB CSVs
@@ -32,11 +34,14 @@ antigenControlMap/
 │   │   └── *downloader*.py       # Resumable Phase 2 dataset downloaders & manifest manager
 │   ├── preprocessing/            # Implemented (Phase 2): assay-specific loaders, normalizers, QC
 │   ├── baseline/                 # Implemented (Phase 3): DE, correlations, GSEApy, perturbations
-│   ├── cellgemma/                # Planned (Phase 4+): Stage 1 prompt + Stage 2 decoder
-│   ├── pillars/                  # Planned (Phases 4-5): Six modular pillar packages
+│   ├── cellgemma/                # Implemented (Phase 4): resource-gated compatibility, loader, prompts, decoders
+│   ├── cloud/                    # Implemented (Phase 4): Colab/Kaggle adapters, runtime audit, SHA-256 checkpoints
+│   ├── drug_discovery/           # Implemented (Phase 4): free DGIdb/PubChem/ChEMBL/Tahoe registry & safety ranking
+│   ├── pillars/                  # Implemented (Phase 4): Pillars 1-6 + integrated scoring + phase4_pipeline orchestrator
 │   └── visualization/
 │       ├── registry_views.py     # Phase 1 metadata & pillar matrix tables
-│       └── phase2_phase3_views.py# Phase 2 & Phase 3 Streamlit artifact loaders
+│       ├── phase2_phase3_views.py# Phase 2 & Phase 3 Streamlit artifact loaders
+│       └── phase4_views.py       # Read-only Phase 4 CSV/JSON/PNG artifact loaders (never downloads weights)
 ├── dashboard/
 │   ├── home.py                   # Overview, research objective, phase tracker, 6 pillars
 │   └── pages/                    # Discovery, Pillar Matrix, Phase 2 Explorer, Phase 3 Views, Limits

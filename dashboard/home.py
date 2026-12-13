@@ -25,9 +25,10 @@ def render_home() -> None:
     )
 
     st.info(
-        "Current Implementation Stage: Phase 0 (Project Setup), Phase 1 (Dataset Discovery and Verification), "
-        "Phase 2 (Data Acquisition & Assay-Specific Preprocessing), and Phase 3 (Baseline Biological Analysis) are completed. "
-        "CellGemma inference, drug scoring, and predictive modeling are reserved for Phases 4-5."
+        "Current Implementation Stage: Phases 0-3 (Baseline Setup, Verified Dataset Registry, Assay-Specific Preprocessing, "
+        "and Baseline Biological Analysis) and Phase 4 (Cloud Colab/Kaggle Infrastructure, Six-Pillar Evidence Framework, "
+        "INR 0 Public Drug Discovery, and Resource-Gated CellGemma Integration) are implemented. "
+        "Heavy GPU CellGemma inference runs cleanly on Google Colab Free / Kaggle Free and is safely skipped on local CPU."
     )
 
     # Lead Summary Metrics (computed from verified registry)
@@ -73,7 +74,7 @@ def render_home() -> None:
     st.subheader("Six-Pillar Computational Framework")
     st.caption(
         "Each pillar below represents a modular research pipeline under src/pillars/. "
-        "Phase 2 preprocessed cohorts and Phase 3 non-CellGemma baseline analyses are available in the sidebar pages."
+        "Phases 2-4 preprocessed cohorts, baseline analyses, six-pillar scoring tables, and drug hypotheses are available in the sidebar pages."
     )
 
     pillars = cfg["pillars"]

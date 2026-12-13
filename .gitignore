@@ -64,3 +64,7 @@ desktop.ini
 reports/phase3/de_tables/*.csv
 !reports/phase3/de_tables/de_contrasts_summary.csv
 reports/phase3/correlations/*_spearman_correlations.csv
+.ipynb_checkpoints/
+*client_secret*.json
+*drive_auth*
+adc.json

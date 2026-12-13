@@ -86,6 +86,10 @@ def render_page() -> None:
         4. **Bulk vs. Single-Cell Assay Mismatch:** Bulk L1000 profiles (`l1000` decoder) use different technology/normalization and exclude genes such as `CD276` and `SPPL3`; they must not be directly mixed with single-cell decoder outputs.
         5. **DepMap Automated Portal Gate:** Direct scraping of `depmap.org/portal/api/download/*` triggers an interactive verification gate; reproducible pipelines should obtain official DepMap Public releases via Figshare DOIs or documented manual portal downloads.
         6. **Research Use Only:** All datasets and future model scores represent computational hypotheses for laboratory follow-up, not medical advice or clinical decision support.
+        7. **DepMap Copy-Number Exclusion:** `OmicsCNGene.csv` (1.33 GB) exceeded free-tier download size guardrails and was skipped; structural copy-number loss cannot be evaluated yet.
+        8. **No Paired Perturbation Surface Proteomics:** Public datasets measure either baseline B-cell surfaceome (`PXD016800`) or post-KO bulk RNA (`GSE191007`), leaving experimental surface-protein restoration unverified.
+        9. **Drug Candidates Are Hypotheses Only:** Without direct B-ALL drug-induced surface CD19 assays, small-molecule compounds derived from DGIdb/Tahoe-100M/ChEMBL are capped (`<= 0.45`) as mechanistic hypotheses.
+        10. **Sample-Size Constraints:** `GSE153670` holds 27 B-ALL patients (`CR=19, NR=8`), `GSE153697` originates from 1 longitudinal patient across 2 timepoints, and `GSE255306` compares `n=1` resistant vs `n=1` parental REH cultures.
         """
     )
 

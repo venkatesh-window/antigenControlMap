@@ -1,0 +1,83 @@
+compound_name,target_gene,approved_flag,disqualified_safety_flag,target_pillar4_selectivity_score,drug_safety_score_0_to_1,target_pan_essential,target_chronos_median_all,target_non_lymphoid_tissues_ge_10ntpm,safety_and_clinical_caveat
+TIRABRUTINIB,BTK,True,False,0.45,0.45,False,,,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation
+FENEBRUTINIB,BTK,False,False,0.45,0.35,False,,,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+EVOBRUTINIB,BTK,False,False,0.45,0.35,False,,,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+TOLEBRUTINIB,BTK,False,False,0.45,0.35,False,,,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+REMIBRUTINIB,BTK,True,False,0.45,0.45,False,,,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation
+LFM-A13,BTK,False,False,0.45,0.35,False,,,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+RILZABRUTINIB,BTK,False,False,0.45,0.35,False,,,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+GDC-0834,BTK,False,False,0.45,0.35,False,,,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+ER-27319,SYK,False,False,0.45,0.35,False,,,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+MIVAVOTINIB CITRATE,SYK,False,False,0.45,0.35,False,,,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+ENTOSPLETINIB,SYK,False,False,0.45,0.35,False,,,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+CEVIDOPLENIB DIMESYLATE,SYK,False,False,0.45,0.35,False,,,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+P505-15,SYK,False,False,0.45,0.35,False,,,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+FOSTAMATINIB DISODIUM,SYK,False,False,0.45,0.35,False,,,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+SYK INHIBITOR,SYK,False,False,0.45,0.35,False,,,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+PRT-2607,SYK,False,False,0.45,0.35,False,,,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+MDX-1342,CD19,False,False,1.0,0.9,False,-0.0938032774193594,1.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+COLTUXIMAB RAVTANSINE,CD19,False,False,1.0,0.9,False,-0.0938032774193594,1.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+TISAGENLECLEUCEL,CD19,True,False,1.0,1.0,False,-0.0938032774193594,1.0,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation
+ALLOGENEIC ANTI-CD19-CAR-CD28-IL-15-EXPRESSING NATURAL KILLER T-CELLS,CD19,False,False,1.0,0.9,False,-0.0938032774193594,1.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+INEBILIZUMAB,CD19,False,False,1.0,0.9,False,-0.0938032774193594,1.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+AUTOLOGOUS ANTI-CD19 CAR-T CELLS TBI-1501,CD19,False,False,1.0,0.9,False,-0.0938032774193594,1.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+AUTOLOGOUS ANTI-CD19CAR-4-1BB-CD3ZETA-EGFRT-EXPRESSING T LYMPHOCYTES,CD19,False,False,1.0,0.9,False,-0.0938032774193594,1.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+IBRITUMOMAB TIUXETAN,MS4A1,True,False,0.8,0.8,False,0.0225205097259154,4.0,Clinical immunotherapy / biologic targeting antigen directly
+OFATUMUMAB,MS4A1,True,False,0.8,0.8,False,0.0225205097259154,4.0,Clinical immunotherapy / biologic targeting antigen directly
+OCRELIZUMAB,MS4A1,True,False,0.8,0.8,False,0.0225205097259154,4.0,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation
+OBINUTUZUMAB,MS4A1,True,False,0.8,0.8,False,0.0225205097259154,4.0,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation
+TOSITUMOMAB,MS4A1,True,False,0.8,0.8,False,0.0225205097259154,4.0,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation
+LFB-R603,MS4A1,False,False,0.8,0.7,False,0.0225205097259154,4.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+MONOCLONAL ANTIBODY 1F5,MS4A1,False,False,0.8,0.7,False,0.0225205097259154,4.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+VELTUZUMAB,MS4A1,False,False,0.8,0.7,False,0.0225205097259154,4.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+FLUDARABINE,IKZF1,True,False,0.45,0.45,False,,,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation
+IMATINIB,IKZF1,True,False,0.45,0.45,False,,,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation
+CYTARABINE,IKZF1,True,False,0.45,0.45,False,,,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation
+DAUNORUBICIN LIPOSOMAL,IKZF1,True,False,0.45,0.45,False,,,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation
+METHOTREXATE,IKZF1,True,False,0.45,0.45,False,,,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation
+TEROXIRONE,TCF3,False,False,0.45,0.35,False,,,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+TAK-901,TCF3,False,False,0.45,0.35,False,,,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+AMG-900,TCF3,False,False,0.45,0.35,False,,,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+AMONAFIDE,TCF3,False,False,0.45,0.35,False,,,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+AT-9283,TCF3,False,False,0.45,0.35,False,,,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+LY2874455,TCF3,False,False,0.45,0.35,False,,,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+INDISULAM,TCF3,False,False,0.45,0.35,False,,,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+NIRAPARIB,TCF3,True,False,0.45,0.45,False,,,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation
+PF-477736,ZNF143,False,False,0.25,0.0,True,-0.5511092735978385,10.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty); Target `ZNF143` is DepMap pan-essential (Chronos=-0.55); Predicted inhibitory direction opposes CD19 maintenance
+TCDD,PAX5,False,True,1.0,0.0,False,-0.0825000639036327,0.0,TOXICANT_OR_GENOTOXIC_HAZARD_FLAG (disqualified from prioritization)
+EPRATUZUMAB,CD22,False,False,0.8,0.7,False,-0.0430683147769927,11.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+OSPA LIPOPROTEIN,CD22,False,False,0.8,0.7,False,-0.0430683147769927,11.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+INOTUZUMAB OZOGAMICIN,CD22,True,False,0.8,0.8,False,-0.0430683147769927,11.0,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation
+MOXETUMOMAB PASUDOTOX,CD22,True,False,0.8,0.8,False,-0.0430683147769927,11.0,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation
+ANTI-CD22 CAR-EXPRESSING T LYMPHOCYTES,CD22,False,False,0.8,0.7,False,-0.0430683147769927,11.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+ANTI-CD22 CAR T CELLS PREPARATION,CD22,False,False,0.8,0.7,False,-0.0430683147769927,11.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+BECTUMOMAB,CD22,False,False,0.8,0.7,False,-0.0430683147769927,11.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+ENOBLITUZUMAB,CD276,False,False,0.7,0.6,False,-0.2097009361465076,23.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+OMBURTAMAB I-131,CD276,False,False,0.7,0.6,False,-0.2097009361465076,23.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+IODINE I 124 OMBURTAMAB,CD276,False,False,0.7,0.6,False,-0.2097009361465076,23.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+IFINATAMAB DERUXTECAN,CD276,False,False,0.7,0.6,False,-0.2097009361465076,23.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+OBRINDATAMAB,CD276,False,False,0.7,0.6,False,-0.2097009361465076,23.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+EPZ005687,EZH2,False,False,0.45,0.35,False,,,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+EPZ011989,EZH2,False,False,0.45,0.35,False,,,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+CPI-1205,EZH2,False,False,0.45,0.35,False,,,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+EI1,EZH2,False,False,0.45,0.35,False,,,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+GSK126,EZH2,False,False,0.45,0.35,False,,,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+JQEZ5,EZH2,False,False,0.45,0.35,False,,,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+TAZEMETOSTAT,EZH2,True,False,0.45,0.45,False,,,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation
+SKLB-03220,EZH2,False,False,0.45,0.35,False,,,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+CLAUSINE E,RHOA,False,False,0.45,0.35,False,,,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+ROTTLERIN,RHOA,False,False,0.45,0.35,False,,,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+PRAVASTATIN SODIUM,RHOA,True,False,0.45,0.45,False,,,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation
+SIMVASTATIN,RHOA,True,False,0.45,0.45,False,,,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation
+Bortezomib,PSMB5,True,False,0.45,0.45,False,,,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation
+Ixazomib,PSMB5,True,False,0.45,0.45,False,,,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation
+Ixazomib citrate,PSMB1,True,False,0.45,0.45,False,,,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation
+Tucidinostat,HDAC1,True,False,0.45,0.45,False,,,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation
+Belinostat,HDAC6,True,False,0.45,0.45,False,,,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation
+5-Azacytidine,DNMT1,True,False,0.45,0.45,False,,,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation
+Decitabine,DNMT1,True,False,0.45,0.45,False,,,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation
+Lenalidomide (hemihydrate),CRBN,True,False,0.45,0.45,False,,,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation
+Tirabrutinib (hydrochloride),BTK,False,False,0.45,0.35,False,,,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+Fostamatinib (disodium hexahydrate),SYK,True,False,0.45,0.45,False,,,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation
+Panobinostat,HDAC1,True,False,0.45,0.45,False,,,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation
+Procainamide (hydrochloride),DNMT1,True,False,0.45,0.45,False,,,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation

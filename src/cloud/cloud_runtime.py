@@ -1,0 +1,224 @@
+"""Cloud execution environment and hardware auditing for Colab, Kaggle, and local CPU."""
+
+from __future__ import annotations
+
+import ctypes
+import importlib.metadata
+import json
+import os
+import platform
+import shutil
+import subprocess
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from config.settings import PROJECT_ROOT, AppSettings, get_settings
+
+
+def load_cloud_config(config_path: Path | None = None) -> dict[str, Any]:
+    """Load cloud runtime and storage settings from config/cloud_config.yaml."""
+    target = config_path or (PROJECT_ROOT / "config" / "cloud_config.yaml")
+    if not target.exists():
+        raise FileNotFoundError(f"Missing cloud configuration: {target}")
+    with target.open("r", encoding="utf-8") as handle:
+        return yaml.safe_load(handle) or {}
+
+
+def detect_cloud_platform() -> str:
+    """Detect whether code runs in Google Colab Free, Kaggle Notebooks Free, or local runtime."""
+    env = os.environ
+    if "COLAB_RELEASE_TAG" in env or "COLAB_GPU" in env or Path("/content").exists():
+        return "google_colab"
+    if "KAGGLE_KERNEL_RUN_TYPE" in env or "KAGGLE_URL_BASE" in env or Path("/kaggle/working").exists():
+        return "kaggle_notebook"
+    return "local_cpu_or_workstation"
+
+
+def _get_system_ram_gb() -> tuple[float | None, float | None]:
+    """Inspect total and currently available physical RAM in GB using OS-native APIs."""
+    try:
+        import psutil  # type: ignore[import-not-found]
+
+        vm = psutil.virtual_memory()
+        return round(vm.total / (1024**3), 2), round(vm.available / (1024**3), 2)
+    except Exception:
+        pass
+
+    sys_name = platform.system().lower()
+    if sys_name == "windows":
+        try:
+            class MEMORYSTATUSEX(ctypes.Structure):
+                _fields_ = [
+                    ("dwLength", ctypes.c_ulong),
+                    ("dwMemoryLoad", ctypes.c_ulong),
+                    ("ullTotalPhys", ctypes.c_ulonglong),
+                    ("ullAvailPhys", ctypes.c_ulonglong),
+                    ("ullTotalPageFile", ctypes.c_ulonglong),
+                    ("ullAvailPageFile", ctypes.c_ulonglong),
+                    ("ullTotalVirtual", ctypes.c_ulonglong),
+                    ("ullAvailVirtual", ctypes.c_ulonglong),
+                    ("sullAvailExtendedVirtual", ctypes.c_ulonglong),
+                ]
+
+            stat = MEMORYSTATUSEX()
+            stat.dwLength = ctypes.sizeof(stat)
+            if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(stat)):  # type: ignore[attr-defined]
+                return (
+                    round(stat.ullTotalPhys / (1024**3), 2),
+                    round(stat.ullAvailPhys / (1024**3), 2),
+                )
+        except Exception:
+            pass
+    elif sys_name == "linux" and Path("/proc/meminfo").exists():
+        try:
+            total_kb = avail_kb = None
+            for line in Path("/proc/meminfo").read_text(encoding="utf-8").splitlines():
+                if line.startswith("MemTotal:"):
+                    total_kb = int(line.split()[1])
+                elif line.startswith("MemAvailable:"):
+                    avail_kb = int(line.split()[1])
+            return (
+                round(total_kb / (1024**2), 2) if total_kb is not None else None,
+                round(avail_kb / (1024**2), 2) if avail_kb is not None else None,
+            )
+        except Exception:
+            pass
+    return None, None
+
+
+def _get_package_version(pkg_name: str) -> str | None:
+    try:
+        return importlib.metadata.version(pkg_name)
+    except importlib.metadata.PackageNotFoundError:
+        return None
+
+
+def _get_git_commit_short(repo_root: Path) -> str | None:
+    try:
+        out = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"],
+            cwd=str(repo_root),
+            stderr=subprocess.DEVNULL,
+            timeout=5,
+        )
+        return out.decode("utf-8", errors="ignore").strip()
+    except Exception:
+        return None
+
+
+def audit_runtime_resources(
+    *,
+    settings: AppSettings | None = None,
+    target_path: Path | None = None,
+    save_report: bool = True,
+) -> dict[str, Any]:
+    """Inspect real CPU, RAM, GPU/CUDA, disk, and software environment without fabricating."""
+    cfg = settings or get_settings()
+    disk_probe = target_path or cfg.project_root
+    usage = shutil.disk_usage(disk_probe if disk_probe.exists() else cfg.project_root)
+
+    cuda_available = False
+    gpu_count = 0
+    gpu_name = None
+    gpu_vram_gb = None
+    try:
+        import torch
+
+        torch_ver = torch.__version__
+        cuda_available = bool(torch.cuda.is_available())
+        gpu_count = int(torch.cuda.device_count()) if cuda_available else 0
+        if cuda_available and gpu_count > 0:
+            props = torch.cuda.get_device_properties(0)
+            gpu_name = str(props.name)
+            gpu_vram_gb = round(float(props.total_memory) / (1024**3), 2)
+    except Exception:
+        torch_ver = _get_package_version("torch")
+
+    total_ram_gb, avail_ram_gb = _get_system_ram_gb()
+    cloud_cfg = load_cloud_config()
+    thresh = cloud_cfg.get("hardware_thresholds", {})
+
+    free_disk_gb = round(usage.free / (1024**3), 2)
+    min_disk_gb = float(thresh.get("min_free_disk_gb_for_download", 22.0))
+    min_vram_4bit = float(thresh.get("min_vram_gb_4bit", 11.5))
+    min_vram_bf16 = float(thresh.get("min_vram_gb_bf16", 22.0))
+
+    can_run_bf16 = bool(
+        cuda_available
+        and gpu_vram_gb is not None
+        and gpu_vram_gb >= min_vram_bf16
+        and free_disk_gb >= min_disk_gb
+    )
+    can_run_4bit = bool(
+        cuda_available
+        and gpu_vram_gb is not None
+        and gpu_vram_gb >= min_vram_4bit
+        and free_disk_gb >= min_disk_gb
+        and _get_package_version("transformers") is not None
+        and _get_package_version("bitsandbytes") is not None
+    )
+
+    if can_run_bf16:
+        recommended_mode = "gpu_bfloat16"
+        reason = f"GPU {gpu_name} ({gpu_vram_gb} GB VRAM) and {free_disk_gb} GB free disk meet BF16 requirements."
+    elif can_run_4bit:
+        recommended_mode = "gpu_4bit_quantized"
+        reason = (
+            f"GPU {gpu_name} ({gpu_vram_gb} GB VRAM) supports 4-bit quantized loading with KV-cache headroom limits; "
+            "monitor OOM on 8,192-token generation."
+        )
+    else:
+        reasons = []
+        if not cuda_available:
+            reasons.append("CUDA GPU unavailable")
+        elif gpu_vram_gb is not None and gpu_vram_gb < min_vram_4bit:
+            reasons.append(f"GPU VRAM {gpu_vram_gb} GB < {min_vram_4bit} GB 4-bit floor")
+        if free_disk_gb < min_disk_gb:
+            reasons.append(f"Free disk {free_disk_gb} GB < {min_disk_gb} GB threshold")
+        if _get_package_version("transformers") is None:
+            reasons.append("transformers not installed")
+        recommended_mode = "conventional_pillars_and_drug_discovery_only"
+        reason = "; ".join(reasons) if reasons else "Hardware threshold unmet for 15.46 GB CellGemma weights."
+
+    report = {
+        "audited_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "platform_detected": detect_cloud_platform(),
+        "os": platform.platform(),
+        "python_version": platform.python_version(),
+        "git_commit": _get_git_commit_short(cfg.project_root),
+        "cpu_count": os.cpu_count(),
+        "system_ram_total_gb": total_ram_gb,
+        "system_ram_available_gb": avail_ram_gb,
+        "disk_total_gb": round(usage.total / (1024**3), 2),
+        "disk_free_gb": free_disk_gb,
+        "cuda_available": cuda_available,
+        "gpu_count": gpu_count,
+        "gpu_name": gpu_name,
+        "gpu_vram_gb": gpu_vram_gb,
+        "packages": {
+            "torch": torch_ver,
+            "transformers": _get_package_version("transformers"),
+            "accelerate": _get_package_version("accelerate"),
+            "safetensors": _get_package_version("safetensors"),
+            "huggingface_hub": _get_package_version("huggingface_hub"),
+            "bitsandbytes": _get_package_version("bitsandbytes"),
+            "pandas": _get_package_version("pandas"),
+            "scipy": _get_package_version("scipy"),
+        },
+        "cellgemma_feasibility": {
+            "bf16_supported": can_run_bf16,
+            "quantized_4bit_supported": can_run_4bit,
+            "recommended_execution_mode": recommended_mode,
+            "feasibility_note": reason,
+        },
+    }
+
+    if save_report:
+        out_path = cfg.reports_dir / "phase4" / "runtime_resource_report.json"
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+
+    return report

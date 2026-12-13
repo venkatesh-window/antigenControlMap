@@ -1,0 +1,70 @@
+{
+  "audited_at_utc": "2026-12-13T14:24:52Z",
+  "model_id": "google/cellgemma-e4b",
+  "license": "Apache-2.0",
+  "architecture": "Gemma4ForCausalLM (gemma4_text, 42 layers, 16,384 context, 282,240 vocab)",
+  "weights_total_bytes": 15461140028,
+  "weights_decimal_gb": 15.46,
+  "online_hf_facts": {
+    "online_verified": true,
+    "model_id": "google/cellgemma-e4b",
+    "gated": false,
+    "shard_count": 3,
+    "safetensors_total_bytes": 15461140028,
+    "safetensors_total_gb": 14.4
+  },
+  "decoder_audit": {
+    "live_check_succeeded": true,
+    "live_decoders": [
+      "dong",
+      "emeraldbay",
+      "hepg2",
+      "jurkat",
+      "k562",
+      "l1000",
+      "norman",
+      "parse",
+      "rpe1",
+      "sciplex",
+      "tahoe",
+      "tisch",
+      "vcc"
+    ],
+    "matches_expected_registry": true,
+    "b_all_decoder_present": false
+  },
+  "b_all_decoder_available": false,
+  "out_of_context_warning": "google/cellgemma-e4b has NO B-ALL-specific ExpressionDecoder. Closest hematologic decoders are jurkat (T-ALL CRISPRi) and k562 (CML CRISPRi/CRISPRa); all predictions on B-ALL must be labeled out-of-context.",
+  "hardware_report": {
+    "audited_at_utc": "2026-12-13T14:24:50Z",
+    "platform_detected": "local_cpu_or_workstation",
+    "os": "Windows-11-10.0.26300-SP0",
+    "python_version": "3.12.10",
+    "git_commit": "d120a58921039722cc8994c897cb8b33edd9ebf2",
+    "cpu_count": 12,
+    "system_ram_total_gb": 15.64,
+    "system_ram_available_gb": 4.88,
+    "disk_total_gb": 475.79,
+    "disk_free_gb": 189.41,
+    "cuda_available": false,
+    "gpu_count": 0,
+    "gpu_name": null,
+    "gpu_vram_gb": null,
+    "packages": {
+      "torch": "2.14.1+cpu",
+      "transformers": null,
+      "accelerate": null,
+      "safetensors": null,
+      "huggingface_hub": null,
+      "bitsandbytes": null,
+      "pandas": "3.0.5",
+      "scipy": "1.18.1"
+    },
+    "cellgemma_feasibility": {
+      "bf16_supported": false,
+      "quantized_4bit_supported": false,
+      "recommended_execution_mode": "conventional_pillars_and_drug_discovery_only",
+      "feasibility_note": "CUDA GPU unavailable; transformers not installed"
+    }
+  }
+}

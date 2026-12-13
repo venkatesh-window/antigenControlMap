@@ -1,0 +1,6 @@
+weighting_scheme,spearman_rank_corr_vs_primary,top_ranked_candidate,top3_overlap_with_primary,top3_candidates,max_rank_shift,rank_stability_note
+primary,1.0,PAX5,3,"EBF1, PAX5, ZNF143",0,Stable top ranking
+equal_weights,0.9506,PAX5,3,"EBF1, PAX5, ZNF143",5,Sensitive to pillar weight changes (max shift=5 positions)
+experimental_perturbation_heavy,0.9649,PAX5,3,"EBF1, PAX5, ZNF143",4,Sensitive to pillar weight changes (max shift=4 positions)
+safety_and_selectivity_conservative,0.9636,PAX5,2,"EBF1, PAX5, PRDX1",3,Sensitive to pillar weight changes (max shift=3 positions)
+surface_protein_strict,0.9818,PAX5,3,"EBF1, PAX5, ZNF143",3,Sensitive to pillar weight changes (max shift=3 positions)

@@ -1,0 +1,58 @@
+# Configurable Six-Pillar Scoring & Sensitivity Analysis Configuration.
+# Scores strictly represent computational evidence aggregation and hypothesis prioritization,
+# never probability of clinical efficacy or biological causality.
+
+normalization:
+  method: "clipped_linear_0_to_1_with_explicit_missing_and_penalties"
+  missing_evidence_score: 0.0
+  min_score: 0.0
+  max_score: 1.0
+
+weights:
+  primary:
+    pillar1_mechanism: 0.15
+    pillar2_regulator: 0.25
+    pillar3_protein_validation: 0.15
+    pillar4_safety_selectivity: 0.20
+    pillar5_secondary_escape: 0.10
+    pillar6_validation: 0.15
+
+sensitivity_presets:
+  equal_weights:
+    pillar1_mechanism: 0.1667
+    pillar2_regulator: 0.1667
+    pillar3_protein_validation: 0.1667
+    pillar4_safety_selectivity: 0.1667
+    pillar5_secondary_escape: 0.1666
+    pillar6_validation: 0.1666
+  experimental_perturbation_heavy:
+    pillar1_mechanism: 0.20
+    pillar2_regulator: 0.35
+    pillar3_protein_validation: 0.10
+    pillar4_safety_selectivity: 0.15
+    pillar5_secondary_escape: 0.05
+    pillar6_validation: 0.15
+  safety_and_selectivity_conservative:
+    pillar1_mechanism: 0.10
+    pillar2_regulator: 0.15
+    pillar3_protein_validation: 0.15
+    pillar4_safety_selectivity: 0.35
+    pillar5_secondary_escape: 0.10
+    pillar6_validation: 0.15
+  surface_protein_strict:
+    pillar1_mechanism: 0.15
+    pillar2_regulator: 0.15
+    pillar3_protein_validation: 0.30
+    pillar4_safety_selectivity: 0.15
+    pillar5_secondary_escape: 0.10
+    pillar6_validation: 0.15
+
+penalties:
+  pan_essential_chronos_threshold: -0.5
+  severe_pan_essential_threshold: -1.5
+  pan_essential_penalty: 0.25
+  severe_pan_essential_penalty: 0.45
+  broad_tissue_expression_penalty: 0.15
+  contradictory_lineage_penalty: 0.15
+  out_of_context_cellgemma_discount: 0.50
+  missing_surface_protein_cap: 0.70
