@@ -1,0 +1,105 @@
+# Phase 5: Cloud GPU CellGemma Execution, B-ALL Validation, Expanded Safety, Genetics & Drug Refinement.
+
+random_seed: 42
+phase: "phase_5"
+project_name: "CellGemma Antigen Control Map — Phase 5"
+repository_url: "https://github.com/venkatesh-window/antigenControlMap"
+
+biological_panel:
+  primary_antigen: "CD19"
+  secondary_antigens:
+    - "CD22"
+    - "MS4A1"
+    - "CD79A"
+    - "CD72"
+    - "CD276"
+  priority_regulators:
+    - "PAX5"
+    - "EBF1"
+    - "ZNF143"
+    - "NUDT21"
+    - "SRSF3"
+    - "SPPL3"
+    - "CD81"
+  hpa_20_gene_panel:
+    - "PAX5"
+    - "EBF1"
+    - "ZNF143"
+    - "NUDT21"
+    - "SRSF3"
+    - "SPPL3"
+    - "CD81"
+    - "CD19"
+    - "CD22"
+    - "CD79A"
+    - "CD72"
+    - "MS4A1"
+    - "CD276"
+    - "BTK"
+    - "SYK"
+    - "EZH2"
+    - "RHOA"
+    - "CUL1"
+    - "TCF3"
+    - "IKZF1"
+
+cellgemma:
+  model_id: "google/cellgemma-e4b"
+  genetic_perturbations:
+    - "ZNF143"
+    - "NUDT21"
+    - "PAX5"
+    - "SRSF3"
+    - "SPPL3"
+    - "EBF1"
+  drug_perturbations:
+    - "Panobinostat"
+    - "Decitabine"
+    - "5-Azacytidine"
+    - "Tucidinostat"
+    - "Belinostat"
+    - "Tirabrutinib"
+    - "Fostamatinib"
+  default_genetic_decoder: "jurkat"
+  default_drug_decoder: "tahoe"
+  ball_decoder_available: false
+  valid_execution_statuses:
+    - "executed"
+    - "skipped_hardware"
+    - "skipped_incompatible_model"
+    - "skipped_missing_input"
+    - "failed_runtime"
+    - "not_executed"
+
+depmap_copy_number:
+  figshare_article_id: 27993248
+  preferred_gene_cn_file: "OmicsAbsoluteCNGene.csv"
+  preferred_gene_cn_size_mb: 227.75
+  preferred_segments_file: "OmicsCNSegmentsProfile.csv"
+  preferred_segments_size_mb: 39.20
+  skipped_oversized_file: "OmicsCNGene.csv"
+  skipped_oversized_mb: 1329.95
+  max_download_size_mb: 550.0
+
+b_all_validation_cohorts:
+  - accession: "GSE225754"
+    role: "IKZF1 knockdown in NALM6/REH/SUP-B15 regulating CD19 surface & CART19 response (RAW counts 1.6 MB)"
+  - accession: "GSE78234"
+    role: "Panobinostat 5 nM 24h in 4 MLL-r ALL cell lines (n=32 Affymetrix series matrix 9.34 MB)"
+  - accession: "GSE34880"
+    role: "Vorinostat 24h epigenetic reprogramming in relapsed childhood B-ALL (n=14 series matrix 4.33 MB)"
+  - accession: "GSE304223"
+    role: "Albendazole 1 uM 24h RNA-seq in NALM6 B-ALL cells (counts table 6.4 MB)"
+  - accession: "GSE229617"
+    role: "Pediatric ALL REH scRNA drug testing (RAW.tar 722 MB exceeds 550 MB limit; metadata documented only)"
+
+drug_refinement_targets:
+  - "Panobinostat"
+  - "Decitabine"
+  - "5-Azacytidine"
+  - "Tucidinostat"
+  - "Belinostat"
+  - "Tirabrutinib"
+  - "Fostamatinib"
+  - "Imatinib"
+  - "Fludarabine"

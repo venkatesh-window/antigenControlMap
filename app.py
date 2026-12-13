@@ -1,4 +1,4 @@
-"""Streamlit entry point for CellGemma Antigen Control Map (Phases 0-4)."""
+"""Streamlit entry point for CellGemma Antigen Control Map (Phases 0-5)."""
 
 from __future__ import annotations
 
@@ -57,6 +57,19 @@ def main() -> None:
             st.Page("dashboard/pages/drug_discovery_page.py", title="Drug Candidate Discovery"),
             st.Page("dashboard/pages/integrated_ranking_page.py", title="Integrated Candidate Ranking"),
             st.Page("dashboard/pages/limitations_and_sources_page.py", title="Scientific Limitations"),
+        ],
+        "Phase 5: Cloud GPU, Validation & Refinement": [
+            st.Page("dashboard/pages/phase5_overview_page.py", title="Phase 5 Overview"),
+            st.Page("dashboard/pages/phase5_runtime_page.py", title="Live Cloud Runtime Status"),
+            st.Page("dashboard/pages/phase5_cellgemma_results_page.py", title="CellGemma Inference Results"),
+            st.Page("dashboard/pages/phase5_decoder_compat_page.py", title="Decoder Compatibility"),
+            st.Page("dashboard/pages/phase5_b_all_validation_page.py", title="B-ALL Validation"),
+            st.Page("dashboard/pages/phase5_hpa_safety_page.py", title="Expanded HPA Safety Evidence"),
+            st.Page("dashboard/pages/phase5_copy_number_page.py", title="Copy-Number & Genetic Alterations"),
+            st.Page("dashboard/pages/phase5_drug_refinement_page.py", title="Refined Drug Candidates"),
+            st.Page("dashboard/pages/phase5_six_pillar_page.py", title="Phase 5 Six-Pillar Comparison"),
+            st.Page("dashboard/pages/phase5_wetlab_protocol_page.py", title="Wet-Lab Validation Readiness"),
+            st.Page("dashboard/pages/phase5_reproducibility_page.py", title="Phase 5 Reproducibility & Limits"),
         ],
     }
     nav = st.navigation(pages)

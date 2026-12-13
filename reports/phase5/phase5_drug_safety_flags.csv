@@ -1,0 +1,83 @@
+compound_name,target_gene,disqualified_safety_flag,safety_score_0_to_1,target_pan_essential,hpa_t_nk_cell_max_ntpm,hpa_non_lymphoid_tissues_ge_10ntpm,safety_flags
+Bortezomib,PSMB5,False,0.45,False,,,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation
+Ixazomib,PSMB5,False,0.45,False,,,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation
+Ixazomib citrate,PSMB1,False,0.45,False,,,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation
+Tucidinostat,HDAC1,False,0.45,False,,,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation
+Belinostat,HDAC6,False,0.45,False,,,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation
+5-Azacytidine,DNMT1,False,0.45,False,,,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation
+Decitabine,DNMT1,False,0.45,False,,,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation
+Lenalidomide (hemihydrate),CRBN,False,0.45,False,,,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation
+Panobinostat,HDAC1,False,0.45,False,,,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation
+Procainamide (hydrochloride),DNMT1,False,0.45,False,,,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation
+TIRABRUTINIB,BTK,False,0.65,False,0.3,2.0,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation; HPA expanded: `BTK` lymphoid-enriched (2 non-lymphoid tissues >=10 nTPM)
+REMIBRUTINIB,BTK,False,0.65,False,0.3,2.0,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation; HPA expanded: `BTK` lymphoid-enriched (2 non-lymphoid tissues >=10 nTPM)
+Fostamatinib (disodium hexahydrate),SYK,False,0.35,False,30.2,16.0,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation; T/NK cell RNA=30.2 nTPM (caution for CAR-T viability under co-exposure)
+NIRAPARIB,TCF3,False,0.35,False,4.3,44.0,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation; HPA expanded: target `TCF3` broadly expressed in 44 non-lymphoid tissues >=10 nTPM
+PRAVASTATIN SODIUM,RHOA,False,0.25,False,470.1,46.0,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation; HPA expanded: target `RHOA` broadly expressed in 46 non-lymphoid tissues >=10 nTPM; T/NK cell RNA=470.1 nTPM (caution for CAR-T viability under co-exposure)
+SIMVASTATIN,RHOA,False,0.25,False,470.1,46.0,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation; HPA expanded: target `RHOA` broadly expressed in 46 non-lymphoid tissues >=10 nTPM; T/NK cell RNA=470.1 nTPM (caution for CAR-T viability under co-exposure)
+FLUDARABINE,IKZF1,False,0.55,False,46.9,4.0,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation; HPA expanded: `IKZF1` lymphoid-enriched (4 non-lymphoid tissues >=10 nTPM); T/NK cell RNA=46.9 nTPM (caution for CAR-T viability under co-exposure)
+IMATINIB,IKZF1,False,0.55,False,46.9,4.0,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation; HPA expanded: `IKZF1` lymphoid-enriched (4 non-lymphoid tissues >=10 nTPM); T/NK cell RNA=46.9 nTPM (caution for CAR-T viability under co-exposure)
+CYTARABINE,IKZF1,False,0.55,False,46.9,4.0,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation; HPA expanded: `IKZF1` lymphoid-enriched (4 non-lymphoid tissues >=10 nTPM); T/NK cell RNA=46.9 nTPM (caution for CAR-T viability under co-exposure)
+DAUNORUBICIN LIPOSOMAL,IKZF1,False,0.55,False,46.9,4.0,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation; HPA expanded: `IKZF1` lymphoid-enriched (4 non-lymphoid tissues >=10 nTPM); T/NK cell RNA=46.9 nTPM (caution for CAR-T viability under co-exposure)
+METHOTREXATE,IKZF1,False,0.55,False,46.9,4.0,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation; HPA expanded: `IKZF1` lymphoid-enriched (4 non-lymphoid tissues >=10 nTPM); T/NK cell RNA=46.9 nTPM (caution for CAR-T viability under co-exposure)
+TAZEMETOSTAT,EZH2,False,0.65,False,6.6,2.0,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation; HPA expanded: `EZH2` lymphoid-enriched (2 non-lymphoid tissues >=10 nTPM)
+FENEBRUTINIB,BTK,False,0.65,False,0.3,2.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty); HPA expanded: `BTK` lymphoid-enriched (2 non-lymphoid tissues >=10 nTPM)
+EVOBRUTINIB,BTK,False,0.65,False,0.3,2.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty); HPA expanded: `BTK` lymphoid-enriched (2 non-lymphoid tissues >=10 nTPM)
+TOLEBRUTINIB,BTK,False,0.65,False,0.3,2.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty); HPA expanded: `BTK` lymphoid-enriched (2 non-lymphoid tissues >=10 nTPM)
+LFM-A13,BTK,False,0.65,False,0.3,2.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty); HPA expanded: `BTK` lymphoid-enriched (2 non-lymphoid tissues >=10 nTPM)
+RILZABRUTINIB,BTK,False,0.65,False,0.3,2.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty); HPA expanded: `BTK` lymphoid-enriched (2 non-lymphoid tissues >=10 nTPM)
+GDC-0834,BTK,False,0.65,False,0.3,2.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty); HPA expanded: `BTK` lymphoid-enriched (2 non-lymphoid tissues >=10 nTPM)
+Tirabrutinib (hydrochloride),BTK,False,0.65,False,0.3,2.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty); HPA expanded: `BTK` lymphoid-enriched (2 non-lymphoid tissues >=10 nTPM)
+ER-27319,SYK,False,0.25,False,30.2,16.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty); T/NK cell RNA=30.2 nTPM (caution for CAR-T viability under co-exposure)
+MIVAVOTINIB CITRATE,SYK,False,0.25,False,30.2,16.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty); T/NK cell RNA=30.2 nTPM (caution for CAR-T viability under co-exposure)
+ENTOSPLETINIB,SYK,False,0.25,False,30.2,16.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty); T/NK cell RNA=30.2 nTPM (caution for CAR-T viability under co-exposure)
+CEVIDOPLENIB DIMESYLATE,SYK,False,0.25,False,30.2,16.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty); T/NK cell RNA=30.2 nTPM (caution for CAR-T viability under co-exposure)
+P505-15,SYK,False,0.25,False,30.2,16.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty); T/NK cell RNA=30.2 nTPM (caution for CAR-T viability under co-exposure)
+FOSTAMATINIB DISODIUM,SYK,False,0.25,False,30.2,16.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty); T/NK cell RNA=30.2 nTPM (caution for CAR-T viability under co-exposure)
+SYK INHIBITOR,SYK,False,0.25,False,30.2,16.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty); T/NK cell RNA=30.2 nTPM (caution for CAR-T viability under co-exposure)
+PRT-2607,SYK,False,0.25,False,30.2,16.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty); T/NK cell RNA=30.2 nTPM (caution for CAR-T viability under co-exposure)
+TEROXIRONE,TCF3,False,0.35,False,4.3,44.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty); HPA expanded: target `TCF3` broadly expressed in 44 non-lymphoid tissues >=10 nTPM
+TAK-901,TCF3,False,0.35,False,4.3,44.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty); HPA expanded: target `TCF3` broadly expressed in 44 non-lymphoid tissues >=10 nTPM
+AMG-900,TCF3,False,0.35,False,4.3,44.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty); HPA expanded: target `TCF3` broadly expressed in 44 non-lymphoid tissues >=10 nTPM
+AMONAFIDE,TCF3,False,0.35,False,4.3,44.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty); HPA expanded: target `TCF3` broadly expressed in 44 non-lymphoid tissues >=10 nTPM
+AT-9283,TCF3,False,0.35,False,4.3,44.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty); HPA expanded: target `TCF3` broadly expressed in 44 non-lymphoid tissues >=10 nTPM
+LY2874455,TCF3,False,0.35,False,4.3,44.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty); HPA expanded: target `TCF3` broadly expressed in 44 non-lymphoid tissues >=10 nTPM
+INDISULAM,TCF3,False,0.35,False,4.3,44.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty); HPA expanded: target `TCF3` broadly expressed in 44 non-lymphoid tissues >=10 nTPM
+CLAUSINE E,RHOA,False,0.25,False,470.1,46.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty); HPA expanded: target `RHOA` broadly expressed in 46 non-lymphoid tissues >=10 nTPM; T/NK cell RNA=470.1 nTPM (caution for CAR-T viability under co-exposure)
+ROTTLERIN,RHOA,False,0.25,False,470.1,46.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty); HPA expanded: target `RHOA` broadly expressed in 46 non-lymphoid tissues >=10 nTPM; T/NK cell RNA=470.1 nTPM (caution for CAR-T viability under co-exposure)
+EPZ005687,EZH2,False,0.65,False,6.6,2.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty); HPA expanded: `EZH2` lymphoid-enriched (2 non-lymphoid tissues >=10 nTPM)
+EPZ011989,EZH2,False,0.65,False,6.6,2.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty); HPA expanded: `EZH2` lymphoid-enriched (2 non-lymphoid tissues >=10 nTPM)
+CPI-1205,EZH2,False,0.65,False,6.6,2.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty); HPA expanded: `EZH2` lymphoid-enriched (2 non-lymphoid tissues >=10 nTPM)
+EI1,EZH2,False,0.65,False,6.6,2.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty); HPA expanded: `EZH2` lymphoid-enriched (2 non-lymphoid tissues >=10 nTPM)
+GSK126,EZH2,False,0.65,False,6.6,2.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty); HPA expanded: `EZH2` lymphoid-enriched (2 non-lymphoid tissues >=10 nTPM)
+JQEZ5,EZH2,False,0.65,False,6.6,2.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty); HPA expanded: `EZH2` lymphoid-enriched (2 non-lymphoid tissues >=10 nTPM)
+SKLB-03220,EZH2,False,0.65,False,6.6,2.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty); HPA expanded: `EZH2` lymphoid-enriched (2 non-lymphoid tissues >=10 nTPM)
+IBRITUMOMAB TIUXETAN,MS4A1,False,0.8,False,6.5,4.0,Clinical immunotherapy / biologic targeting antigen directly; HPA expanded: `MS4A1` lymphoid-enriched (4 non-lymphoid tissues >=10 nTPM)
+OFATUMUMAB,MS4A1,False,0.8,False,6.5,4.0,Clinical immunotherapy / biologic targeting antigen directly; HPA expanded: `MS4A1` lymphoid-enriched (4 non-lymphoid tissues >=10 nTPM)
+OCRELIZUMAB,MS4A1,False,0.8,False,6.5,4.0,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation; HPA expanded: `MS4A1` lymphoid-enriched (4 non-lymphoid tissues >=10 nTPM)
+OBINUTUZUMAB,MS4A1,False,0.8,False,6.5,4.0,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation; HPA expanded: `MS4A1` lymphoid-enriched (4 non-lymphoid tissues >=10 nTPM)
+INOTUZUMAB OZOGAMICIN,CD22,False,0.8,False,0.2,11.0,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation
+MOXETUMOMAB PASUDOTOX,CD22,False,0.8,False,0.2,11.0,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation
+TOSITUMOMAB,MS4A1,False,0.8,False,6.5,4.0,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation; HPA expanded: `MS4A1` lymphoid-enriched (4 non-lymphoid tissues >=10 nTPM)
+TISAGENLECLEUCEL,CD19,False,1.0,False,0.4,1.0,Preclinical HPA/DepMap target screen only; NOT a clinical toxicology validation; HPA expanded: `CD19` lymphoid-enriched (1 non-lymphoid tissues >=10 nTPM)
+ENOBLITUZUMAB,CD276,False,0.6,False,0.1,23.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+EPRATUZUMAB,CD22,False,0.7,False,0.2,11.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+OSPA LIPOPROTEIN,CD22,False,0.7,False,0.2,11.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+OMBURTAMAB I-131,CD276,False,0.6,False,0.1,23.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+IODINE I 124 OMBURTAMAB,CD276,False,0.6,False,0.1,23.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+IFINATAMAB DERUXTECAN,CD276,False,0.6,False,0.1,23.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+OBRINDATAMAB,CD276,False,0.6,False,0.1,23.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+MDX-1342,CD19,False,0.9,False,0.4,1.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty); HPA expanded: `CD19` lymphoid-enriched (1 non-lymphoid tissues >=10 nTPM)
+ANTI-CD22 CAR-EXPRESSING T LYMPHOCYTES,CD22,False,0.7,False,0.2,11.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+ANTI-CD22 CAR T CELLS PREPARATION,CD22,False,0.7,False,0.2,11.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+BECTUMOMAB,CD22,False,0.7,False,0.2,11.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty)
+LFB-R603,MS4A1,False,0.7,False,6.5,4.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty); HPA expanded: `MS4A1` lymphoid-enriched (4 non-lymphoid tissues >=10 nTPM)
+MONOCLONAL ANTIBODY 1F5,MS4A1,False,0.7,False,6.5,4.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty); HPA expanded: `MS4A1` lymphoid-enriched (4 non-lymphoid tissues >=10 nTPM)
+COLTUXIMAB RAVTANSINE,CD19,False,0.9,False,0.4,1.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty); HPA expanded: `CD19` lymphoid-enriched (1 non-lymphoid tissues >=10 nTPM)
+VELTUZUMAB,MS4A1,False,0.7,False,6.5,4.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty); HPA expanded: `MS4A1` lymphoid-enriched (4 non-lymphoid tissues >=10 nTPM)
+ALLOGENEIC ANTI-CD19-CAR-CD28-IL-15-EXPRESSING NATURAL KILLER T-CELLS,CD19,False,0.9,False,0.4,1.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty); HPA expanded: `CD19` lymphoid-enriched (1 non-lymphoid tissues >=10 nTPM)
+INEBILIZUMAB,CD19,False,0.9,False,0.4,1.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty); HPA expanded: `CD19` lymphoid-enriched (1 non-lymphoid tissues >=10 nTPM)
+AUTOLOGOUS ANTI-CD19 CAR-T CELLS TBI-1501,CD19,False,0.9,False,0.4,1.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty); HPA expanded: `CD19` lymphoid-enriched (1 non-lymphoid tissues >=10 nTPM)
+AUTOLOGOUS ANTI-CD19CAR-4-1BB-CD3ZETA-EGFRT-EXPRESSING T LYMPHOCYTES,CD19,False,0.9,False,0.4,1.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty); HPA expanded: `CD19` lymphoid-enriched (1 non-lymphoid tissues >=10 nTPM)
+TCDD,PAX5,True,0.45,False,0.2,0.0,TOXICANT_OR_GENOTOXIC_HAZARD_FLAG (disqualified from prioritization)
+PF-477736,ZNF143,False,0.35,True,28.1,10.0,Unapproved investigational/tool compound (higher ADME/tox uncertainty); Target `ZNF143` is DepMap pan-essential (Chronos=-0.55); Predicted inhibitory direction opposes CD19 maintenance; T/NK cell RNA=28.1 nTPM (caution for CAR-T viability under co-exposure)

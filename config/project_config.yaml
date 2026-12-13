@@ -47,9 +47,9 @@ phases:
     status: "completed"
     description: "Colab/Kaggle cloud runtime & checkpoint orchestration, resource-gated CellGemma compatibility & inference engine, Six-Pillar scoring + sensitivity analysis, and INR 0 public-API drug discovery."
   - id: "phase_5"
-    name: "Phase 5: Secondary Escape & Blind Reproducibility Benchmarking"
-    status: "planned"
-    description: "Secondary antigen escape (CD22, MS4A1/CD20, CD79A), AntigenBench blind evaluation, ablations, and reproducibility packaging."
+    name: "Phase 5: Cloud GPU Inference Readiness, B-ALL Validation & Candidate Refinement"
+    status: "completed"
+    description: "Colab/Kaggle Phase 5 inference pipeline with Stage 1/2 validation, 4 independent B-ALL GEO cohorts, 20-gene HPA expansion, DepMap Absolute CN streaming, drug refinement, and wet-lab validation blueprint."
 
 pillars:
   - id: "pillar_1"

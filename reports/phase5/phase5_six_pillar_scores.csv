@@ -1,0 +1,22 @@
+gene_symbol,is_priority_five,phase4_rank,phase4_index,phase5_index,delta_phase5_minus_phase4,p1_mech,p2_reg,p3_prot,p4_safety,p5_escape,p6_valid,surface_restoration_cap_applied,cellgemma_executed,phase5_evidence_change_note,phase5_rank,rank_shift_p4_to_p5
+PAX5,True,1,0.6836,0.6926,0.009,0.87,0.4536,0.5315,1.0,0.58,0.74,True,False,Retained Phase 4 HPA/Chronos safety,1,0
+EBF1,False,2,0.5401,0.6251,0.085,0.87,0.3382,0.5,0.8,0.58,0.78,True,False,"Replaced missing 0.45 with real 20-gene HPA (6 non-lymph tissues >=10 nTPM, T/NK=0.1 nTPM)",2,0
+BTK,False,7,0.4568,0.5788,0.122,0.85,0.1871,0.5,1.0,0.5,0.53,True,False,"Replaced missing 0.45 with real 20-gene HPA (2 non-lymph tissues >=10 nTPM, T/NK=0.3 nTPM)",3,4
+ZNF143,True,3,0.5344,0.5494,0.015,0.87,0.5385,0.5118,0.25,0.48,0.73,True,False,Retained Phase 4 HPA/Chronos safety,4,-1
+PRDX1,False,4,0.5058,0.5058,0.0,0.85,0.2333,0.5,0.45,0.35,0.8,True,False,Retained Phase 4 HPA/Chronos safety,5,-1
+IKZF1,False,15,0.3923,0.4998,0.1075,0.87,0.2971,0.5,0.6,0.58,0.28,True,False,"Replaced missing 0.45 with real 20-gene HPA (4 non-lymph tissues >=10 nTPM, T/NK=46.9 nTPM)",6,9
+CD81,False,5,0.4827,0.4717,-0.011,0.64,0.3987,0.55,0.35,0.35,0.59,True,False,"Replaced missing 0.45 with real 20-gene HPA (46 non-lymph tissues >=10 nTPM, T/NK=34.1 nTPM)",7,-2
+EZR,False,6,0.4635,0.4635,0.0,0.62,0.2019,0.5,0.45,0.35,0.8,True,False,Retained Phase 4 HPA/Chronos safety,8,-2
+TCF3,False,9,0.4451,0.4601,0.015,0.87,0.1384,0.45,0.45,0.58,0.53,True,False,"Replaced missing 0.45 with real 20-gene HPA (44 non-lymph tissues >=10 nTPM, T/NK=4.3 nTPM)",9,0
+SYK,False,10,0.4141,0.4591,0.045,0.87,0.1663,0.5,0.6,0.5,0.28,True,False,"Replaced missing 0.45 with real 20-gene HPA (16 non-lymph tissues >=10 nTPM, T/NK=30.2 nTPM)",10,0
+EZH2,False,18,0.35,0.455,0.105,0.87,0.0,0.5,0.9,0.5,0.13,True,False,"Replaced missing 0.45 with real 20-gene HPA (2 non-lymph tissues >=10 nTPM, T/NK=6.6 nTPM)",11,7
+KCNMB3,False,8,0.4534,0.4534,0.0,0.85,0.2036,0.25,0.45,0.35,0.75,True,False,Retained Phase 4 HPA/Chronos safety,12,-4
+SPPL3,True,12,0.4018,0.4108,0.009,0.47,0.15,0.5456,0.5,0.55,0.44,True,False,Retained Phase 4 HPA/Chronos safety,13,-1
+CD79B,False,11,0.4095,0.4095,0.0,0.62,0.196,0.5,0.45,0.35,0.45,True,False,Retained Phase 4 HPA/Chronos safety,14,-3
+SPI1,False,13,0.4008,0.4008,0.0,0.85,0.2032,0.45,0.45,0.35,0.2,True,False,Retained Phase 4 HPA/Chronos safety,15,-2
+RHOA,False,14,0.3938,0.3888,-0.005,0.64,0.0732,0.5,0.35,0.5,0.53,True,False,"Replaced missing 0.45 with real 20-gene HPA (46 non-lymph tissues >=10 nTPM, T/NK=470.1 nTPM)",16,-2
+NUDT21,True,16,0.358,0.373,0.015,0.74,0.05,0.5098,0.0,0.86,0.58,True,False,Retained Phase 4 HPA/Chronos safety,17,-1
+CD58,False,17,0.355,0.355,0.0,0.85,0.25,0.5,0.45,0.0,0.0,True,False,Retained Phase 4 HPA/Chronos safety,18,-1
+RUNX1,False,19,0.335,0.335,0.0,0.85,0.0,0.5,0.45,0.35,0.05,True,False,Retained Phase 4 HPA/Chronos safety,19,0
+SRSF3,True,20,0.2878,0.2968,0.009,0.74,0.0,0.5151,0.0,0.35,0.49,True,False,Retained Phase 4 HPA/Chronos safety,20,0
+CUL1,False,21,0.2775,0.2925,0.015,0.57,0.0,0.5,0.2,0.35,0.38,True,False,Retained Phase 4 HPA/Chronos safety,21,0

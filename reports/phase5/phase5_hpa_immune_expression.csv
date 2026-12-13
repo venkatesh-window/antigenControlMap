@@ -1,0 +1,21 @@
+gene_symbol,b_cell_max_ntpm,t_nk_cell_max_ntpm,myeloid_dc_max_ntpm,b_to_t_nk_ratio,immune_selectivity_note
+PAX5,39.3,0.2,0.7,196.5,B-cell enriched vs T/NK
+EBF1,12.1,0.1,0.5,121.0,B-cell enriched vs T/NK
+ZNF143,23.1,28.1,57.5,0.82,High T/NK cell RNA (>20 nTPM; fratricide/T-cell toxicity risk)
+NUDT21,21.7,27.7,30.2,0.78,High T/NK cell RNA (>20 nTPM; fratricide/T-cell toxicity risk)
+SRSF3,129.5,191.0,179.3,0.68,High T/NK cell RNA (>20 nTPM; fratricide/T-cell toxicity risk)
+SPPL3,1.6,1.8,4.8,0.89,Moderate/low immune lineage contrast
+CD81,149.3,34.1,22.7,4.38,B-cell enriched vs T/NK
+CD19,172.5,0.4,1.9,431.25,B-cell enriched vs T/NK
+CD22,120.7,0.2,1.0,603.5,B-cell enriched vs T/NK
+CD79A,1462.8,26.4,12.6,55.41,B-cell enriched vs T/NK
+CD72,413.2,9.4,3.3,43.96,B-cell enriched vs T/NK
+MS4A1,630.0,6.5,2.0,96.92,B-cell enriched vs T/NK
+CD276,0.1,0.1,0.9,1.0,Moderate/low immune lineage contrast
+BTK,68.6,0.3,515.1,228.67,B-cell enriched vs T/NK
+SYK,74.7,30.2,112.4,2.47,High T/NK cell RNA (>20 nTPM; fratricide/T-cell toxicity risk)
+EZH2,0.9,6.6,3.4,0.14,Moderate/low immune lineage contrast
+RHOA,411.5,470.1,1373.2,0.88,High T/NK cell RNA (>20 nTPM; fratricide/T-cell toxicity risk)
+CUL1,18.4,28.0,18.6,0.66,High T/NK cell RNA (>20 nTPM; fratricide/T-cell toxicity risk)
+TCF3,10.6,4.3,3.3,2.47,Moderate/low immune lineage contrast
+IKZF1,45.4,46.9,44.1,0.97,High T/NK cell RNA (>20 nTPM; fratricide/T-cell toxicity risk)

@@ -67,3 +67,36 @@ def reconstruct_continuous_expression(
     predicted_expr = np.maximum(0.0, baseline_expr.astype(np.float32) + residual)
     predicted_lfc = predicted_expr - ctrl_expr.astype(np.float32)
     return predicted_expr, predicted_lfc, {"n_up": len(up), "n_down": len(down)}
+
+
+def validate_stage1_stage2_outputs(
+    *,
+    predicted_expr: np.ndarray,
+    predicted_lfc: np.ndarray,
+    genes: list[str],
+    decoder_input_dim: int,
+    expected_decoder_dim: int = 12,
+    required_targets: list[str] | None = None,
+) -> dict[str, object]:
+    """Validate finite numeric reconstruction, decoder dimensions, and missing-gene separation."""
+    if decoder_input_dim != expected_decoder_dim:
+        raise ValueError(
+            f"Decoder input_dim mismatch: got {decoder_input_dim}, expected {expected_decoder_dim}"
+        )
+    if predicted_expr.shape != (len(genes),) or predicted_lfc.shape != (len(genes),):
+        raise ValueError(
+            f"Output shape mismatch vs gene list ({len(genes)}): expr={predicted_expr.shape}, lfc={predicted_lfc.shape}"
+        )
+    if not (np.all(np.isfinite(predicted_expr)) and np.all(np.isfinite(predicted_lfc))):
+        raise ValueError("Non-finite NaN/Inf encountered inside reconstructed expression vector.")
+
+    genes_upper = {str(g).upper() for g in genes}
+    targets = required_targets or ["CD19", "CD22", "CD79A", "CD72", "MS4A1", "CD276"]
+    missing = [g for g in targets if g.upper() not in genes_upper]
+    return {
+        "valid": True,
+        "n_genes": len(genes),
+        "decoder_input_dim": decoder_input_dim,
+        "all_finite": True,
+        "missing_target_antigens": missing,
+    }

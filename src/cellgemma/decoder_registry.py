@@ -238,3 +238,101 @@ def fetch_lightweight_decoder_metadata(
         "mean_delta_path": str(delta_p),
         "config_path": str(cfg_p),
     }
+
+
+def build_phase5_decoder_compatibility(
+    *,
+    cache_dir: Path,
+    output_path: Path | None = None,
+    decoders_to_inspect: tuple[str, ...] = ("jurkat", "k562", "tahoe", "sciplex", "l1000"),
+    query_live_hf: bool = True,
+    fetch_decoder_jsons: bool = True,
+    kg_sentences_map: dict[str, str] | None = None,
+) -> dict[str, Any]:
+    """Build empirically verified Phase 5 model, decoder dimension, and 13-gene coverage report."""
+    from datetime import datetime, timezone
+
+    phase5_targets = [
+        "CD19", "CD22", "MS4A1", "CD79A", "CD72", "CD276",
+        "PAX5", "EBF1", "ZNF143", "NUDT21", "SRSF3", "SPPL3", "CD81",
+    ]
+    phase5_genetic_targets = ["ZNF143", "NUDT21", "PAX5", "SRSF3", "SPPL3", "EBF1"]
+
+    live_dec = verify_live_hf_decoders() if query_live_hf else {
+        "live_check_succeeded": False,
+        "live_decoders": sorted(VERIFIED_DECODERS),
+        "matches_expected_registry": True,
+        "b_all_decoder_present": False,
+    }
+
+    hf_model_config: dict[str, Any] = {}
+    if query_live_hf:
+        try:
+            r = requests.get(f"{HF_BASE_URL}/config.json", timeout=15)
+            r.raise_for_status()
+            raw_c = r.json()
+            text_c = raw_c.get("text_config") if isinstance(raw_c.get("text_config"), dict) else raw_c
+            hf_model_config = {
+                "architectures": raw_c.get("architectures"),
+                "model_type": raw_c.get("model_type"),
+                "hidden_size": text_c.get("hidden_size"),
+                "num_hidden_layers": text_c.get("num_hidden_layers"),
+                "vocab_size": text_c.get("vocab_size"),
+                "max_position_embeddings": text_c.get("max_position_embeddings"),
+                "quantization_config": raw_c.get("quantization_config"),
+            }
+        except Exception as exc:
+            hf_model_config = {"error": f"{type(exc).__name__}: {exc}"}
+
+    inspected_decoders: dict[str, Any] = {}
+    for dec_name in decoders_to_inspect:
+        spec = validate_decoder_name(dec_name)
+        entry: dict[str, Any] = {
+            "name": spec.name,
+            "modality": spec.perturbation_modality,
+            "training_context": spec.training_context,
+            "assay_type": spec.assay_type,
+            "is_b_all_matched": spec.is_b_all_matched,
+            "compatibility_note": spec.compatibility_note,
+        }
+        if fetch_decoder_jsons:
+            try:
+                meta = fetch_lightweight_decoder_metadata(dec_name, cache_dir=cache_dir)
+                delta_json = json.loads(Path(meta["mean_delta_path"]).read_text(encoding="utf-8"))
+                genes_upper = {str(k).upper() for k in delta_json}
+                entry.update(
+                    {
+                        "metadata_fetched": True,
+                        "input_dim": meta["input_dim"],
+                        "hidden_dims": meta["hidden_dims"],
+                        "empirical_gene_count": len(genes_upper),
+                        "antigen_and_regulator_coverage": {g: (g in genes_upper) for g in phase5_targets},
+                        "missing_phase5_targets": [g for g in phase5_targets if g not in genes_upper],
+                    }
+                )
+            except Exception as exc:
+                entry.update({"metadata_fetched": False, "fetch_error": f"{type(exc).__name__}: {exc}"})
+        inspected_decoders[dec_name] = entry
+
+    kg_coverage: dict[str, bool] = {}
+    if kg_sentences_map is not None:
+        kg_coverage = {g: bool(kg_sentences_map.get(g, "").strip()) for g in phase5_genetic_targets}
+
+    payload = {
+        "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "model_id": MODEL_ID,
+        "hf_model_config": hf_model_config,
+        "live_decoder_tree": live_dec,
+        "b_all_decoder_exists": False,
+        "context_transfer_caveat": (
+            "No B-ALL or BCP-ALL decoder exists among the 13 CellGemma decoders. "
+            "Nearest acute leukemia decoder is jurkat (T-ALL CRISPRi); small-molecule decoder tahoe covers solid tumors only."
+        ),
+        "inspected_decoders": inspected_decoders,
+        "kg_sentences_genetic_coverage": kg_coverage,
+        "kg_sentences_checked": bool(kg_sentences_map is not None),
+    }
+    if output_path is not None:
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        output_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    return payload

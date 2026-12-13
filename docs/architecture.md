@@ -4,22 +4,23 @@
 
 **CellGemma Antigen Control Map** is an open-source, zero-budget computational oncology framework designed to investigate CAR-T target-antigen loss (starting with **CD19** in B-cell malignancies such as B-ALL), prioritize molecular regulators and candidate antigen-restoring compounds, and evaluate supporting RNA, protein, genetic, and healthy-tissue selectivity evidence.
 
-This architecture document details **currently implemented modules (Phases 0–4)** and distinguishes executed CPU-feasible computations from cloud GPU CellGemma inference (`google/cellgemma-e4b`).
+This architecture document details **currently implemented modules (Phases 0–5)** and distinguishes executed CPU-feasible computations from cloud GPU CellGemma inference (`google/cellgemma-e4b`).
 
 ## 2. Repository Structure
 
 ```text
 antigenControlMap/
-├── app.py                        # Streamlit multipage dashboard entry point (Phases 0-4)
+├── app.py                        # Streamlit multipage dashboard entry point (Phases 0-5)
 ├── requirements.txt              # Zero-budget CPU-only dependencies
 ├── requirements-cloud.txt        # Optional Colab/Kaggle GPU ML dependencies
-├── notebooks/                    # Phase 4 Google Colab Free & Kaggle Notebooks Free workflows
+├── notebooks/                    # Phase 4 & Phase 5 Google Colab Free & Kaggle Notebooks Free workflows
 ├── README.md
 ├── LICENSE                       # MIT License
 ├── .gitignore                    # Excludes .env, .venv/, data/raw/, data/processed/, multi-MB CSVs
 ├── .env.example                  # Sample environment variables (no secrets)
 ├── config/
 │   ├── project_config.yaml       # Six pillars, phases, antigen scope, suitability schema
+│   ├── phase5_config.yaml        # Phase 5 targets, GEO/DepMap CN/HPA scope, hardware gates
 │   └── settings.py               # Environment-aware paths and polite NCBI settings
 ├── data/
 │   ├── raw/                      # Git-ignored local download target
@@ -34,20 +35,24 @@ antigenControlMap/
 │   │   └── *downloader*.py       # Resumable Phase 2 dataset downloaders & manifest manager
 │   ├── preprocessing/            # Implemented (Phase 2): assay-specific loaders, normalizers, QC
 │   ├── baseline/                 # Implemented (Phase 3): DE, correlations, GSEApy, perturbations
-│   ├── cellgemma/                # Implemented (Phase 4): resource-gated compatibility, loader, prompts, decoders
-│   ├── cloud/                    # Implemented (Phase 4): Colab/Kaggle adapters, runtime audit, SHA-256 checkpoints
-│   ├── drug_discovery/           # Implemented (Phase 4): free DGIdb/PubChem/ChEMBL/Tahoe registry & safety ranking
-│   ├── pillars/                  # Implemented (Phase 4): Pillars 1-6 + integrated scoring + phase4_pipeline orchestrator
+│   ├── cellgemma/                # Implemented (Phase 4-5): resource-gated compatibility, loader, inference engine, decoders
+│   ├── cloud/                    # Implemented (Phase 4-5): Colab/Kaggle adapters, runtime audit, SHA-256 checkpoints
+│   ├── genetics/                 # Implemented (Phase 5): DepMap 24Q4 OmicsAbsoluteCNGene copy-number & alteration analyzer
+│   ├── safety/                   # Implemented (Phase 5): 20-gene Human Protein Atlas tissue, immune-cell & IHC expansion
+│   ├── validation/               # Implemented (Phase 5): independent B-ALL GEO validation & wet-lab protocol spec
+│   ├── drug_discovery/           # Implemented (Phase 4-5): free DGIdb/PubChem/ChEMBL registry & Phase 5 drug refinement
+│   ├── pillars/                  # Implemented (Phase 4-5): Pillars 1-6 + phase4_pipeline & phase5_pipeline orchestrators
 │   └── visualization/
 │       ├── registry_views.py     # Phase 1 metadata & pillar matrix tables
 │       ├── phase2_phase3_views.py# Phase 2 & Phase 3 Streamlit artifact loaders
-│       └── phase4_views.py       # Read-only Phase 4 CSV/JSON/PNG artifact loaders (never downloads weights)
+│       ├── phase4_views.py       # Read-only Phase 4 CSV/JSON/PNG artifact loaders (never downloads weights)
+│       └── phase5_views.py       # Read-only Phase 5 CSV/JSON/PNG artifact loaders (never downloads weights)
 ├── dashboard/
 │   ├── home.py                   # Overview, research objective, phase tracker, 6 pillars
-│   └── pages/                    # Discovery, Pillar Matrix, Phase 2 Explorer, Phase 3 Views, Limits
-├── tests/                        # Automated config, registry, Phase 2, Phase 3 & AppTest suite
-├── docs/                         # Architecture, methodologies, acquisition log, audit, dev log
-└── reports/                      # Phase 2 & Phase 3 evaluation outputs and figures
+│   └── pages/                    # Phases 0-5 multipage views (Discovery through Phase 5 Refinement)
+├── tests/                        # Automated config, registry, Phase 2, Phase 3, Phase 4 & Phase 5 tests
+├── docs/                         # Architecture, methodologies, Phase 4-5 guides, protocol, dev log
+└── reports/                      # Phase 2, Phase 3, Phase 4 & Phase 5 evaluation outputs and figures
 ```
 
 ## 3. Implemented Data Pipeline (Phase 0 & Phase 1)
@@ -70,13 +75,13 @@ DepMap / Tahoe / TISCH2    ───┘                                    inspe
 3. **Synthetic Isolation**: Unit test fixtures carry `is_synthetic_test_fixture=True` and are rejected by `DatasetRegistry(allow_synthetic=False)`.
 4. **Idempotent Re-Discovery**: `DatasetRegistry.upsert_many()` deduplicates by case-insensitive canonical accession.
 
-## 4. Planned Six-Pillar Pipeline (Phases 2–5)
+## 4. Six-Pillar Pipeline (Phases 2–5)
 
-| Pillar | Module | Planned Role | Primary Verified Evidence Modalities |
+| Pillar | Module | Role (Phases 4–5 Executed) | Primary Verified Evidence Modalities |
 | --- | --- | --- | --- |
-| 1 | `src/pillars/pillar1_context` | Antigen-loss layer stratification & genetic irreversibility filter | Single-cell/bulk B-ALL RNA, DepMap CN/mutations |
-| 2 | `src/pillars/pillar2_regulators` | Virtual CRISPR screen + regulator-to-drug mapping + two-route scoring | Perturb-seq, Tahoe-100M, SciPlex 3, LINCS, ChEMBL |
-| 3 | `src/pillars/pillar3_protein` | RNA-to-protein concordance & RNA-blind mechanism flagging (e.g., SPPL3) | CITE-seq surface ADT, DepMap/CCLE total proteomics, PRIDE |
-| 4 | `src/pillars/pillar4_drug_risk` | Antigen Therapeutic Index & immunosuppressive/stress gene penalties | Human Protein Atlas healthy tissue expression, CellGemma predictions |
-| 5 | `src/pillars/pillar5_escape` | Secondary escape profiling for CD22, MS4A1 (CD20), CD79A, CD276 | Multi-antigen B-ALL relapse cohorts & CellGemma multi-gene outputs |
-| 6 | `src/pillars/pillar6_validation` | Held-out split checks, AntigenBench blind recovery, ablations | Published ground-truth chains, independent clinical cohorts |
+| 1 | `src/pillars/pillar1_mechanism.py` + `src/genetics/depmap_cn_analyzer.py` | Antigen-loss layer stratification, copy-number vs downregulation check & genetic irreversibility | Single-cell/bulk B-ALL RNA, DepMap 24Q4 mutations & `OmicsAbsoluteCNGene` |
+| 2 | `src/pillars/pillar2_regulator.py` + `src/validation/b_all_validation.py` | Perturbation synthesis, 7-regulator evidence & out-of-context CellGemma adapter | Perturb-seq (`GSE191007`, `GSE190844`, `GSE130819`), `GSE225754`, Tahoe-100M/LINCS/CellGemma |
+| 3 | `src/pillars/pillar3_protein_validation.py` | Strict Level A (RNA) vs Level B (total protein) vs Level C (surface protein) separation | CITE-seq ADT (`GSE153697`, `GSE283984`), CCLE total proteomics, `PXD016800` surfaceome |
+| 4 | `src/pillars/pillar4_safety_selectivity.py` + `src/safety/hpa_expansion.py` | 20-gene HPA healthy-tissue, immune-cell & IHC selectivity + Chronos essentiality penalties | Human Protein Atlas RNA/immune/IHC (20 genes), DepMap Chronos |
+| 5 | `src/pillars/pillar5_secondary_escape.py` | Secondary escape profiling for `CD22`, `MS4A1` (`CD20`), `CD79A`, `CD72`, `CD276` | Multi-antigen B-ALL cohorts (`GSE255306`, `GSE309375`, `GSE153670`, `GSE78234`, `GSE34880`, `GSE304223`) |
+| 6 | `src/pillars/pillar6_validation/` + `src/validation/b_all_validation.py` | Independent cohort replication, leakage prevention & scoring sensitivity analysis | Independent B-ALL GEO cohorts, DepMap/CCLE, HPA, published clinical/experimental benchmarks |

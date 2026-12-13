@@ -31,12 +31,12 @@ Build a modular, reproducible, open-access computational platform that integrate
 
 | Pillar | Name | Module Path | Current Status |
 | --- | --- | --- | --- |
-| 1 | Cancer Context and Antigen-Loss Mechanism Classification | `src/pillars/pillar1_mechanism.py` | Phase 4 Scored (7 Layers; CNV excluded) |
-| 2 | Multi-Mechanism Regulator Discovery | `src/pillars/pillar2_regulator.py` | Phase 4 Scored (Context & Essentiality) |
-| 3 | RNA-to-Protein Evidence Validation | `src/pillars/pillar3_protein_validation.py` | Phase 4 Audited (Level A/B/C Separated) |
-| 4 | Drug Safety and Selectivity Risk Assessment | `src/pillars/pillar4_safety_selectivity.py` | Phase 4 Screened (HPA & Chronos) |
-| 5 | Secondary Antigen Escape Analysis | `src/pillars/pillar5_secondary_escape.py` | Phase 4 Profiled (CD22/MS4A1/CD79A/CD72/CD276) |
-| 6 | Multi-Context Validation and Reproducibility | `src/pillars/pillar6_validation/` | Phase 4 Audited (Anti-Leakage) |
+| 1 | Cancer Context and Antigen-Loss Mechanism Classification | `src/pillars/pillar1_mechanism.py` + `src/genetics/depmap_cn_analyzer.py` | Phase 5 Updated (7 Layers + DepMap 24Q4 Absolute CN) |
+| 2 | Multi-Mechanism Regulator Discovery | `src/pillars/pillar2_regulator.py` + `src/validation/b_all_validation.py` | Phase 5 Scored (7 Priority Regulators + Context Split) |
+| 3 | RNA-to-Protein Evidence Validation | `src/pillars/pillar3_protein_validation.py` | Phase 5 Audited (Level A/B/C Separated) |
+| 4 | Drug Safety and Selectivity Risk Assessment | `src/pillars/pillar4_safety_selectivity.py` + `src/safety/hpa_expansion.py` | Phase 5 Expanded (20-Gene HPA Tissue/Immune/IHC + Chronos) |
+| 5 | Secondary Antigen Escape Analysis | `src/pillars/pillar5_secondary_escape.py` | Phase 5 Profiled (CD22/MS4A1/CD79A/CD72/CD276) |
+| 6 | Multi-Context Validation and Reproducibility | `src/pillars/pillar6_validation/` + `src/validation/b_all_validation.py` | Phase 5 Expanded (Independent B-ALL GEO Validation + Anti-Leakage) |
 
 ## 5. Technology Stack
 
@@ -49,18 +49,21 @@ Build a modular, reproducible, open-access computational platform that integrate
 
 ```text
 antigenControlMap/
-├── app.py                        # Streamlit multipage dashboard entry point (Phases 0-4)
+├── app.py                        # Streamlit multipage dashboard entry point (Phases 0-5)
 ├── requirements.txt              # Zero-budget CPU-only dependencies
 ├── requirements-cloud.txt        # Optional Colab/Kaggle GPU dependencies for CellGemma 4-bit inference
 ├── notebooks/
-│   ├── phase4_colab.ipynb        # Primary free cloud execution notebook (Google Colab Free + Drive sync)
-│   └── phase4_kaggle.ipynb       # Backup free cloud execution notebook (Kaggle Notebooks Free)
+│   ├── phase4_colab.ipynb        # Phase 4 free cloud execution notebook (Google Colab Free + Drive sync)
+│   ├── phase4_kaggle.ipynb       # Phase 4 backup cloud execution notebook (Kaggle Notebooks Free)
+│   ├── phase5_colab.ipynb        # Phase 5 primary free cloud GPU notebook (CellGemma + B-ALL validation)
+│   └── phase5_kaggle.ipynb       # Phase 5 backup cloud notebook (Kaggle Notebooks Free)
 ├── pyproject.toml                # Pytest configuration
 ├── LICENSE                       # MIT License
 ├── .gitignore                    # Excludes .env, .venv/, data/raw/, data/processed/, multi-MB dumps
 ├── .env.example                  # Sample environment variables
 ├── config/
 │   ├── project_config.yaml       # Project scope, 6 pillars, phases, suitability rules
+│   ├── phase5_config.yaml        # Phase 5 targets, GEO/DepMap CN/HPA scope, hardware gates
 │   └── settings.py               # Environment-aware paths & NCBI settings
 ├── data/
 │   ├── raw/                      # Git-ignored raw dataset download directory + manifest
@@ -71,17 +74,20 @@ antigenControlMap/
 │   ├── data/                     # Metadata schema, registry, discovery, download managers
 │   ├── preprocessing/            # Phase 2 assay-specific loaders, normalizers, QC, antigen states
 │   ├── baseline/                 # Phase 3 DE, correlations, GSEApy pathways, perturbations, validation
-│   ├── cloud/                    # Phase 4 runtime hardware audit, Colab/Kaggle adapters, SHA-256 checkpoints
-│   ├── cellgemma/                # Resource-gated google/cellgemma-e4b compatibility, loader, prompts, decoders
-│   ├── pillars/                  # Six-pillar scoring modules + Integrated Scoring & phase4_pipeline orchestrator
-│   ├── drug_discovery/           # Free DGIdb/PubChem/ChEMBL/Tahoe-100M registry, safety & hypothesis ranking
-│   └── visualization/            # Phase 1-4 table formatting & read-only Streamlit artifact loaders
+│   ├── cloud/                    # Phase 4-5 runtime hardware audit, Colab/Kaggle adapters, SHA-256 checkpoints
+│   ├── cellgemma/                # Resource-gated google/cellgemma-e4b compatibility, loader, inference engine, decoders
+│   ├── genetics/                 # Phase 5 DepMap 24Q4 OmicsAbsoluteCNGene copy-number & alteration analyzer
+│   ├── safety/                   # Phase 5 20-gene Human Protein Atlas tissue, immune-cell & IHC safety audit
+│   ├── validation/               # Phase 5 independent B-ALL GEO validation & wet-lab protocol spec
+│   ├── pillars/                  # Six-pillar scoring modules, phase4_pipeline & phase5_pipeline orchestrators
+│   ├── drug_discovery/           # Free DGIdb/PubChem/ChEMBL/Tahoe-100M registry, safety & Phase 5 drug refinement
+│   └── visualization/            # Phase 1-5 table formatting & read-only Streamlit artifact loaders
 ├── dashboard/
 │   ├── home.py                   # Overview, research objective, phase tracker, 6 pillars
-│   └── pages/                    # Discovery, Pillar Matrix, Phase 2 Explorer, Phase 3 Analyses, Limits
-├── tests/                        # Isolated synthetic unit, Phase 2, Phase 3 & AppTest suite
+│   └── pages/                    # Phases 0-5 multipage views (Discovery through Phase 5 Refinement)
+├── tests/                        # Isolated synthetic unit, Phase 2, Phase 3, Phase 4 & Phase 5 tests
 ├── docs/                         # Architecture, methodologies, acquisition log, CellGemma audit, dev log
-└── reports/                      # Phase 2 & Phase 3 summaries, CSVs, and figures
+└── reports/                      # Phase 2, Phase 3, Phase 4 & Phase 5 summaries, CSVs, and figures
 ```
 
 See [docs/architecture.md](docs/architecture.md) for the detailed pipeline architecture.
@@ -120,9 +126,10 @@ Start the research dashboard locally (no GPU required):
 streamlit run app.py
 ```
 
-The application opens at `http://localhost:8501` organized cleanly into two sidebar sections:
+The application opens at `http://localhost:8501` organized cleanly into three sidebar sections:
 - **Baseline Research (Phases 0-3):** Overview, Dataset Registry, Pillar Coverage Matrix, Processed Datasets (Phase 2), CD19 Expression & DE (Phase 3), Regulators & Pathways (Phase 3), Multi-Antigen & Perturbations, Cross-Dataset Validation, CellGemma Compatibility (Phase 1).
 - **Phase 4: Cloud, CellGemma & Six Pillars:** Cloud Execution & Runtime Status, CellGemma Compatibility, CellGemma Perturbation Results, Antigen-Loss Mechanism Analysis (Pillar 1), Regulator Discovery (Pillar 2), RNA-to-Protein Validation (Pillar 3), Safety and Selectivity (Pillar 4), Secondary Antigen Escape (Pillar 5), Independent Validation (Pillar 6), Drug Candidate Discovery, Integrated Candidate Ranking (with Sensitivity Analysis), Scientific Limitations.
+- **Phase 5: Cloud GPU, Validation & Refinement:** Phase 5 Overview, Live Cloud Runtime Status, CellGemma Inference Results, Decoder Compatibility, B-ALL Validation, Expanded HPA Safety Evidence, Copy-Number & Genetic Alterations, Refined Drug Candidates, Phase 5 Six-Pillar Comparison, Wet-Lab Validation Readiness, Phase 5 Reproducibility & Limitations.
 
 ## 9. Running Dataset Discovery, Preprocessing, and Baseline Pipelines
 
@@ -157,13 +164,14 @@ To incrementally process only uncached datasets without re-running completed mat
 python -m src.preprocessing.preprocessing_pipeline --skip-existing
 ```
 
-### Run Phase 4 CPU Pipeline (Pillars 1-6, Free-API Drug Discovery, Compatibility Audit)
+### Run Phase 4 & Phase 5 CPU Pipelines (Pillars 1-6, CN/HPA/B-ALL Validation, Drug Refinement)
 
 ```bash
 python -m src.pillars.phase4_pipeline
+python -m src.pillars.phase5_pipeline
 ```
 
-To execute full Phase 4 with free cloud GPUs (4-bit NF4 quantization when T4/P100 VRAM >= 11.5 GB and disk >= 22 GB are verified), open [notebooks/phase4_colab.ipynb](notebooks/phase4_colab.ipynb) on Google Colab Free or [notebooks/phase4_kaggle.ipynb](notebooks/phase4_kaggle.ipynb) on Kaggle Notebooks Free (see [docs/free_cloud_execution_guide.md](docs/free_cloud_execution_guide.md)).
+To execute full Phase 5 with free cloud GPUs (4-bit NF4 quantization when T4/P100 VRAM >= 11.5 GB and disk >= 22 GB are verified), open [notebooks/phase5_colab.ipynb](notebooks/phase5_colab.ipynb) on Google Colab Free or [notebooks/phase5_kaggle.ipynb](notebooks/phase5_kaggle.ipynb) on Kaggle Notebooks Free (see [docs/phase5_execution_guide.md](docs/phase5_execution_guide.md) and [docs/free_cloud_execution_guide.md](docs/free_cloud_execution_guide.md)).
 
 ## 10. Dataset Sources Investigated
 
@@ -185,7 +193,7 @@ Every cataloged dataset is checked across **19 required metadata fields**, assig
 - **Phase 2 (Data Acquisition and Preprocessing):** Completed across 13 processed dataset modules under `src/preprocessing/` (`reports/phase2/`, [docs/preprocessing_methodology.md](docs/preprocessing_methodology.md), [docs/data_acquisition_log.md](docs/data_acquisition_log.md)).
 - **Phase 3 (Baseline Biological Analysis):** Completed across statistical DE, correlation, pathway enrichment, multi-antigen, perturbation, and cross-dataset validation (`reports/phase3/`, [docs/baseline_analysis_methodology.md](docs/baseline_analysis_methodology.md)).
 - **Phase 4 (Cloud-Based CellGemma Integration, Six-Pillar Evidence Synthesis & Drug Discovery):** Implemented across `src/cloud/`, `src/cellgemma/`, `src/pillars/`, `src/drug_discovery/`, and `notebooks/phase4_{colab,kaggle}.ipynb` (`reports/phase4/`, [docs/phase4_methodology.md](docs/phase4_methodology.md)). Pillars 1–6 and Free-API Drug Discovery ran completely on CPU; CellGemma (`google/cellgemma-e4b`) GPU inference was deferred locally (`cellgemma_inference_executed = false`, no weights downloaded locally).
-- **Phase 5 (Wet-Lab Validation & Future Prospective Calibration):** Reserved for experimental surface CD19 validation and potential future B-ALL decoder fine-tuning.
+- **Phase 5 (Cloud GPU Readiness, B-ALL Validation, DepMap Copy-Number & Candidate Refinement):** Implemented across `src/genetics/`, `src/safety/`, `src/validation/`, Phase 5 `cellgemma`/`cloud`/`drug_discovery`/`pillars` modules, `notebooks/phase5_{colab,kaggle}.ipynb`, 11 Streamlit Phase 5 pages, [docs/phase5_methodology.md](docs/phase5_methodology.md), [docs/phase5_execution_guide.md](docs/phase5_execution_guide.md), and [docs/phase5_validation_protocol.md](docs/phase5_validation_protocol.md). CPU components (DepMap `OmicsAbsoluteCNGene` CN analysis, 20-gene HPA expansion, independent B-ALL GEO validation, drug candidate refinement, 6-pillar comparison, wet-lab protocol) execute locally; cloud GPU `google/cellgemma-e4b` inference remains hardware-gated for free Colab/Kaggle runtimes.
 
 ## 13. Zero-Budget Constraints
 
@@ -204,4 +212,4 @@ Every cataloged dataset is checked across **19 required metadata fields**, assig
 
 ## 15. Future Phases
 
-- **Phase 5:** Prospective wet-lab flow-cytometry / surfaceome validation of prioritized regulator hypotheses and optional B-ALL-specific CellGemma decoder calibration.
+- **Future Prospective Phase:** Collaborating wet-lab flow-cytometry (`CD19`/`CD22`), qRT-PCR, immunoblot, viability, and CAR-T co-culture execution using [docs/phase5_validation_protocol.md](docs/phase5_validation_protocol.md), plus optional B-ALL-specific CellGemma decoder calibration if suitable perturbation cohorts become available.

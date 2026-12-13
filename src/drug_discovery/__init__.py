@@ -4,6 +4,7 @@ from src.drug_discovery.drug_gene_evidence import evaluate_drug_expression_evide
 from src.drug_discovery.drug_prioritisation import run_drug_discovery_pipeline
 from src.drug_discovery.drug_registry import build_drug_candidate_registry, query_dgidb_interactions
 from src.drug_discovery.drug_safety import assess_drug_safety
+from src.drug_discovery.phase5_drug_refinement import run_phase5_drug_refinement
 from src.drug_discovery.target_mapping import assess_drug_target_evidence
 
 __all__ = [
@@ -13,4 +14,5 @@ __all__ = [
     "evaluate_drug_expression_evidence",
     "query_dgidb_interactions",
     "run_drug_discovery_pipeline",
+    "run_phase5_drug_refinement",
 ]

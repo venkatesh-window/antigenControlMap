@@ -1,0 +1,128 @@
+{
+  "generated_at_utc": "2026-12-13T16:21:20Z",
+  "git_commit": "b18132cf693d560937cbf1472928e2dcc6bb352d",
+  "platform": "local_cpu_or_workstation",
+  "hardware": {
+    "audited_at_utc": "2026-12-13T16:21:12Z",
+    "platform_detected": "local_cpu_or_workstation",
+    "os": "Windows-11-10.0.26300-SP0",
+    "python_version": "3.12.10",
+    "git_commit": "b18132cf693d560937cbf1472928e2dcc6bb352d",
+    "cpu_count": 12,
+    "system_ram_total_gb": 15.64,
+    "system_ram_available_gb": 5.15,
+    "disk_total_gb": 475.79,
+    "disk_free_gb": 189.76,
+    "cuda_available": false,
+    "gpu_count": 0,
+    "gpu_name": null,
+    "gpu_vram_gb": null,
+    "packages": {
+      "torch": "2.14.1+cpu",
+      "transformers": null,
+      "accelerate": null,
+      "safetensors": null,
+      "huggingface_hub": null,
+      "bitsandbytes": null,
+      "pandas": "3.0.5",
+      "scipy": "1.18.1"
+    },
+    "cellgemma_feasibility": {
+      "bf16_supported": false,
+      "quantized_4bit_supported": false,
+      "recommended_execution_mode": "conventional_pillars_and_drug_discovery_only",
+      "feasibility_note": "CUDA GPU unavailable; transformers not installed"
+    },
+    "phase5_memory_analysis": {
+      "model_bf16_weights_gb": 15.46,
+      "estimated_bf16_with_8192_kv_gb": 21.5,
+      "estimated_4bit_nf4_with_8192_kv_gb": 9.8,
+      "free_t4_15gb_requires_4bit": true,
+      "cpu_offloading_viable_on_current_host": false,
+      "cloud_runtime_quota_note": "Local workstation runtime (CPU-only mode recommended); 15.46 GB BF16 weights and GPU generation are deferred to Google Colab Free / Kaggle Notebooks Free."
+    }
+  },
+  "random_seed": 42,
+  "model_id": "google/cellgemma-e4b",
+  "selected_decoders": {
+    "genetic": "jurkat (T-ALL, out-of-context)",
+    "drug": "tahoe (solid tumors, out-of-context)"
+  },
+  "b_all_decoder_exists": false,
+  "weights_downloaded": false,
+  "cellgemma_inference_executed": false,
+  "planned_perturbations": 13,
+  "executed_perturbations": 0,
+  "datasets": [
+    {
+      "accession": "DEPMAP_24Q4_OmicsAbsoluteCNGene",
+      "size_mb": 227.75,
+      "n_lines": 1607
+    },
+    {
+      "accession": "HPA_20GENE_EXPANDED",
+      "n_genes": 20
+    },
+    {
+      "accession": "GSE225754",
+      "sample_count": 12,
+      "size_mb": 1.6,
+      "status": "Acquire & Process"
+    },
+    {
+      "accession": "GSE78234",
+      "sample_count": 32,
+      "size_mb": 9.34,
+      "status": "Acquire & Process"
+    },
+    {
+      "accession": "GSE34880",
+      "sample_count": 14,
+      "size_mb": 4.33,
+      "status": "Acquire & Process"
+    },
+    {
+      "accession": "GSE304223",
+      "sample_count": 6,
+      "size_mb": 6.4,
+      "status": "Acquire & Process"
+    },
+    {
+      "accession": "GSE229617",
+      "sample_count": 5,
+      "size_mb": 722.0,
+      "status": "Skipped_SizeLimit (>550 MB)"
+    }
+  ],
+  "generated_reports": [
+    "reports/phase5/phase5_summary.md",
+    "reports/phase5/phase5_manifest.json",
+    "reports/phase5/phase5_runtime_report.json",
+    "reports/phase5/phase5_decoder_compatibility.json",
+    "reports/phase5/phase5_cellgemma_inference_report.md",
+    "reports/phase5/phase5_b_all_validation.md",
+    "reports/phase5/phase5_hpa_expansion_report.md",
+    "reports/phase5/phase5_copy_number_report.md",
+    "reports/phase5/phase5_drug_prioritisation_report.md",
+    "reports/phase5/phase5_six_pillar_comparison.md",
+    "reports/phase5/phase5_validation_readiness.md",
+    "reports/phase5/phase5_execution_log.md"
+  ],
+  "figures": [
+    "C:\\Users\\gsven\\antigenControlMap\\reports\\phase5\\figures\\phase5_hpa_20gene_selectivity.png",
+    "C:\\Users\\gsven\\antigenControlMap\\reports\\phase5\\figures\\phase5_depmap_cn_vs_rna.png",
+    "C:\\Users\\gsven\\antigenControlMap\\reports\\phase5\\figures\\phase5_b_all_antigen_lfc_heatmap.png",
+    "C:\\Users\\gsven\\antigenControlMap\\reports\\phase5\\figures\\phase5_vs_phase4_ranking_shift.png"
+  ],
+  "missing_data": [
+    "BTK excluded from DepMap OmicsAbsoluteCNGene.csv (sex-chromosome autosome omission; reported NA).",
+    "GSE229617_RAW.tar (722 MB) excluded under 550 MB free-tier guardrail.",
+    "Paired post-perturbation cell-surface CD19 flow/MS measurements absent across all processed GEO cohorts.",
+    "CellGemma inference not executed locally (CPU-only workstation; GPU session required)."
+  ],
+  "known_limitations": [
+    "No B-ALL CellGemma decoder exists upstream.",
+    "HPA normal-tissue and DepMap Chronos screens are preclinical selectivity indicators, not clinical safety proof.",
+    "All drug candidates lack verified B-ALL surface CD19 CAR-T restoration assays."
+  ]
+}

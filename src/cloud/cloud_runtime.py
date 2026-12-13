@@ -222,3 +222,49 @@ def audit_runtime_resources(
         out_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
     return report
+
+
+def audit_phase5_runtime(
+    *,
+    settings: AppSettings | None = None,
+    save_report: bool = True,
+) -> dict[str, Any]:
+    """Produce Phase 5 hardware, memory budget, and cloud session feasibility audit."""
+    cfg = settings or get_settings()
+    base = audit_runtime_resources(settings=cfg, save_report=False)
+    plat = base["platform_detected"]
+
+    if plat == "google_colab":
+        quota_note = (
+            "Google Colab Free: dynamic runtime allocation (~12h ceiling when active; ~90m idle cutoff; "
+            "free T4 ~15 GB VRAM cannot hold full 15.46 GB BF16 + KV cache without 4-bit NF4 quantization)."
+        )
+    elif plat == "kaggle_notebook":
+        quota_note = (
+            "Kaggle Notebooks Free: weekly GPU quota (~30h/week P100 16GB or T4x2), up to ~9-12h per session; "
+            "CPU offloading with accelerate works slowly when RAM >= 29 GB."
+        )
+    else:
+        quota_note = (
+            "Local workstation runtime (CPU-only mode recommended); 15.46 GB BF16 weights and GPU generation "
+            "are deferred to Google Colab Free / Kaggle Notebooks Free."
+        )
+
+    base["phase5_memory_analysis"] = {
+        "model_bf16_weights_gb": 15.46,
+        "estimated_bf16_with_8192_kv_gb": 21.5,
+        "estimated_4bit_nf4_with_8192_kv_gb": 9.8,
+        "free_t4_15gb_requires_4bit": True,
+        "cpu_offloading_viable_on_current_host": bool(
+            (base.get("system_ram_total_gb") or 0) >= 24.0
+            and _get_package_version("accelerate") is not None
+        ),
+        "cloud_runtime_quota_note": quota_note,
+    }
+
+    if save_report:
+        out_path = cfg.reports_dir / "phase5" / "phase5_runtime_report.json"
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(json.dumps(base, indent=2) + "\n", encoding="utf-8")
+
+    return base
