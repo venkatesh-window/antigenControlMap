@@ -572,11 +572,15 @@ def validate_phase7_predictions_against_ball(
     cellgemma_predictions_df: pd.DataFrame,
     sample_level_ball_df: pd.DataFrame,
     settings: AppSettings | None = None,
+    output_csv: Path | None = None,
 ) -> dict[str, Any]:
     """Compare executed CellGemma predictions against sample-level non-pseudoreplicated B-ALL benchmarks."""
     cfg = settings or get_settings()
     p7_dir = cfg.reports_dir / "phase7"
-    p7_dir.mkdir(parents=True, exist_ok=True)
+    if output_csv is None:
+        p7_dir.mkdir(parents=True, exist_ok=True)
+    else:
+        output_csv.parent.mkdir(parents=True, exist_ok=True)
 
     pairings = [
         ("CRISPR_KD_ZNF143_jurkat", "GSE191007", "Phase7_sgZNF143_vs_sgROSA_LinePseudobulk_BCP_ALL", "Genetic KD (jurkat T-ALL vs 3 BCP-ALL lines 697/NALM6/Reh)", 3),
@@ -605,7 +609,11 @@ def validate_phase7_predictions_against_ball(
             else pd.DataFrame()
         )
         sub_cg = executed_cg[executed_cg["perturbation_id"] == pid] if not executed_cg.empty else pd.DataFrame()
-        exp_cd19 = float(sub_exp[sub_exp["gene_symbol"] == "CD19"]["log2_fc_a_vs_b"].iloc[0]) if not sub_exp[sub_exp["gene_symbol"] == "CD19"].empty else float("nan")
+        exp_cd19 = (
+            float(sub_exp[sub_exp["gene_symbol"] == "CD19"]["log2_fc_a_vs_b"].iloc[0])
+            if (not sub_exp.empty and "gene_symbol" in sub_exp.columns and not sub_exp[sub_exp["gene_symbol"] == "CD19"].empty)
+            else float("nan")
+        )
 
         if sub_cg.empty:
             val_rows.append(
@@ -692,6 +700,6 @@ def validate_phase7_predictions_against_ball(
         )
 
     vdf = pd.DataFrame(val_rows)
-    out_csv = p7_dir / "phase7_prediction_validation.csv"
+    out_csv = output_csv if output_csv is not None else (p7_dir / "phase7_prediction_validation.csv")
     vdf.to_csv(out_csv, index=False)
     return {"validation_df": vdf, "validation_csv": str(out_csv)}

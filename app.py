@@ -90,6 +90,12 @@ def main() -> None:
             st.Page("dashboard/pages/phase7_antigen_and_drugs_page.py", title="Antigen Levels & Drug Audit"),
             st.Page("dashboard/pages/phase7_ranking_and_repro_page.py", title="Six-Pillar Ranking & Reproducibility"),
         ],
+        "Phase 8: Target Visibility & Benchmark": [
+            st.Page("dashboard/pages/phase8_overview_page.py", title="Phase 8 Overview & Statuses"),
+            st.Page("dashboard/pages/phase8_visibility_pilot_page.py", title="CD19 Visibility & Cloud Pilot"),
+            st.Page("dashboard/pages/phase8_benchmark_tradeoffs_page.py", title="Benchmark, Concordance & Trade-Offs"),
+            st.Page("dashboard/pages/phase8_ranking_and_repro_page.py", title="Six-Pillar Ranking & Repro"),
+        ],
     }
     nav = st.navigation(pages)
     nav.run()

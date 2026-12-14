@@ -100,3 +100,42 @@ def validate_stage1_stage2_outputs(
         "all_finite": True,
         "missing_target_antigens": missing,
     }
+
+
+def inspect_stage1_target_emissions(
+    *,
+    generated_text: str,
+    genes: list[str],
+    target_genes: list[str] | tuple[str, ...],
+) -> dict[str, dict[str, Any]]:
+    """Inspect whether each target gene was actively emitted by Stage 1 (+GENE/-GENE) or fell back to baseline."""
+    gene_to_idx = {str(g).upper(): i for i, g in enumerate(genes)}
+    up, down = parse_residual_deg_tokens(generated_text, gene_to_idx)
+    up_rank = {g: idx + 1 for idx, g in enumerate(up)}
+    down_rank = {g: idx + 1 for idx, g in enumerate(down)}
+
+    out: dict[str, dict[str, Any]] = {}
+    for tg in target_genes:
+        sym = str(tg).upper()
+        if sym in up_rank:
+            out[sym] = {
+                "stage1_emitted": True,
+                "direction": "up",
+                "rank_in_deg_list": up_rank[sym],
+                "prediction_mode": "stage1_residual_deg",
+            }
+        elif sym in down_rank:
+            out[sym] = {
+                "stage1_emitted": True,
+                "direction": "down",
+                "rank_in_deg_list": down_rank[sym],
+                "prediction_mode": "stage1_residual_deg",
+            }
+        else:
+            out[sym] = {
+                "stage1_emitted": False,
+                "direction": "none",
+                "rank_in_deg_list": None,
+                "prediction_mode": "mean_global_fallback_no_residual",
+            }
+    return out

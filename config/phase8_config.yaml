@@ -1,0 +1,38 @@
+# Phase 8: CD19 Target-Visibility Optimization, Cloud Inference Readiness & Conventional B-ALL Benchmark
+random_seed: 42
+phase: "phase_8"
+project_name: "CellGemma Antigen Control Map — Phase 8"
+repository_url: "https://github.com/venkatesh-window/antigenControlMap"
+
+cellgemma:
+  model_id: "google/cellgemma-e4b"
+  pinned_revision: "6212145e0131d3744171739ea5232afc6aaa7c76"
+  architecture: "Gemma4ForCausalLM"
+  model_type: "gemma4_text"
+  min_transformers_version: "5.18.0"
+  official_top_k: 1000
+  sensitivity_top_k_grid: [1000, 2000, 4000, 6000]
+  primary_visible_baseline: "GSE153670_PreCART19_BM_RAW"
+  matched_line_visible_baseline: "GSE191007_NALM6_ROSA_RAW"
+  scrna_visible_baseline: "GSE153697_T1-CD19pos_RAW"
+  pilot_perturbations:
+    genetic: "CRISPR_KD_ZNF143_jurkat"
+    drug: "DRUG_Panobinostat_tahoe"
+  genetic_perturbations: ["ZNF143", "NUDT21", "PAX5", "SRSF3", "SPPL3", "EBF1"]
+  drug_perturbations: ["Panobinostat", "Decitabine", "5-Azacytidine", "Tucidinostat", "Belinostat", "Tirabrutinib", "Fostamatinib"]
+  default_genetic_decoder: "jurkat"
+  default_drug_decoder: "tahoe"
+  ball_decoder_available: false
+
+valid_status_labels:
+  - "implemented"
+  - "tested_locally"
+  - "executed_in_cloud"
+  - "independently_validated"
+  - "experimentally_validated"
+  - "deferred"
+  - "not_executed"
+
+scoring:
+  retain_phase7_baseline_unless_new_evidence: true
+  surface_restoration_cap: 0.70

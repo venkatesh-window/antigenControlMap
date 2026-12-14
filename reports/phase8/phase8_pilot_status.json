@@ -1,0 +1,9 @@
+{
+  "pilot_ids": [
+    "CRISPR_KD_ZNF143_jurkat",
+    "DRUG_Panobinostat_tahoe"
+  ],
+  "pilot_passed": false,
+  "status": "skipped_hardware",
+  "note": "Hardware gate blocked GPU inference: CUDA GPU unavailable; transformers not installed"
+}

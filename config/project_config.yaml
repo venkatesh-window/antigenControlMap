@@ -58,6 +58,10 @@ phases:
     name: "Phase 7: Live CellGemma Cloud Execution, Pseudobulk Validation & Evidence Closure"
     status: "implemented_cloud_deferred"
     description: "Multi-GPU & PLE-aware 4-bit VRAM feasibility, T4/P100 quantization guard, pilot-gated CellGemma suite, KG/Tahoe verification, pseudobulk B-ALL validation without pseudoreplication, and evidence closure."
+  - id: "phase_8"
+    name: "Phase 8: CD19 Target-Visibility Closure, Cloud Inference Readiness & Conventional B-ALL Benchmark"
+    status: "implemented_cloud_deferred"
+    description: "Solved CD19 Source prompt visibility at official top_k=1000 via primary pre-CAR B-ALL baseline selection (GSE153670/NALM6), tokenizer/decoder verification, conventional non-CellGemma B-ALL benchmark, and 6-antigen trade-off audit."
 
 pillars:
   - id: "pillar_1"

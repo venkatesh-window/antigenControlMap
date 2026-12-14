@@ -1,0 +1,130 @@
+{
+  "model_card_top_k_default": 1000,
+  "tokenizer_support": {
+    "tokenizer_cached": true,
+    "vocab_size": 282240,
+    "added_tokens_count": 20279,
+    "plus_token_id": 236862,
+    "minus_token_id": 236772,
+    "all_antigens_atomic": true,
+    "all_regulators_atomic": true,
+    "single_word_flag_allows_sign_prefix": true,
+    "token_details": {
+      "CD19": {
+        "vocab_id": 275961,
+        "is_added_atomic_token": true,
+        "single_word": false
+      },
+      "CD22": {
+        "vocab_id": 281002,
+        "is_added_atomic_token": true,
+        "single_word": false
+      },
+      "MS4A1": {
+        "vocab_id": 280360,
+        "is_added_atomic_token": true,
+        "single_word": false
+      },
+      "CD79A": {
+        "vocab_id": 272050,
+        "is_added_atomic_token": true,
+        "single_word": false
+      },
+      "CD72": {
+        "vocab_id": 268000,
+        "is_added_atomic_token": true,
+        "single_word": false
+      },
+      "CD276": {
+        "vocab_id": 281663,
+        "is_added_atomic_token": true,
+        "single_word": false
+      },
+      "PAX5": {
+        "vocab_id": 280382,
+        "is_added_atomic_token": true,
+        "single_word": false
+      },
+      "EBF1": {
+        "vocab_id": 265623,
+        "is_added_atomic_token": true,
+        "single_word": false
+      },
+      "ZNF143": {
+        "vocab_id": 263296,
+        "is_added_atomic_token": true,
+        "single_word": false
+      },
+      "NUDT21": {
+        "vocab_id": 273376,
+        "is_added_atomic_token": true,
+        "single_word": false
+      },
+      "SRSF3": {
+        "vocab_id": 269160,
+        "is_added_atomic_token": true,
+        "single_word": false
+      },
+      "SPPL3": {
+        "vocab_id": 274966,
+        "is_added_atomic_token": true,
+        "single_word": false
+      }
+    },
+    "note": "All 6 antigens and 6 regulators are atomic added tokens (single_word=False), so '+CD19'/'-CD19' tokenize cleanly as ['+', 'CD19'] without subword splitting."
+  },
+  "decoders_audited": {
+    "jurkat": {
+      "gene_count": 18238,
+      "cd19_present": true,
+      "cd19_mean_delta_global": 0.00011835079931188375
+    },
+    "tahoe": {
+      "gene_count": 19720,
+      "cd19_present": true,
+      "cd19_mean_delta_global": 4.455030762073875e-07
+    }
+  },
+  "mechanisms_evaluated": {
+    "lineage_pure_ball_baseline_selection": {
+      "status": "SUPPORTED_OFFICIALLY",
+      "top_k": 1000,
+      "mechanism": "Select lineage-pure/primary CD19+ B-ALL baseline (GSE153670 Pre-CART19 BM rank 325/356, GSE153697 T1-CD19pos rank 511/557, or GSE191007 NALM6 rank 949/992) rather than diluting CD19 across low-CD19 Reh/697 lines.",
+      "preserves_prompt_template": true,
+      "scientific_limitation": "Solves CD19 input visibility for CD19+ pre-CAR B-ALL preservation/modulation; does NOT force Stage 1 autoregressive generation to emit +CD19/-CD19 if predicted residual is zero, and cannot put CD19-negative relapse baselines inside top_k=1000."
+    },
+    "expand_top_k_beyond_1000": {
+      "status": "UNVALIDATED_OUT_OF_DISTRIBUTION_OPTION",
+      "top_k_tested": [
+        1000,
+        2000,
+        4000,
+        6000
+      ],
+      "mechanism": "Increasing top_k to 2000 brings GSE191007 pooled (rank 1,646) inside prompt (~4,180 prompt + 8,192 output <= 16,384 context), whereas top_k=5000 is needed for GSE153697 T1-CD19neg (rank 4,820).",
+      "preserves_prompt_template": false,
+      "scientific_limitation": "Google DeepMind Best Practices explicitly warns CellGemma was trained on fixed top_k=1000; increasing top_k changes input length distribution and cannot be assumed accurate without empirical validation."
+    },
+    "artificial_cd19_prompt_insertion": {
+      "status": "REJECTED_INVALID_RANK_CORRUPTION",
+      "mechanism": "Manually appending/prepending CD19 regardless of rank.",
+      "preserves_prompt_template": false,
+      "scientific_limitation": "Corrupts CellGemma rank-ordered expression encoding and fabricates false gene saliency."
+    },
+    "stage2_decoder_output_contract": {
+      "decoder_supports_cd19": true,
+      "condition": "ExpressionDecoder is gene-agnostic (13 scalar inputs) and decoder vocabularies (jurkat 18,238; tahoe 19,720) contain CD19; HOWEVER reconstruct() only computes neural residual if Stage 1 emits +CD19 or -CD19 in Target:. Otherwise residual=0 and output equals baseline mean_delta_global[CD19]."
+    }
+  },
+  "official_top1000_cd19_visible_baselines": [
+    "GSE153670_PreCART19_BM_RAW",
+    "GSE191007_NALM6_ROSA_RAW",
+    "GSE153697_T1-CD19pos_RAW",
+    "GSE221273_12lines_Ctrl_RAW",
+    "GSE221273_Nalm6_Ctrl_RAW",
+    "GSE302493_PDX_CD44pos_RAW"
+  ],
+  "recommended_primary_baseline": "GSE153670_PreCART19_BM_RAW",
+  "recommended_matched_line_baseline": "GSE191007_NALM6_ROSA_RAW",
+  "recommended_scrna_pseudobulk_baseline": "GSE153697_T1-CD19pos_RAW"
+}

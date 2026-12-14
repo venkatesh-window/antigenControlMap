@@ -1,0 +1,134 @@
+{
+  "generated_at_utc": "2026-12-14T06:15:35Z",
+  "git_commit": "ff31e13a3aee5f5f6ce3c418bda4d52e3e3c1bc4",
+  "platform": "local_cpu_or_workstation",
+  "hardware": {
+    "audited_at_utc": "2026-12-14T06:12:26Z",
+    "platform_detected": "local_cpu_or_workstation",
+    "os": "Windows-11-10.0.26300-SP0",
+    "python_version": "3.12.10",
+    "git_commit": "ff31e13a3aee5f5f6ce3c418bda4d52e3e3c1bc4",
+    "cpu_count": 12,
+    "system_ram_total_gb": 15.64,
+    "system_ram_available_gb": 2.58,
+    "disk_total_gb": 475.79,
+    "disk_free_gb": 188.56,
+    "cuda_available": false,
+    "gpu_count": 0,
+    "gpu_name": null,
+    "gpu_names": [],
+    "gpu_vram_gb": null,
+    "total_gpu_vram_gb": null,
+    "cuda_compute_capability": null,
+    "cuda_bf16_supported": false,
+    "packages": {
+      "torch": "2.14.1+cpu",
+      "transformers": null,
+      "accelerate": null,
+      "safetensors": null,
+      "huggingface_hub": null,
+      "bitsandbytes": null,
+      "pandas": "3.0.5",
+      "scipy": "1.18.1"
+    },
+    "cellgemma_feasibility": {
+      "bf16_supported": false,
+      "quantized_4bit_supported": false,
+      "recommended_execution_mode": "conventional_pillars_and_drug_discovery_only",
+      "feasibility_note": "CUDA GPU unavailable; transformers not installed",
+      "gemma4_transformers_compatible": false,
+      "gemma4_compatibility_note": "transformers package is not installed (requires >=5.18.0 for gemma4_text)."
+    },
+    "phase5_memory_analysis": {
+      "model_bf16_weights_gb": 15.46,
+      "estimated_bf16_with_8192_kv_gb": 21.5,
+      "estimated_4bit_nf4_with_8192_kv_gb": 9.8,
+      "free_t4_15gb_requires_4bit": true,
+      "cpu_offloading_viable_on_current_host": false,
+      "cloud_runtime_quota_note": "Local workstation runtime (CPU-only mode recommended); 15.46 GB BF16 weights and GPU generation are deferred to Google Colab Free / Kaggle Notebooks Free."
+    },
+    "phase6_model_compatibility": {
+      "model_id": "google/cellgemma-e4b",
+      "pinned_revision": "6212145e0131d3744171739ea5232afc6aaa7c76",
+      "required_architecture": "Gemma4ForCausalLM",
+      "required_model_type": "gemma4_text",
+      "min_transformers_version": "5.18.0",
+      "gemma4_transformers_compatible": false,
+      "gemma4_compatibility_note": "transformers package is not installed (requires >=5.18.0 for gemma4_text)."
+    },
+    "phase7_quantization_audit": {
+      "total_parameters": 8453065728,
+      "bf16_total_bytes_gb": 15.46,
+      "unquantized_embed_tokens_gb": 1.445,
+      "unquantized_ple_table_gb": 5.637,
+      "quantized_4bit_linear_weights_gb": 2.7,
+      "estimated_4bit_static_weights_gb": 9.78,
+      "estimated_4bit_peak_vram_with_8192_kv_gb": 12.4,
+      "recommended_compute_and_unquantized_dtype": "float16",
+      "cuda_compute_capability": null,
+      "bnb_nf4_compute_capability_ok": false,
+      "multi_gpu_total_vram_gb": null,
+      "low_cpu_mem_usage_required": true,
+      "compatibility_summary": "Colab T4 (SM 7.5, 15.0 GiB VRAM) requires explicit dtype=float16 + BitsAndBytes 4-bit NF4 + low_cpu_mem_usage=True (~9.78 GB static weights due to 5.64 GB unquantized PLE table); Kaggle P100 (SM 6.0) is discouraged for 4-bit BnB kernels (prefer Kaggle T4 x2 = 30 GB total VRAM)."
+    }
+  },
+  "random_seed": 42,
+  "model_id": "google/cellgemma-e4b",
+  "model_revision": "6212145e0131d3744171739ea5232afc6aaa7c76",
+  "weights_downloaded": false,
+  "cellgemma_inference_executed": false,
+  "cloud_execution_status": "deferred",
+  "pilot_passed": false,
+  "planned_perturbations": 13,
+  "executed_perturbations": 0,
+  "cd19_target_visibility": {
+    "primary_baseline": "GSE153670_PreCART19_BM_RAW (Primary Pre-CART19 (ENSIGN/ELIANA) B-ALL bone marrow blasts (n=27))",
+    "cd19_visible_in_primary_top1000": true,
+    "cd19_source_ranks": {
+      "jurkat": 325,
+      "tahoe": 356
+    },
+    "official_top1000_visible_baselines": [
+      "GSE153670_PreCART19_BM_RAW",
+      "GSE191007_NALM6_ROSA_RAW",
+      "GSE153697_T1-CD19pos_RAW",
+      "GSE221273_12lines_Ctrl_RAW",
+      "GSE221273_Nalm6_Ctrl_RAW",
+      "GSE302493_PDX_CD44pos_RAW"
+    ]
+  },
+  "status_classification": {
+    "phase8_target_visibility_audit": "tested_locally",
+    "phase8_cloud_pipeline_and_notebooks": "implemented",
+    "cellgemma_live_cloud_inference": "deferred",
+    "cellgemma_weights_download": "not_executed",
+    "cellgemma_pilot_gate": "not_executed",
+    "conventional_ball_benchmark_and_tradeoffs": "independently_validated",
+    "rna_to_protein_surface_concordance": "independently_validated",
+    "post_drug_surface_cd19_restoration": "not_executed",
+    "wet_lab_experiments": "not_executed"
+  },
+  "generated_reports": [
+    "reports/phase8/phase8_summary.md",
+    "reports/phase8/phase8_manifest.json",
+    "reports/phase8/phase8_cd19_target_visibility_audit.json",
+    "reports/phase8/phase8_cd19_target_visibility_audit.csv",
+    "reports/phase8/phase8_source_prompt_sensitivity.csv",
+    "reports/phase8/phase8_runtime_report.json",
+    "reports/phase8/phase8_decoder_compatibility.json",
+    "reports/phase8/phase8_pilot_status.json",
+    "reports/phase8/phase8_cellgemma_manifest.json",
+    "reports/phase8/phase8_cellgemma_predictions.csv",
+    "reports/phase8/phase8_prediction_validation.csv",
+    "reports/phase8/phase8_conventional_ball_benchmark.csv",
+    "reports/phase8/phase8_regulator_antigen_network.csv",
+    "reports/phase8/phase8_rna_protein_surface_concordance.csv",
+    "reports/phase8/phase8_secondary_antigen_tradeoffs.csv",
+    "reports/phase8/phase8_six_pillar_comparison.csv",
+    "reports/phase8/phase8_reproducibility_report.md"
+  ],
+  "figures": [
+    "C:\\Users\\gsven\\antigenControlMap\\reports\\phase8\\figures\\phase8_cd19_visibility_ranks.png",
+    "C:\\Users\\gsven\\antigenControlMap\\reports\\phase8\\figures\\phase8_conventional_tradeoffs_and_concordance.png"
+  ]
+}
