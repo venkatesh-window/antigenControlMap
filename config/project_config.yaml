@@ -54,6 +54,10 @@ phases:
     name: "Phase 6: Cloud Execution Readiness, Independent B-ALL Validation & Research Translation"
     status: "completed"
     description: "Phase 6 CellGemma upstream Gemma4 adaptation, 5 new B-ALL validation & AbSeq surface cohorts, strict 7-tier drug evidence audit, multi-preset six-pillar consolidation, research manuscript, and 10 Streamlit views."
+  - id: "phase_7"
+    name: "Phase 7: Live CellGemma Cloud Execution, Pseudobulk Validation & Evidence Closure"
+    status: "implemented_cloud_deferred"
+    description: "Multi-GPU & PLE-aware 4-bit VRAM feasibility, T4/P100 quantization guard, pilot-gated CellGemma suite, KG/Tahoe verification, pseudobulk B-ALL validation without pseudoreplication, and evidence closure."
 
 pillars:
   - id: "pillar_1"

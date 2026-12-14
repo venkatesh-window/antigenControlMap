@@ -6,13 +6,23 @@ from src.validation.phase6_prediction_validation import (
     run_phase6_independent_ball_analyses,
     validate_cellgemma_predictions_against_ball,
 )
+from src.validation.phase7_statistical_validation import (
+    compute_gse191007_pseudobulk_contrasts,
+    compute_paired_unit_statistics,
+    run_phase7_pseudoreplication_and_cohort_audit,
+    validate_phase7_predictions_against_ball,
+)
 from src.validation.wetlab_protocol import generate_wetlab_validation_protocol
 
 __all__ = [
     "PHASE5_BALL_COHORTS",
     "PHASE6_EXPANDED_COHORTS",
+    "compute_gse191007_pseudobulk_contrasts",
+    "compute_paired_unit_statistics",
     "generate_wetlab_validation_protocol",
     "run_b_all_independent_validation",
     "run_phase6_independent_ball_analyses",
+    "run_phase7_pseudoreplication_and_cohort_audit",
     "validate_cellgemma_predictions_against_ball",
+    "validate_phase7_predictions_against_ball",
 ]

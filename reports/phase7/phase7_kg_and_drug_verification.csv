@@ -1,0 +1,42 @@
+perturbation_id,experiment_stage,perturbation_type,perturbation_target,decoder,decoder_context,b_all_context_match,kg_sentence_verified,kg_sentence_preview,smiles_verified_present,tahoe_catalog_match,tahoe_exact_smiles_match,prompt_input_supported,decoder_cd19_present,decoder_cd19_mean_delta
+CRISPR_KD_ZNF143_jurkat,pilot,crispr_kd,ZNF143,jurkat,Jurkat (T-ALL leukemic cell line),False,True,"ZNF143
+ZNF143 functional SIX5
+ZNF143 functional TCP11
+ZNF143 functional POU2F1
+ZNF143 functional CHD...",,,,True,True,0.00011835079931188375
+CRISPR_KD_NUDT21_jurkat,full_suite,crispr_kd,NUDT21,jurkat,Jurkat (T-ALL leukemic cell line),False,True,"NUDT21
+NUDT21 functional CPSF6
+NUDT21 functional CPSF7
+NUDT21 functional CPSF4
+NUDT21 functional CPS...",,,,True,True,0.00011835079931188375
+CRISPR_KD_PAX5_jurkat,full_suite,crispr_kd,PAX5,jurkat,Jurkat (T-ALL leukemic cell line),False,True,"PAX5
+PAX5 functional ETS1
+PAX5 functional EBF1
+PAX5 functional IKZF1
+PAX5 functional IRF4
+PAX5 funct...",,,,True,True,0.00011835079931188375
+CRISPR_KD_SRSF3_jurkat,full_suite,crispr_kd,SRSF3,jurkat,Jurkat (T-ALL leukemic cell line),False,True,"SRSF3
+SRSF3 functional SRSF2
+SRSF3 functional MAGOH
+SRSF3 functional TRA2B
+SRSF3 functional EIF4A3
+S...",,,,True,True,0.00011835079931188375
+CRISPR_KD_SPPL3_jurkat,full_suite,crispr_kd,SPPL3,jurkat,Jurkat (T-ALL leukemic cell line),False,True,"SPPL3
+SPPL3 functional HM13
+SPPL3 functional B3GNT2
+SPPL3 functional RNF126
+SPPL3 functional MGAT5
+S...",,,,True,True,0.00011835079931188375
+CRISPR_KD_EBF1_jurkat,full_suite,crispr_kd,EBF1,jurkat,Jurkat (T-ALL leukemic cell line),False,True,"EBF1
+EBF1 functional PAX5
+EBF1 functional ZNF423
+EBF1 functional TET2
+EBF1 functional TCF3
+EBF1 func...",,,,True,True,0.00011835079931188375
+DRUG_Panobinostat_tahoe,pilot,small_molecule,Panobinostat,tahoe,Tahoe-100M cancer cell lines (0 B-ALL lines),False,,,True,PANOBINOSTAT,True,True,True,4.455030762073875e-07
+DRUG_Decitabine_tahoe,full_suite,small_molecule,Decitabine,tahoe,Tahoe-100M cancer cell lines (0 B-ALL lines),False,,,True,DECITABINE,True,True,True,4.455030762073875e-07
+DRUG_5_Azacytidine_tahoe,full_suite,small_molecule,5-Azacytidine,tahoe,Tahoe-100M cancer cell lines (0 B-ALL lines),False,,,True,5-AZACYTIDINE,True,True,True,4.455030762073875e-07
+DRUG_Tucidinostat_tahoe,full_suite,small_molecule,Tucidinostat,tahoe,Tahoe-100M cancer cell lines (0 B-ALL lines),False,,,True,TUCIDINOSTAT,True,True,True,4.455030762073875e-07
+DRUG_Belinostat_tahoe,full_suite,small_molecule,Belinostat,tahoe,Tahoe-100M cancer cell lines (0 B-ALL lines),False,,,True,BELINOSTAT,True,True,True,4.455030762073875e-07
+DRUG_Tirabrutinib_tahoe,full_suite,small_molecule,Tirabrutinib,tahoe,Tahoe-100M cancer cell lines (0 B-ALL lines),False,,,True,TIRABRUTINIB,True,True,True,4.455030762073875e-07
+DRUG_Fostamatinib_tahoe,full_suite,small_molecule,Fostamatinib,tahoe,Tahoe-100M cancer cell lines (0 B-ALL lines),False,,,True,FOSTAMATINIB (DISODIUM HEXAHYDRATE),False,True,True,4.455030762073875e-07

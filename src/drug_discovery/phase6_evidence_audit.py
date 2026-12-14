@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -28,12 +29,13 @@ def run_phase6_drug_evidence_audit(
     cellgemma_predictions_df: pd.DataFrame | None = None,
     settings: AppSettings | None = None,
     gse169152_rejected: bool = True,
+    output_csv: Path | None = None,
 ) -> dict[str, Any]:
     """Audit all candidates against the 7-tier evidence hierarchy, preserving negative/non-significant findings."""
     cfg = settings or get_settings()
     p5_cand_p = cfg.reports_dir / "phase5" / "phase5_drug_candidates.csv"
-    p6_dir = cfg.reports_dir / "phase6"
-    p6_dir.mkdir(parents=True, exist_ok=True)
+    out_csv = Path(output_csv) if output_csv is not None else (cfg.reports_dir / "phase6" / "phase6_drug_evidence_audit.csv")
+    out_csv.parent.mkdir(parents=True, exist_ok=True)
 
     if p5_cand_p.exists():
         base_df = pd.read_csv(p5_cand_p)
@@ -43,16 +45,17 @@ def run_phase6_drug_evidence_audit(
     # Map newly processed B-ALL drug contrasts (strictly checking CD19 specifically!)
     exp_drug_map: dict[str, dict[str, Any]] = {}
     if expanded_ball_df is not None and not expanded_ball_df.empty:
+        fdr_col = "sample_level_adj_p_value" if "sample_level_adj_p_value" in expanded_ball_df.columns else "adj_p_value"
         specs = [
-            ("PANOBINOSTAT", "GSE78234", "Panobinostat_5nM_vs_Control_BALL", "GSE78234 (SEM/KOPN8/REH B-ALL)"),
-            ("VORINOSTAT", "GSE34880", "Vorinostat_vs_Baseline_BALL_Patients_and_Lines", "GSE34880 (Childhood B-ALL)"),
-            ("DECITABINE", "GSE212591", "Decitabine_72h_vs_Control_KMT2A_ALL", "GSE212591 (6 KMT2A-r ALL lines)"),
-            ("5-AZACYTIDINE", "GSE212591", "Azacitidine_72h_vs_Control_KMT2A_ALL", "GSE212591 (6 KMT2A-r ALL lines)"),
+            ("PANOBINOSTAT", "GSE78234", ("Panobinostat_5nM_vs_Control_BALL", "Phase7_Panobinostat_LinePseudobulk_BALL"), "GSE78234 (SEM/KOPN8/REH B-ALL)"),
+            ("VORINOSTAT", "GSE34880", ("Vorinostat_vs_Baseline_BALL_Patients_and_Lines", "Phase7_Vorinostat_PrimaryPatient_Only_BALL"), "GSE34880 (Childhood B-ALL)"),
+            ("DECITABINE", "GSE212591", ("Decitabine_72h_vs_Control_KMT2A_ALL", "Phase7_Decitabine_LinePseudobulk_KMT2A_ALL"), "GSE212591 (6 KMT2A-r ALL lines)"),
+            ("5-AZACYTIDINE", "GSE212591", ("Azacitidine_72h_vs_Control_KMT2A_ALL", "Phase7_Azacitidine_LinePseudobulk_KMT2A_ALL"), "GSE212591 (6 KMT2A-r ALL lines)"),
         ]
-        for key, acc, cname, clabel in specs:
+        for key, acc, cnames, clabel in specs:
             sub = expanded_ball_df[
                 (expanded_ball_df["dataset_accession"] == acc)
-                & (expanded_ball_df["contrast"] == cname)
+                & (expanded_ball_df["contrast"].isin(cnames))
             ]
             r19 = sub[sub["gene_symbol"] == "CD19"]
             if not r19.empty:
@@ -61,12 +64,12 @@ def run_phase6_drug_evidence_audit(
                 for sec in ("CD22", "MS4A1", "CD79A", "CD72", "CD276"):
                     rs = sub[sub["gene_symbol"] == sec]
                     if not rs.empty:
-                        sec_notes.append(f"{sec}:LFC={rs['log2_fc_a_vs_b'].iloc[0]:+.3f}(FDR={rs['adj_p_value'].iloc[0]:.3f})")
+                        sec_notes.append(f"{sec}:LFC={rs['log2_fc_a_vs_b'].iloc[0]:+.3f}(FDR={rs[fdr_col].iloc[0]:.3f})")
                 exp_drug_map[key] = {
                     "cohort": clabel,
                     "cd19_rna_lfc": float(x19["log2_fc_a_vs_b"]),
-                    "cd19_p": float(x19.get("welch_p_value", float("nan"))),
-                    "cd19_fdr": float(x19.get("adj_p_value", float("nan"))),
+                    "cd19_p": float(x19.get("sample_level_p_value", x19.get("welch_p_value", float("nan")))),
+                    "cd19_fdr": float(x19.get(fdr_col, float("nan"))),
                     "secondary_summary": "; ".join(sec_notes),
                     "surface_measured": False,
                     "total_protein_measured": False,
@@ -190,6 +193,5 @@ def run_phase6_drug_evidence_audit(
         ["phase6_evidence_tier_rank", "phase6_audited_score_0_to_1", "is_focus_compound"],
         ascending=[True, False, False],
     ).reset_index(drop=True)
-    out_csv = p6_dir / "phase6_drug_evidence_audit.csv"
     adf.to_csv(out_csv, index=False)
     return {"audit_df": adf, "audit_csv": str(out_csv)}

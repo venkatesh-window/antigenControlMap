@@ -1,0 +1,11 @@
+dataset_accession,n_biological_units,unit_type,n_observations,status,excluded_from_validation_score
+GSE191007,3,"BCP-ALL cell lines (697, NALM6, Reh)",33,VALID_PAIRED_LINE_PSEUDOBULK,False
+GSE225754,3,"B-ALL cell lines (NALM6, REH, SUP-B15)",12,VALID_PAIRED_LINE_PSEUDOBULK,False
+GSE78234,3,"B-ALL cell lines (SEM, KOPN8, REH; Jurkat excluded)",24,VALID_PAIRED_LINE_PSEUDOBULK,False
+GSE34880,6,Primary pre-B ALL patients (n=3 vs 3; Reh doses separated),14,VALID_SMALL_PATIENT_COHORT,False
+GSE212591,6,KMT2A-r ALL cell lines (CL1..CL6; 3 reps/arm),54,VALID_PAIRED_LINE_PSEUDOBULK,False
+GSE221273,12,Matched human B-ALL cell lines (Control vs MI-2),24,VALID_MATCHED_CELL_LINE_PAIRS,False
+GSE304223,1,Single B-ALL cell line (NALM-6; 3 vs 3 dish replicates),6,SINGLE_LINE_TECHNICAL_REPLICATES,False
+GSE176418,2,1 CAR-T vs 1 Ctrl-T co-culture dish (728 single cells),728,PSEUDOREPLICATED_SINGLE_EXPERIMENT_EXCLUDED,True
+GSE302493_AbSeq,2,"2 PDX mice (M72, M73) from 1 donor PDLTC-CR",42999,LOW_BIOLOGICAL_N_PDX_SURFACEOME,False
+GSE302493_CD44_Sorted,3,"3 matched PDX mice (M60, M62, M63) sorted CD44+/CD44-",6,VALID_PAIRED_PDX_MICE,False

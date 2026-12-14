@@ -1,0 +1,205 @@
+{
+  "generated_at_utc": "2026-12-14T05:08:24Z",
+  "model_id": "google/cellgemma-e4b",
+  "hf_model_config": {
+    "architectures": [
+      "Gemma4ForCausalLM"
+    ],
+    "model_type": "gemma4_text",
+    "hidden_size": 2560,
+    "num_hidden_layers": 42,
+    "vocab_size": 282240,
+    "max_position_embeddings": 131072,
+    "quantization_config": null
+  },
+  "live_decoder_tree": {
+    "live_check_succeeded": true,
+    "live_decoders": [
+      "dong",
+      "emeraldbay",
+      "hepg2",
+      "jurkat",
+      "k562",
+      "l1000",
+      "norman",
+      "parse",
+      "rpe1",
+      "sciplex",
+      "tahoe",
+      "tisch",
+      "vcc"
+    ],
+    "matches_expected_registry": true,
+    "b_all_decoder_present": false
+  },
+  "b_all_decoder_exists": false,
+  "context_transfer_caveat": "No B-ALL or BCP-ALL decoder exists among the 13 CellGemma decoders. Nearest acute leukemia decoder is jurkat (T-ALL CRISPRi); small-molecule decoder tahoe covers solid tumors only.",
+  "inspected_decoders": {
+    "jurkat": {
+      "name": "jurkat",
+      "modality": "crispr_genetic",
+      "training_context": "Jurkat (T-ALL leukemic cell line)",
+      "assay_type": "single_cell_perturb_seq",
+      "is_b_all_matched": false,
+      "compatibility_note": "Closest acute lymphoid leukemia CRISPRi decoder, but T-cell lineage (T-ALL != B-ALL).",
+      "metadata_fetched": true,
+      "input_dim": 12,
+      "hidden_dims": [
+        32,
+        32,
+        32
+      ],
+      "empirical_gene_count": 18238,
+      "antigen_and_regulator_coverage": {
+        "CD19": true,
+        "CD22": true,
+        "MS4A1": true,
+        "CD79A": true,
+        "CD72": true,
+        "CD276": true,
+        "PAX5": true,
+        "EBF1": true,
+        "ZNF143": true,
+        "NUDT21": true,
+        "SRSF3": true,
+        "SPPL3": true,
+        "CD81": true
+      },
+      "missing_phase5_targets": []
+    },
+    "k562": {
+      "name": "k562",
+      "modality": "crispr_genetic",
+      "training_context": "K562 (Chronic Myelogenous Leukemia)",
+      "assay_type": "single_cell_perturb_seq",
+      "is_b_all_matched": false,
+      "compatibility_note": "Myeloid/erythroid CML Perturb-seq decoder; out-of-context for B-ALL.",
+      "metadata_fetched": true,
+      "input_dim": 12,
+      "hidden_dims": [
+        32,
+        32,
+        32
+      ],
+      "empirical_gene_count": 18238,
+      "antigen_and_regulator_coverage": {
+        "CD19": true,
+        "CD22": true,
+        "MS4A1": true,
+        "CD79A": true,
+        "CD72": true,
+        "CD276": true,
+        "PAX5": true,
+        "EBF1": true,
+        "ZNF143": true,
+        "NUDT21": true,
+        "SRSF3": true,
+        "SPPL3": true,
+        "CD81": true
+      },
+      "missing_phase5_targets": []
+    },
+    "tahoe": {
+      "name": "tahoe",
+      "modality": "small_molecule",
+      "training_context": "Tahoe-100M cancer cell lines (0 B-ALL lines)",
+      "assay_type": "single_cell_pseudobulk",
+      "is_b_all_matched": false,
+      "compatibility_note": "Primary small-molecule scRNA decoder; out-of-context for B-ALL.",
+      "metadata_fetched": true,
+      "input_dim": 12,
+      "hidden_dims": [
+        32,
+        32,
+        32
+      ],
+      "empirical_gene_count": 19720,
+      "antigen_and_regulator_coverage": {
+        "CD19": true,
+        "CD22": true,
+        "MS4A1": true,
+        "CD79A": true,
+        "CD72": true,
+        "CD276": true,
+        "PAX5": true,
+        "EBF1": true,
+        "ZNF143": true,
+        "NUDT21": true,
+        "SRSF3": true,
+        "SPPL3": true,
+        "CD81": true
+      },
+      "missing_phase5_targets": []
+    },
+    "sciplex": {
+      "name": "sciplex",
+      "modality": "small_molecule",
+      "training_context": "SciPlex 3 (A549, K562, MCF7)",
+      "assay_type": "single_cell_pseudobulk",
+      "is_b_all_matched": false,
+      "compatibility_note": "Covers K562 (CML), A549, MCF7; not B-ALL.",
+      "metadata_fetched": true,
+      "input_dim": 12,
+      "hidden_dims": [
+        32,
+        32,
+        32
+      ],
+      "empirical_gene_count": 18947,
+      "antigen_and_regulator_coverage": {
+        "CD19": true,
+        "CD22": true,
+        "MS4A1": true,
+        "CD79A": true,
+        "CD72": true,
+        "CD276": true,
+        "PAX5": true,
+        "EBF1": true,
+        "ZNF143": true,
+        "NUDT21": true,
+        "SRSF3": true,
+        "SPPL3": true,
+        "CD81": true
+      },
+      "missing_phase5_targets": []
+    },
+    "l1000": {
+      "name": "l1000",
+      "modality": "small_molecule",
+      "training_context": "LINCS L1000 bulk cancer panel",
+      "assay_type": "bulk_l1000",
+      "is_b_all_matched": false,
+      "compatibility_note": "Bulk assay; missing CD276 and SPPL3; never mix with scRNA decoders.",
+      "metadata_fetched": true,
+      "input_dim": 12,
+      "hidden_dims": [
+        32,
+        32,
+        32
+      ],
+      "empirical_gene_count": 11923,
+      "antigen_and_regulator_coverage": {
+        "CD19": true,
+        "CD22": true,
+        "MS4A1": true,
+        "CD79A": true,
+        "CD72": true,
+        "CD276": false,
+        "PAX5": true,
+        "EBF1": false,
+        "ZNF143": true,
+        "NUDT21": true,
+        "SRSF3": true,
+        "SPPL3": false,
+        "CD81": true
+      },
+      "missing_phase5_targets": [
+        "CD276",
+        "EBF1",
+        "SPPL3"
+      ]
+    }
+  },
+  "kg_sentences_genetic_coverage": {},
+  "kg_sentences_checked": false
+}

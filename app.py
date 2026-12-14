@@ -83,6 +83,13 @@ def main() -> None:
             st.Page("dashboard/pages/phase6_manuscript_page.py", title="Research Manuscript Status"),
             st.Page("dashboard/pages/phase6_reproducibility_page.py", title="Phase 6 Reproducibility"),
         ],
+        "Phase 7: Cloud Execution & Evidence Closure": [
+            st.Page("dashboard/pages/phase7_overview_page.py", title="Phase 7 Overview & Statuses"),
+            st.Page("dashboard/pages/phase7_cloud_pilot_page.py", title="Cloud Hardware, Pilot Gate & Tracker"),
+            st.Page("dashboard/pages/phase7_validation_pseudobulk_page.py", title="Pseudobulk & Pseudoreplication Audit"),
+            st.Page("dashboard/pages/phase7_antigen_and_drugs_page.py", title="Antigen Levels & Drug Audit"),
+            st.Page("dashboard/pages/phase7_ranking_and_repro_page.py", title="Six-Pillar Ranking & Reproducibility"),
+        ],
     }
     nav = st.navigation(pages)
     nav.run()

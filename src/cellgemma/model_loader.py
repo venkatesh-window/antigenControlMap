@@ -151,37 +151,82 @@ def load_cellgemma_stage1_model(
     if use_4bit:
         from transformers import BitsAndBytesConfig  # type: ignore[import-not-found]
 
+        compute_dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
         bnb_cfg = BitsAndBytesConfig(
             load_in_4bit=True,
             bnb_4bit_quant_type="nf4",
-            bnb_4bit_compute_dtype=torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16,
+            bnb_4bit_compute_dtype=compute_dtype,
             bnb_4bit_use_double_quant=True,
         )
         model = AutoModelForCausalLM.from_pretrained(
             MODEL_ID,
             revision=model_revision,
             device_map="auto",
+            dtype=compute_dtype,
+            low_cpu_mem_usage=True,
             quantization_config=bnb_cfg,
             **cache_kw,
         ).eval()
-        precision = "4bit_nf4"
+        precision = f"4bit_nf4_{'bf16' if compute_dtype == torch.bfloat16 else 'fp16'}"
     else:
+        target_dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
         model = AutoModelForCausalLM.from_pretrained(
             MODEL_ID,
             revision=model_revision,
             device_map="auto",
-            dtype=torch.bfloat16,
+            dtype=target_dtype,
+            low_cpu_mem_usage=True,
             **cache_kw,
         ).eval()
-        precision = "bfloat16"
+        precision = "bfloat16" if target_dtype == torch.bfloat16 else "float16"
 
+    gpu_alloc_gb = (
+        round(float(torch.cuda.memory_allocated(0)) / (1024**3), 2)
+        if torch.cuda.is_available()
+        else None
+    )
+    gpu_reserved_gb = (
+        round(float(torch.cuda.memory_reserved(0)) / (1024**3), 2)
+        if torch.cuda.is_available()
+        else None
+    )
     load_info = {
         "model_id": MODEL_ID,
         "model_revision": model_revision,
         "precision": precision,
         "gpu_name": hw.get("gpu_name"),
         "gpu_vram_gb": hw.get("gpu_vram_gb"),
+        "total_gpu_vram_gb": hw.get("total_gpu_vram_gb"),
+        "cuda_compute_capability": hw.get("cuda_compute_capability"),
+        "gpu_allocated_gb": gpu_alloc_gb,
+        "gpu_reserved_gb": gpu_reserved_gb,
         "transformers_version": hw["packages"].get("transformers"),
         "torch_version": hw["packages"].get("torch"),
     }
     return model, tokenizer, load_info
+
+
+def run_controlled_model_loading_smoke_test(
+    *,
+    settings: AppSettings | None = None,
+    allow_download: bool = False,
+    models_cache_dir: Path | None = None,
+    model_revision: str = PINNED_CELLGEMMA_REVISION,
+) -> dict[str, Any]:
+    """Verify Stage 1 tokenizer/model loading cleanly on cloud GPU without inventing predictions."""
+    model, tokenizer, load_info = load_cellgemma_stage1_model(
+        settings=settings,
+        allow_download=allow_download,
+        models_cache_dir=models_cache_dir,
+        model_revision=model_revision,
+    )
+    eot_id = tokenizer.convert_tokens_to_ids("<turn|>")
+    cd19_ids = tokenizer.encode("CD19", add_special_tokens=False)
+    return {
+        "loaded": True,
+        "load_info": load_info,
+        "eot_token_id": eot_id,
+        "cd19_single_token_count": len(cd19_ids),
+        "cd19_token_ids": cd19_ids,
+        "device": str(getattr(model, "device", "unknown")),
+    }

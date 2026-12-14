@@ -156,7 +156,11 @@ def audit_runtime_resources(
     cuda_available = False
     gpu_count = 0
     gpu_name = None
+    gpu_names: list[str] = []
     gpu_vram_gb = None
+    total_gpu_vram_gb = None
+    cuda_compute_capability = None
+    cuda_bf16_supported = False
     try:
         import torch
 
@@ -164,9 +168,17 @@ def audit_runtime_resources(
         cuda_available = bool(torch.cuda.is_available())
         gpu_count = int(torch.cuda.device_count()) if cuda_available else 0
         if cuda_available and gpu_count > 0:
-            props = torch.cuda.get_device_properties(0)
-            gpu_name = str(props.name)
-            gpu_vram_gb = round(float(props.total_memory) / (1024**3), 2)
+            vrams: list[float] = []
+            for idx in range(gpu_count):
+                props = torch.cuda.get_device_properties(idx)
+                gpu_names.append(str(props.name))
+                vrams.append(round(float(props.total_memory) / (1024**3), 2))
+            gpu_name = gpu_names[0] if gpu_count == 1 else f"{gpu_names[0]} x{gpu_count}"
+            gpu_vram_gb = vrams[0]
+            total_gpu_vram_gb = round(sum(vrams), 2)
+            cap = torch.cuda.get_device_capability(0)
+            cuda_compute_capability = f"{cap[0]}.{cap[1]}"
+            cuda_bf16_supported = bool(torch.cuda.is_bf16_supported())
     except Exception:
         torch_ver = _get_package_version("torch")
 
@@ -178,37 +190,42 @@ def audit_runtime_resources(
     min_disk_gb = float(thresh.get("min_free_disk_gb_for_download", 22.0))
     min_vram_4bit = float(thresh.get("min_vram_gb_4bit", 11.5))
     min_vram_bf16 = float(thresh.get("min_vram_gb_bf16", 22.0))
+    effective_vram = total_gpu_vram_gb if total_gpu_vram_gb is not None else gpu_vram_gb
+    cc_float = float(cuda_compute_capability) if cuda_compute_capability else 0.0
 
     can_run_bf16 = bool(
         cuda_available
-        and gpu_vram_gb is not None
-        and gpu_vram_gb >= min_vram_bf16
+        and effective_vram is not None
+        and effective_vram >= min_vram_bf16
         and free_disk_gb >= min_disk_gb
     )
     can_run_4bit = bool(
         cuda_available
-        and gpu_vram_gb is not None
-        and gpu_vram_gb >= min_vram_4bit
+        and effective_vram is not None
+        and effective_vram >= min_vram_4bit
+        and cc_float >= 7.0
         and free_disk_gb >= min_disk_gb
         and _get_package_version("transformers") is not None
         and _get_package_version("bitsandbytes") is not None
     )
 
     if can_run_bf16:
-        recommended_mode = "gpu_bfloat16"
-        reason = f"GPU {gpu_name} ({gpu_vram_gb} GB VRAM) and {free_disk_gb} GB free disk meet BF16 requirements."
+        recommended_mode = "gpu_bfloat16" if cuda_bf16_supported else "gpu_float16_sharded"
+        reason = f"GPU {gpu_name} ({effective_vram} GB total VRAM) and {free_disk_gb} GB free disk meet BF16/FP16 requirements."
     elif can_run_4bit:
         recommended_mode = "gpu_4bit_quantized"
         reason = (
-            f"GPU {gpu_name} ({gpu_vram_gb} GB VRAM) supports 4-bit quantized loading with KV-cache headroom limits; "
-            "monitor OOM on 8,192-token generation."
+            f"GPU {gpu_name} ({effective_vram} GB total VRAM, SM {cuda_compute_capability}) supports 4-bit NF4 with "
+            "unquantized BF16/FP16 per-layer embeddings (~9.78 GB static weights; monitor OOM on 8,192-token KV cache)."
         )
     else:
         reasons = []
         if not cuda_available:
             reasons.append("CUDA GPU unavailable")
-        elif gpu_vram_gb is not None and gpu_vram_gb < min_vram_4bit:
-            reasons.append(f"GPU VRAM {gpu_vram_gb} GB < {min_vram_4bit} GB 4-bit floor")
+        elif effective_vram is not None and effective_vram < min_vram_4bit:
+            reasons.append(f"GPU VRAM {effective_vram} GB < {min_vram_4bit} GB 4-bit floor")
+        elif cc_float > 0.0 and cc_float < 7.0:
+            reasons.append(f"CUDA compute capability SM {cuda_compute_capability} < 7.0 (modern 4-bit bitsandbytes requires >= SM 7.0; avoid Pascal P100, use Colab T4 SM 7.5 or Kaggle T4 x2)")
         if free_disk_gb < min_disk_gb:
             reasons.append(f"Free disk {free_disk_gb} GB < {min_disk_gb} GB threshold")
         if _get_package_version("transformers") is None:
@@ -230,7 +247,11 @@ def audit_runtime_resources(
         "cuda_available": cuda_available,
         "gpu_count": gpu_count,
         "gpu_name": gpu_name,
+        "gpu_names": gpu_names,
         "gpu_vram_gb": gpu_vram_gb,
+        "total_gpu_vram_gb": total_gpu_vram_gb,
+        "cuda_compute_capability": cuda_compute_capability,
+        "cuda_bf16_supported": cuda_bf16_supported,
         "packages": {
             "torch": torch_ver,
             "transformers": _get_package_version("transformers"),
@@ -332,6 +353,45 @@ def audit_phase6_runtime(
     }
     if save_report:
         out_path = cfg.reports_dir / "phase6" / "phase6_runtime_report.json"
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    return report
+
+
+def audit_phase7_runtime(
+    *,
+    settings: AppSettings | None = None,
+    save_report: bool = True,
+) -> dict[str, Any]:
+    """Produce Phase 7 runtime audit with multi-GPU, SM capability, and exact Gemma-4 PLE 4-bit memory math."""
+    cfg = settings or get_settings()
+    report = audit_phase6_runtime(settings=cfg, save_report=False)
+    cc_str = report.get("cuda_compute_capability")
+    cc_float = float(cc_str) if cc_str else 0.0
+    bf16_hw = bool(report.get("cuda_bf16_supported", False))
+
+    report["phase7_quantization_audit"] = {
+        "total_parameters": 8453065728,
+        "bf16_total_bytes_gb": 15.46,
+        "unquantized_embed_tokens_gb": 1.445,
+        "unquantized_ple_table_gb": 5.637,
+        "quantized_4bit_linear_weights_gb": 2.70,
+        "estimated_4bit_static_weights_gb": 9.78,
+        "estimated_4bit_peak_vram_with_8192_kv_gb": 12.4,
+        "recommended_compute_and_unquantized_dtype": "bfloat16" if bf16_hw else "float16",
+        "cuda_compute_capability": cc_str,
+        "bnb_nf4_compute_capability_ok": cc_float >= 7.0,
+        "multi_gpu_total_vram_gb": report.get("total_gpu_vram_gb"),
+        "low_cpu_mem_usage_required": True,
+        "compatibility_summary": (
+            "Colab T4 (SM 7.5, 15.0 GiB VRAM) requires explicit dtype=float16 + BitsAndBytes 4-bit NF4 + "
+            "low_cpu_mem_usage=True (~9.78 GB static weights due to 5.64 GB unquantized PLE table); "
+            "Kaggle P100 (SM 6.0) is discouraged for 4-bit BnB kernels (prefer Kaggle T4 x2 = 30 GB total VRAM)."
+        ),
+    }
+
+    if save_report:
+        out_path = cfg.reports_dir / "phase7" / "phase7_runtime_report.json"
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     return report

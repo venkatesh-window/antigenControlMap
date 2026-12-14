@@ -168,15 +168,16 @@ To incrementally process only uncached datasets without re-running completed mat
 python -m src.preprocessing.preprocessing_pipeline --skip-existing
 ```
 
-### Run Phase 4, Phase 5 & Phase 6 CPU Pipelines
+### Run Phase 4, Phase 5, Phase 6 & Phase 7 CPU Pipelines
 
 ```bash
 python -m src.pillars.phase4_pipeline
 python -m src.pillars.phase5_pipeline
 python -m src.pillars.phase6_consolidation
+python -m src.pillars.phase7_execution --no-execute-model
 ```
 
-To execute genuine CellGemma 4-bit NF4 GPU inference (`google/cellgemma-e4b` @ pinned revision `6212145e0131d3744171739ea5232afc6aaa7c76`, requiring `transformers>=5.18.0`, T4/P100 VRAM >= 11.5 GB, and disk >= 22 GB), open [notebooks/phase6_colab.ipynb](notebooks/phase6_colab.ipynb) on Google Colab Free or [notebooks/phase6_kaggle.ipynb](notebooks/phase6_kaggle.ipynb) on Kaggle Notebooks Free (see [docs/phase5_execution_guide.md](docs/phase5_execution_guide.md) and [docs/free_cloud_execution_guide.md](docs/free_cloud_execution_guide.md)).
+To execute genuine CellGemma 4-bit NF4 GPU inference (`google/cellgemma-e4b` @ pinned revision `6212145e0131d3744171739ea5232afc6aaa7c76`, requiring `transformers>=5.18.0`, T4 >= 15 GB with explicit `float16` unquantized `embed_tokens_per_layer` handling or Kaggle `T4 x2`, and disk >= 22 GB; avoid Pascal `P100` `SM 6.0` for 4-bit `bitsandbytes`), open [notebooks/phase7_colab.ipynb](notebooks/phase7_colab.ipynb) on Google Colab Free or [notebooks/phase7_kaggle.ipynb](notebooks/phase7_kaggle.ipynb) on Kaggle Notebooks Free (see [docs/phase5_execution_guide.md](docs/phase5_execution_guide.md) and [docs/free_cloud_execution_guide.md](docs/free_cloud_execution_guide.md)).
 
 ## 10. Dataset Sources Investigated
 
@@ -200,6 +201,7 @@ Every cataloged dataset is checked across **19 required metadata fields**, assig
 - **Phase 4 (Cloud-Based CellGemma Integration, Six-Pillar Evidence Synthesis & Drug Discovery):** Implemented across `src/cloud/`, `src/cellgemma/`, `src/pillars/`, `src/drug_discovery/`, and `notebooks/phase4_{colab,kaggle}.ipynb` (`reports/phase4/`, [docs/phase4_methodology.md](docs/phase4_methodology.md)). Pillars 1–6 and Free-API Drug Discovery ran completely on CPU; CellGemma (`google/cellgemma-e4b`) GPU inference was deferred locally (`cellgemma_inference_executed = false`, no weights downloaded locally).
 - **Phase 5 (Cloud GPU Readiness, B-ALL Validation, DepMap Copy-Number & Candidate Refinement):** Implemented across `src/genetics/`, `src/safety/`, `src/validation/`, Phase 5 `cellgemma`/`cloud`/`drug_discovery`/`pillars` modules, `notebooks/phase5_{colab,kaggle}.ipynb`, 11 Streamlit Phase 5 pages, [docs/phase5_methodology.md](docs/phase5_methodology.md), [docs/phase5_execution_guide.md](docs/phase5_execution_guide.md), and [docs/phase5_validation_protocol.md](docs/phase5_validation_protocol.md). CPU components (DepMap `OmicsAbsoluteCNGene` CN analysis, 20-gene HPA expansion, independent B-ALL GEO validation, drug candidate refinement, 6-pillar comparison, wet-lab protocol) execute locally; cloud GPU `google/cellgemma-e4b` inference remains hardware-gated for free Colab/Kaggle runtimes.
 - **Phase 6 (Execution Readiness, Expanded B-ALL/AbSeq Validation, 7-Tier Drug Audit & Manuscript Package):** Implemented across `src/validation/phase6_prediction_validation.py`, `src/drug_discovery/phase6_evidence_audit.py`, `src/pillars/phase6_consolidation.py`, `notebooks/phase6_{colab,kaggle}.ipynb`, 10 Streamlit Phase 6 pages, [docs/phase6_research_manuscript.md](docs/phase6_research_manuscript.md), [docs/phase6_supplementary_methods.md](docs/phase6_supplementary_methods.md), and [docs/phase6_references.md](docs/phase6_references.md). Expanded validation covered `GSE212591`, `GSE176418`, `GSE302493` (paired BD AbSeq `CD19:SJ25C1`/`CD22`/`CD81` across 42,999 BCP-ALL cells), `GSE221273`, and rejected corrupted `GSE169152`; CellGemma inference (`0/13`) remains deferred to free cloud GPU execution and wet-lab testing remains prospective.
+- **Phase 7 (Live Cloud Execution Tooling, Pseudobulk Validation & Evidence Closure):** Implemented & Tested Locally across Gemma-4 E4B PLE memory/multi-GPU runtime checks (`src/cloud/cloud_runtime.py`, `src/cellgemma/model_loader.py`), pre-flight `kg_sentences.json` (`19,881` genes) & Tahoe SMILES checks, mandatory 2-perturbation pilot gating (`src/cellgemma/inference_engine.py`, `notebooks/phase7_{colab,kaggle}.ipynb`), non-pseudoreplicated sample-level B-ALL validation + newly mined `GSE302493` `Mouse 60/62/63` `CD44+`/`CD44-` PDX analysis (`src/validation/phase7_statistical_validation.py`), `src/pillars/phase7_execution.py`, 5 Streamlit Phase 7 pages, and [docs/phase7_research_manuscript.md](docs/phase7_research_manuscript.md). Remote Colab/Kaggle CellGemma GPU execution (`0/13`) and wet-lab validation remain deferred / not executed.
 
 ## 13. Zero-Budget Constraints
 

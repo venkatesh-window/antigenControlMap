@@ -13,6 +13,9 @@ from src.cellgemma.inference_engine import (
     run_cellgemma_perturbation_suite,
     run_phase5_cellgemma_inference,
     run_phase6_cellgemma_inference,
+    run_phase7_cellgemma_inference,
+    subset_and_normalize_to_10k_log1p,
+    verify_phase7_perturbation_support,
 )
 
 __all__ = [
@@ -25,5 +28,8 @@ __all__ = [
     "run_compatibility_audit",
     "run_phase5_cellgemma_inference",
     "run_phase6_cellgemma_inference",
+    "run_phase7_cellgemma_inference",
+    "subset_and_normalize_to_10k_log1p",
     "validate_decoder_name",
+    "verify_phase7_perturbation_support",
 ]

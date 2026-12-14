@@ -1,0 +1,5 @@
+dataset_accession,sample_id,surface_x,surface_y,n_cells,spearman_r,spearman_p,pseudoreplication_note
+GSE302493,GSM9104967_PDLTC_CR_Mouse72,CD44:G44-26|CD44|AHS0054|pAbO,CD19:SJ25C1|CD19|AHS0030|pAbO,21706,0.08161231259901959,2.1035112652074337e-33,Single-cell surface correlation within 1 PDX mouse (Mouse 72/73 of 1 donor PDLTC-CR; n_mice=2).
+GSE302493,GSM9104967_PDLTC_CR_Mouse72,CD44:G44-26|CD44|AHS0054|pAbO,CD22|CD22|AHS0195|pAbO,21706,0.09933000938887318,1.0079959872422294e-48,Single-cell surface correlation within 1 PDX mouse (Mouse 72/73 of 1 donor PDLTC-CR; n_mice=2).
+GSE302493,GSM9104969_PDLTC_CR_Mouse73,CD44:G44-26|CD44|AHS0054|pAbO,CD19:SJ25C1|CD19|AHS0030|pAbO,21293,0.08521737594436662,1.2816921121831625e-35,Single-cell surface correlation within 1 PDX mouse (Mouse 72/73 of 1 donor PDLTC-CR; n_mice=2).
+GSE302493,GSM9104969_PDLTC_CR_Mouse73,CD44:G44-26|CD44|AHS0054|pAbO,CD22|CD22|AHS0195|pAbO,21293,0.10362614385785501,6.389630599303369e-52,Single-cell surface correlation within 1 PDX mouse (Mouse 72/73 of 1 donor PDLTC-CR; n_mice=2).

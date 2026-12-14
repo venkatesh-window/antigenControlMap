@@ -5,6 +5,7 @@ from src.cloud.cloud_data_manager import CloudDataManager
 from src.cloud.cloud_runtime import (
     audit_phase5_runtime,
     audit_phase6_runtime,
+    audit_phase7_runtime,
     audit_runtime_resources,
     check_gemma4_transformers_support,
     detect_cloud_platform,
@@ -18,6 +19,7 @@ __all__ = [
     "CloudWorkspacePaths",
     "audit_phase5_runtime",
     "audit_phase6_runtime",
+    "audit_phase7_runtime",
     "audit_runtime_resources",
     "check_gemma4_transformers_support",
     "detect_cloud_platform",
