@@ -1,19 +1,9 @@
 {
-  "generated_at_utc": "2026-12-15T04:03:19Z",
+  "generated_at_utc": "2026-12-15T04:10:41Z",
   "model_id": "google/cellgemma-e4b",
-  "hf_model_config": {
-    "architectures": [
-      "Gemma4ForCausalLM"
-    ],
-    "model_type": "gemma4_text",
-    "hidden_size": 2560,
-    "num_hidden_layers": 42,
-    "vocab_size": 282240,
-    "max_position_embeddings": 131072,
-    "quantization_config": null
-  },
+  "hf_model_config": {},
   "live_decoder_tree": {
-    "live_check_succeeded": true,
+    "live_check_succeeded": false,
     "live_decoders": [
       "dong",
       "emeraldbay",

@@ -1,16 +1,16 @@
 {
-  "generated_at_utc": "2026-12-15T04:03:21Z",
-  "git_commit": "b5a90789153f399e48e9beb49880447db21b6e9c",
-  "platform": "google_colab",
+  "generated_at_utc": "2026-12-15T04:10:43Z",
+  "git_commit": "c14f5479b7dce0f6bf15fe8d2037bec5b1cdd6ec",
+  "platform": "local_cpu_or_workstation",
   "hardware": {
-    "audited_at_utc": "2026-12-15T04:02:47Z",
-    "platform_detected": "google_colab",
+    "audited_at_utc": "2026-12-15T04:10:05Z",
+    "platform_detected": "local_cpu_or_workstation",
     "os": "Windows-11-10.0.26300-SP0",
     "python_version": "3.12.10",
-    "git_commit": "b5a90789153f399e48e9beb49880447db21b6e9c",
+    "git_commit": "c14f5479b7dce0f6bf15fe8d2037bec5b1cdd6ec",
     "cpu_count": 12,
     "system_ram_total_gb": 15.64,
-    "system_ram_available_gb": 2.0,
+    "system_ram_available_gb": 3.62,
     "disk_total_gb": 475.79,
     "disk_free_gb": 190.68,
     "cuda_available": false,
@@ -45,7 +45,7 @@
       "estimated_4bit_nf4_with_8192_kv_gb": 9.8,
       "free_t4_15gb_requires_4bit": true,
       "cpu_offloading_viable_on_current_host": false,
-      "cloud_runtime_quota_note": "Google Colab Free: dynamic runtime allocation (~12h ceiling when active; ~90m idle cutoff; free T4 ~15 GB VRAM cannot hold full 15.46 GB BF16 + KV cache without 4-bit NF4 quantization)."
+      "cloud_runtime_quota_note": "Local workstation runtime (CPU-only mode recommended); 15.46 GB BF16 weights and GPU generation are deferred to Google Colab Free / Kaggle Notebooks Free."
     },
     "phase6_model_compatibility": {
       "model_id": "google/cellgemma-e4b",
