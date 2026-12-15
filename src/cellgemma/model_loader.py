@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass
+import gc
+import json
 from pathlib import Path
 from typing import Any
 
@@ -131,7 +132,7 @@ def load_cellgemma_stage1_model(
             "Refusing automatic download of 15.46 GB CellGemma weights (allow_download=False)."
         )
 
-    hw = audit_runtime_resources(settings=settings, save_report=False)
+    hw = audit_runtime_resources(settings=settings, target_path=models_cache_dir, save_report=False)
     feas = hw["cellgemma_feasibility"]
     if not (feas["bf16_supported"] or feas["quantized_4bit_supported"]):
         raise RuntimeError(
@@ -147,11 +148,12 @@ def load_cellgemma_stage1_model(
     cache_kw = {"cache_dir": str(models_cache_dir)} if models_cache_dir else {}
     tokenizer = AutoTokenizer.from_pretrained(MODEL_ID, revision=model_revision, **cache_kw)
 
+    use_native_bf16 = bool(hw.get("cuda_bf16_supported", False))
+    compute_dtype = torch.bfloat16 if use_native_bf16 else torch.float16
     use_4bit = bool(prefer_4bit and feas["quantized_4bit_supported"]) or (not feas["bf16_supported"] and feas["quantized_4bit_supported"])
     if use_4bit:
         from transformers import BitsAndBytesConfig  # type: ignore[import-not-found]
 
-        compute_dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
         bnb_cfg = BitsAndBytesConfig(
             load_in_4bit=True,
             bnb_4bit_quant_type="nf4",
@@ -169,27 +171,23 @@ def load_cellgemma_stage1_model(
         ).eval()
         precision = f"4bit_nf4_{'bf16' if compute_dtype == torch.bfloat16 else 'fp16'}"
     else:
-        target_dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
         model = AutoModelForCausalLM.from_pretrained(
             MODEL_ID,
             revision=model_revision,
             device_map="auto",
-            dtype=target_dtype,
+            dtype=compute_dtype,
             low_cpu_mem_usage=True,
             **cache_kw,
         ).eval()
-        precision = "bfloat16" if target_dtype == torch.bfloat16 else "float16"
+        precision = "bfloat16" if compute_dtype == torch.bfloat16 else "float16"
 
-    gpu_alloc_gb = (
-        round(float(torch.cuda.memory_allocated(0)) / (1024**3), 2)
-        if torch.cuda.is_available()
-        else None
-    )
-    gpu_reserved_gb = (
-        round(float(torch.cuda.memory_reserved(0)) / (1024**3), 2)
-        if torch.cuda.is_available()
-        else None
-    )
+    if torch.cuda.is_available() and torch.cuda.device_count() > 0:
+        n_devs = torch.cuda.device_count()
+        gpu_alloc_gb = round(sum(float(torch.cuda.memory_allocated(i)) for i in range(n_devs)) / (1024**3), 2)
+        gpu_reserved_gb = round(sum(float(torch.cuda.memory_reserved(i)) for i in range(n_devs)) / (1024**3), 2)
+    else:
+        gpu_alloc_gb = None
+        gpu_reserved_gb = None
     load_info = {
         "model_id": MODEL_ID,
         "model_revision": model_revision,
@@ -213,20 +211,31 @@ def run_controlled_model_loading_smoke_test(
     models_cache_dir: Path | None = None,
     model_revision: str = PINNED_CELLGEMMA_REVISION,
 ) -> dict[str, Any]:
-    """Verify Stage 1 tokenizer/model loading cleanly on cloud GPU without inventing predictions."""
-    model, tokenizer, load_info = load_cellgemma_stage1_model(
-        settings=settings,
-        allow_download=allow_download,
-        models_cache_dir=models_cache_dir,
-        model_revision=model_revision,
-    )
-    eot_id = tokenizer.convert_tokens_to_ids("<turn|>")
-    cd19_ids = tokenizer.encode("CD19", add_special_tokens=False)
-    return {
-        "loaded": True,
-        "load_info": load_info,
-        "eot_token_id": eot_id,
-        "cd19_single_token_count": len(cd19_ids),
-        "cd19_token_ids": cd19_ids,
-        "device": str(getattr(model, "device", "unknown")),
-    }
+    """Verify Stage 1 tokenizer/model loading cleanly on cloud GPU and release VRAM before pilot starts."""
+    model = None
+    tokenizer = None
+    try:
+        model, tokenizer, load_info = load_cellgemma_stage1_model(
+            settings=settings,
+            allow_download=allow_download,
+            models_cache_dir=models_cache_dir,
+            model_revision=model_revision,
+        )
+        eot_id = tokenizer.convert_tokens_to_ids("<turn|>")
+        cd19_ids = tokenizer.encode("CD19", add_special_tokens=False)
+        dev_str = str(getattr(model, "device", "unknown"))
+        return {
+            "loaded": True,
+            "load_info": load_info,
+            "eot_token_id": eot_id,
+            "cd19_single_token_count": len(cd19_ids),
+            "cd19_token_ids": cd19_ids,
+            "device": dev_str,
+            "vram_released_after_smoke": True,
+        }
+    finally:
+        del model
+        del tokenizer
+        gc.collect()
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()

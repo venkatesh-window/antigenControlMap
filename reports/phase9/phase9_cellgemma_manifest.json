@@ -1,0 +1,73 @@
+{
+  "generated_at_utc": "2026-12-15T04:03:20Z",
+  "model_id": "google/cellgemma-e4b",
+  "model_revision": "6212145e0131d3744171739ea5232afc6aaa7c76",
+  "weights_downloaded": false,
+  "model_loaded": false,
+  "cellgemma_inference_executed": false,
+  "cloud_execution_status": "deferred",
+  "pilot_passed": false,
+  "pilot_gate": {
+    "passed": false,
+    "decision": "NO_GO_STOP_AT_PILOT",
+    "criteria": {
+      "1_model_loaded_successfully": false,
+      "2_both_pilots_completed": false,
+      "3_stage1_stage2_outputs_parsed": false,
+      "4_all_predictions_finite": false,
+      "5_visibility_and_residual_vs_fallback_recorded": true,
+      "6_no_duplicate_or_fabricated_records": true,
+      "7_vram_within_free_tier_limit": false
+    },
+    "failed_criteria": [
+      "1_model_loaded_successfully",
+      "2_both_pilots_completed",
+      "3_stage1_stage2_outputs_parsed",
+      "4_all_predictions_finite",
+      "7_vram_within_free_tier_limit"
+    ],
+    "peak_vram_gb": null,
+    "effective_vram_gb": null,
+    "reason": "Pilot gate blocked: 1_model_loaded_successfully, 2_both_pilots_completed, 3_stage1_stage2_outputs_parsed, 4_all_predictions_finite, 7_vram_within_free_tier_limit",
+    "status": "skipped_hardware",
+    "note": "Hardware gate blocked GPU inference: CUDA GPU unavailable; transformers not installed"
+  },
+  "executed_perturbations": 0,
+  "planned_perturbations": 13,
+  "genuine_residual_prediction_rows": 0,
+  "mean_global_fallback_rows": 0,
+  "genetic_decoder": "jurkat",
+  "drug_decoder": "tahoe",
+  "b_all_decoder_exists": false,
+  "baseline_input_id": "GSE153670_PreCART19_BM_RAW (Primary Pre-CART19 (ENSIGN/ELIANA) B-ALL bone marrow blasts (n=27))",
+  "input_normalization_mode": "raw_counts_decoder_subset_10k_log1p_topk_1000",
+  "top_k": 1000,
+  "cd19_visible_in_primary_baseline": true,
+  "cd19_source_ranks": {
+    "jurkat": 325,
+    "tahoe": 356
+  },
+  "cd19_mean_global_ranks": {
+    "jurkat": 317,
+    "tahoe": 359
+  },
+  "hardware_feasibility": {
+    "bf16_supported": false,
+    "quantized_4bit_supported": false,
+    "recommended_execution_mode": "conventional_pillars_and_drug_discovery_only",
+    "feasibility_note": "CUDA GPU unavailable; transformers not installed",
+    "gemma4_transformers_compatible": false,
+    "gemma4_compatibility_note": "transformers package is not installed (requires >=5.18.0 for gemma4_text)."
+  },
+  "model_compatibility": {
+    "model_id": "google/cellgemma-e4b",
+    "pinned_revision": "6212145e0131d3744171739ea5232afc6aaa7c76",
+    "required_architecture": "Gemma4ForCausalLM",
+    "required_model_type": "gemma4_text",
+    "min_transformers_version": "5.18.0",
+    "gemma4_transformers_compatible": false,
+    "gemma4_compatibility_note": "transformers package is not installed (requires >=5.18.0 for gemma4_text)."
+  },
+  "load_info": {},
+  "status_note": "Hardware gate blocked GPU inference: CUDA GPU unavailable; transformers not installed"
+}

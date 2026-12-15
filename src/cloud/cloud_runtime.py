@@ -178,7 +178,14 @@ def audit_runtime_resources(
             total_gpu_vram_gb = round(sum(vrams), 2)
             cap = torch.cuda.get_device_capability(0)
             cuda_compute_capability = f"{cap[0]}.{cap[1]}"
-            cuda_bf16_supported = bool(torch.cuda.is_bf16_supported())
+            # Hardware BF16 requires Ampere SM >= 8.0; PyTorch is_bf16_supported() may return True via emulation on T4 (SM 7.5).
+            if int(cap[0]) >= 8:
+                try:
+                    cuda_bf16_supported = bool(torch.cuda.is_bf16_supported(including_emulation=False))
+                except TypeError:
+                    cuda_bf16_supported = bool(torch.cuda.is_bf16_supported())
+            else:
+                cuda_bf16_supported = False
     except Exception:
         torch_ver = _get_package_version("torch")
 
@@ -281,11 +288,12 @@ def audit_runtime_resources(
 def audit_phase5_runtime(
     *,
     settings: AppSettings | None = None,
+    target_path: Path | None = None,
     save_report: bool = True,
 ) -> dict[str, Any]:
     """Produce Phase 5 hardware, memory budget, and cloud session feasibility audit."""
     cfg = settings or get_settings()
-    base = audit_runtime_resources(settings=cfg, save_report=False)
+    base = audit_runtime_resources(settings=cfg, target_path=target_path, save_report=False)
     plat = base["platform_detected"]
 
     if plat == "google_colab":
@@ -327,11 +335,12 @@ def audit_phase5_runtime(
 def audit_phase6_runtime(
     *,
     settings: AppSettings | None = None,
+    target_path: Path | None = None,
     save_report: bool = True,
 ) -> dict[str, Any]:
     """Produce Phase 6 cloud readiness audit including Gemma4 transformers architecture verification."""
     cfg = settings or get_settings()
-    report = audit_phase5_runtime(settings=cfg, save_report=False)
+    report = audit_phase5_runtime(settings=cfg, target_path=target_path, save_report=False)
     gemma4_ok, gemma4_note = check_gemma4_transformers_support()
     feas = report["cellgemma_feasibility"]
     feas["gemma4_transformers_compatible"] = gemma4_ok
@@ -361,11 +370,12 @@ def audit_phase6_runtime(
 def audit_phase7_runtime(
     *,
     settings: AppSettings | None = None,
+    target_path: Path | None = None,
     save_report: bool = True,
 ) -> dict[str, Any]:
     """Produce Phase 7 runtime audit with multi-GPU, SM capability, and exact Gemma-4 PLE 4-bit memory math."""
     cfg = settings or get_settings()
-    report = audit_phase6_runtime(settings=cfg, save_report=False)
+    report = audit_phase6_runtime(settings=cfg, target_path=target_path, save_report=False)
     cc_str = report.get("cuda_compute_capability")
     cc_float = float(cc_str) if cc_str else 0.0
     bf16_hw = bool(report.get("cuda_bf16_supported", False))

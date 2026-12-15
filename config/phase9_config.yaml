@@ -1,0 +1,43 @@
+# Phase 9: Controlled Cloud CellGemma Execution, Strict 7-Criterion Pilot Gate & Independent B-ALL Validation
+random_seed: 42
+phase: "phase_9"
+project_name: "CellGemma Antigen Control Map — Phase 9"
+repository_url: "https://github.com/venkatesh-window/antigenControlMap"
+
+cellgemma:
+  model_id: "google/cellgemma-e4b"
+  pinned_revision: "6212145e0131d3744171739ea5232afc6aaa7c76"
+  architecture: "Gemma4ForCausalLM"
+  model_type: "gemma4_text"
+  min_transformers_version: "5.18.0"
+  official_top_k: 1000
+  primary_visible_baseline: "GSE153670_PreCART19_BM_RAW"
+  pilot_a_id: "CRISPR_KD_ZNF143_jurkat"
+  pilot_b_id: "DRUG_Panobinostat_tahoe"
+  genetic_candidates: ["ZNF143", "NUDT21", "PAX5", "SRSF3", "SPPL3", "EBF1"]
+  drug_candidates: ["Panobinostat", "Decitabine", "5-Azacytidine", "Tucidinostat", "Belinostat", "Tirabrutinib", "Fostamatinib"]
+  default_genetic_decoder: "jurkat"
+  default_drug_decoder: "tahoe"
+  ball_decoder_available: false
+
+prediction_categories:
+  - "genuine_stage1_residual_prediction"
+  - "mean_global_fallback_only"
+  - "failed_inference"
+  - "skipped_hardware"
+  - "skipped_model_incompatible"
+  - "skipped_missing_input"
+  - "not_executed"
+
+valid_status_labels:
+  - "implemented"
+  - "tested_locally"
+  - "executed_in_cloud"
+  - "independently_validated"
+  - "experimentally_validated"
+  - "deferred"
+  - "not_executed"
+
+scoring:
+  retain_phase8_baseline_unless_new_evidence: true
+  surface_restoration_cap: 0.70

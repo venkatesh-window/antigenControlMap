@@ -39,17 +39,23 @@ def resolve_cloud_storage_paths(
 
     if persistent_root is not None:
         base = persistent_root
+        ephemeral_model_cache = base / "models"
     elif platform_name == "google_colab":
         drive_root = Path(storage_cfg.get("colab_drive_root", "/content/drive/MyDrive/antigenControlMap/phase4"))
         base = drive_root if Path("/content/drive/MyDrive").exists() else Path(storage_cfg.get("colab_temp_root", "/content/antigenControlMap/phase4"))
+        # Store multi-GB HuggingFace model weights on Colab VM disk (/content) so 15 GB free Google Drive is never exhausted.
+        ephemeral_model_cache = Path("/content/hf_models_cache") if Path("/content").exists() else (base / "models")
     elif platform_name == "kaggle_notebook":
         base = Path(storage_cfg.get("kaggle_working_root", "/kaggle/working/antigenControlMap/phase4"))
+        # Prefer /kaggle/tmp for transient multi-GB weights so /kaggle/working stays free for deliverable outputs.
+        ephemeral_model_cache = Path("/kaggle/tmp/hf_models_cache") if Path("/kaggle/tmp").exists() else (base / "models")
     else:
         base = cfg.project_root
+        ephemeral_model_cache = base / "models"
 
     raw_dir = base / "data" / "raw" if base != cfg.project_root else cfg.raw_data_dir
     processed_dir = base / "data" / "processed" if base != cfg.project_root else cfg.processed_data_dir
-    models_dir = base / "models"
+    models_dir = ephemeral_model_cache
     checkpoints_dir = base / "checkpoints"
     logs_dir = base / "logs"
     reports_dir = (base / "reports" / "phase4") if base != cfg.project_root else (cfg.reports_dir / "phase4")

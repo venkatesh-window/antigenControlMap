@@ -62,6 +62,10 @@ phases:
     name: "Phase 8: CD19 Target-Visibility Closure, Cloud Inference Readiness & Conventional B-ALL Benchmark"
     status: "implemented_cloud_deferred"
     description: "Solved CD19 Source prompt visibility at official top_k=1000 via primary pre-CAR B-ALL baseline selection (GSE153670/NALM6), tokenizer/decoder verification, conventional non-CellGemma B-ALL benchmark, and 6-antigen trade-off audit."
+  - id: "phase_9"
+    name: "Phase 9: Live CellGemma Inference Readiness, Controlled Pilot Gate, and B-ALL Validation"
+    status: "implemented_cloud_deferred"
+    description: "Ephemeral cloud weight cache (Drive quota guard), T4 float16/T4x2 VRAM fixes, single-load 7-criterion Pilot GO/NO-GO Gate, strict genuine-residual vs mean-global fallback auditing, dual-track B-ALL validation, 6-antigen trade-offs, and Six-Pillar ranking preservation."
 
 pillars:
   - id: "pillar_1"

@@ -96,6 +96,11 @@ def main() -> None:
             st.Page("dashboard/pages/phase8_benchmark_tradeoffs_page.py", title="Benchmark, Concordance & Trade-Offs"),
             st.Page("dashboard/pages/phase8_ranking_and_repro_page.py", title="Six-Pillar Ranking & Repro"),
         ],
+        "Phase 9: Live Pilot & Validation": [
+            st.Page("dashboard/pages/phase9_overview_pilot_page.py", title="Phase 9 Overview, Hardware & Pilot Gate"),
+            st.Page("dashboard/pages/phase9_validation_tradeoffs_page.py", title="Stage 1 Emissions, Validation & Trade-Offs"),
+            st.Page("dashboard/pages/phase9_ranking_and_repro_page.py", title="Six-Pillar Ranking, Wet-Lab & Repro"),
+        ],
     }
     nav = st.navigation(pages)
     nav.run()
