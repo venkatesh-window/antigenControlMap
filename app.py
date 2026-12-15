@@ -101,6 +101,9 @@ def main() -> None:
             st.Page("dashboard/pages/phase9_validation_tradeoffs_page.py", title="Stage 1 Emissions, Validation & Trade-Offs"),
             st.Page("dashboard/pages/phase9_ranking_and_repro_page.py", title="Six-Pillar Ranking, Wet-Lab & Repro"),
         ],
+        "Phase 10: Cloud Feasibility & Decision": [
+            st.Page("dashboard/pages/phase10_feasibility_page.py", title="Phase 10 Preflight, Cloud Outcome & Decision"),
+        ],
     }
     nav = st.navigation(pages)
     nav.run()

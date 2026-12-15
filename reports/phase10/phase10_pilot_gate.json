@@ -1,0 +1,25 @@
+{
+  "passed": false,
+  "decision": "NO_GO_STOP_AT_PILOT",
+  "criteria": {
+    "1_model_loaded_successfully": false,
+    "2_both_pilots_completed": false,
+    "3_stage1_stage2_outputs_parsed": false,
+    "4_all_predictions_finite": false,
+    "5_visibility_and_residual_vs_fallback_recorded": true,
+    "6_no_duplicate_or_fabricated_records": true,
+    "7_vram_within_free_tier_limit": false
+  },
+  "failed_criteria": [
+    "1_model_loaded_successfully",
+    "2_both_pilots_completed",
+    "3_stage1_stage2_outputs_parsed",
+    "4_all_predictions_finite",
+    "7_vram_within_free_tier_limit"
+  ],
+  "peak_vram_gb": null,
+  "effective_vram_gb": null,
+  "reason": "Pilot gate blocked: 1_model_loaded_successfully, 2_both_pilots_completed, 3_stage1_stage2_outputs_parsed, 4_all_predictions_finite, 7_vram_within_free_tier_limit",
+  "status": "skipped_hardware",
+  "note": "Hardware gate blocked GPU inference: CUDA GPU unavailable; transformers not installed"
+}

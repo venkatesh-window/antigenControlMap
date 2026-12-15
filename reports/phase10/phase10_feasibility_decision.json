@@ -1,0 +1,14 @@
+{
+  "decided_at_utc": "2026-12-15T09:26:35Z",
+  "outcome_code": "OUTCOME_C_CLOUD_HARDWARE_OR_EXECUTION_DEFERRED",
+  "cloud_execution_status": "deferred",
+  "preflight_verdict": "BLOCKED_LOCAL_CPU_NO_GPU",
+  "model_loaded": false,
+  "pilot_passed": false,
+  "executed_perturbations": 0,
+  "genuine_residual_rows": 0,
+  "cd19_genuine_residual_perturbations": 0,
+  "mean_global_fallback_rows": 0,
+  "b_all_decoder_exists": false,
+  "scientific_interpretation": "Preflight blocked weight download on current host (BLOCKED_LOCAL_CPU_NO_GPU): No CUDA GPU detected.; transformers package is not installed (requires >=5.18.0 for gemma4_text).. Cloud execution remains deferred to manual Colab T4 / Kaggle T4 x2 run."
+}

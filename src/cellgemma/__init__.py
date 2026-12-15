@@ -24,6 +24,10 @@ from src.cellgemma.target_visibility import (
     normalize_expression_to_10k_log1p,
     run_phase8_cd19_visibility_audit,
 )
+from src.cellgemma.upstream_audit import (
+    inspect_pinned_upstream_cellgemma,
+    run_phase10_preflight,
+)
 
 __all__ = [
     "MODEL_ID",
@@ -31,6 +35,7 @@ __all__ = [
     "build_phase5_decoder_compatibility",
     "evaluate_phase9_pilot_go_no_go_gate",
     "fetch_lightweight_decoder_metadata",
+    "inspect_pinned_upstream_cellgemma",
     "list_decoders",
     "normalize_expression_to_10k_log1p",
     "run_cellgemma_perturbation_suite",
@@ -41,6 +46,7 @@ __all__ = [
     "run_phase8_cd19_visibility_audit",
     "run_phase8_cellgemma_inference",
     "run_phase9_cellgemma_inference",
+    "run_phase10_preflight",
     "subset_and_normalize_to_10k_log1p",
     "validate_decoder_name",
     "verify_phase7_perturbation_support",

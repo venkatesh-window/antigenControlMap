@@ -1,0 +1,42 @@
+# Phase 10: Live Cloud Execution Verification, CellGemma Feasibility Decision & Research Closure
+random_seed: 42
+phase: "phase_10"
+project_name: "CellGemma Antigen Control Map — Phase 10"
+repository_url: "https://github.com/venkatesh-window/antigenControlMap"
+
+cellgemma:
+  model_id: "google/cellgemma-e4b"
+  pinned_revision: "6212145e0131d3744171739ea5232afc6aaa7c76"
+  architecture: "Gemma4ForCausalLM"
+  model_type: "gemma4_text"
+  min_transformers_version: "5.18.0"
+  official_top_k: 1000
+  max_new_tokens: 8192
+  temperature: 0.7
+  exact_total_bytes: 15461062740
+  exact_total_gib: 14.399
+  exact_unquantized_gib: 6.999
+  exact_embed_tokens_gib: 1.346
+  exact_ple_table_gib: 5.652
+  exact_linear_raw_gib: 7.400
+  estimated_4bit_nf4_static_gib: 9.071
+  estimated_peak_vram_single_t4_gib: 12.2
+  primary_visible_baseline: "GSE153670_PreCART19_BM_RAW"
+  pilot_a_id: "CRISPR_KD_ZNF143_jurkat"
+  pilot_b_id: "DRUG_Panobinostat_tahoe"
+  genetic_candidates: ["ZNF143", "NUDT21", "PAX5", "SRSF3", "SPPL3", "EBF1"]
+  drug_candidates: ["Panobinostat", "Decitabine", "5-Azacytidine", "Tucidinostat", "Belinostat", "Tirabrutinib", "Fostamatinib"]
+
+decision_outcomes:
+  - "OUTCOME_A_CELLGEMMA_EXECUTED_WITH_TARGET_RESIDUALS"
+  - "OUTCOME_B_MODEL_LOADED_RESIDUALS_INADEQUATE"
+  - "OUTCOME_C_CLOUD_HARDWARE_OR_EXECUTION_DEFERRED"
+
+valid_status_labels:
+  - "implemented"
+  - "tested_locally"
+  - "executed_in_cloud"
+  - "independently_validated"
+  - "experimentally_validated"
+  - "deferred"
+  - "not_executed"

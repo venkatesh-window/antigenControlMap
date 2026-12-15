@@ -1,0 +1,4 @@
+{
+  "status": "skipped_hardware",
+  "note": "Hardware gate blocked GPU inference: CUDA GPU unavailable; transformers not installed"
+}

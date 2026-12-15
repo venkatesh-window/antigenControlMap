@@ -1,0 +1,13 @@
+{
+  "model_id": "google/cellgemma-e4b",
+  "model_revision": "6212145e0131d3744171739ea5232afc6aaa7c76",
+  "weights_downloaded": false,
+  "model_loaded": false,
+  "load_info": {},
+  "ingested_from": null,
+  "dedup_removed_rows": 0,
+  "error_log": {
+    "status": "skipped_hardware",
+    "note": "Hardware gate blocked GPU inference: CUDA GPU unavailable; transformers not installed"
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "inspected_at_utc": "2026-12-15T09:26:32Z",
+  "model_id": "google/cellgemma-e4b",
+  "pinned_revision": "6212145e0131d3744171739ea5232afc6aaa7c76",
+  "live_hf_query_succeeded": true,
+  "verified_config": {
+    "architectures": [
+      "Gemma4ForCausalLM"
+    ],
+    "model_type": "gemma4_text",
+    "dtype": "bfloat16",
+    "num_hidden_layers": 42,
+    "hidden_size": 2560,
+    "hidden_size_per_layer_input": 256,
+    "vocab_size": 282240,
+    "vocab_size_per_layer_input": 282240,
+    "tie_word_embeddings": true,
+    "sliding_window": 512,
+    "num_attention_heads": 8,
+    "num_key_value_heads": 2,
+    "num_kv_shared_layers": 18,
+    "max_position_embeddings": 131072,
+    "model_card_context_limit": 16384,
+    "quantization_config_in_repo": null
+  },
+  "official_stage1_inference_spec": {
+    "prompt_wrapper": "<bos><|turn>user\\n{prompt}<turn|>\\n<|turn>model\\n",
+    "add_special_tokens": false,
+    "top_k": 1000,
+    "do_sample": true,
+    "temperature": 0.7,
+    "max_new_tokens": 8192,
+    "tokenizer_class": "GemmaTokenizer",
+    "min_transformers_version": "5.18.0.dev0"
+  },
+  "official_stage2_decoder_spec": {
+    "class_name": "ExpressionDecoder",
+    "input_dim": 12,
+    "hidden_dims": [
+      32,
+      32,
+      32
+    ],
+    "mean_delta_file": "mean_delta_global.json",
+    "baseline_transform": "max(0, control + mean_delta_global)"
+  },
+  "safetensors_memory_breakdown": {
+    "total_tensors": 665,
+    "shard_count": 3,
+    "shards": [
+      "model-00001-of-00003.safetensors",
+      "model-00002-of-00003.safetensors",
+      "model-00003-of-00003.safetensors"
+    ],
+    "total_bytes": 15461062740,
+    "total_gib": 14.399,
+    "total_gb": 15.461,
+    "embed_tokens_bytes": 1445068800,
+    "embed_tokens_gib": 1.346,
+    "embed_tokens_per_layer_bytes": 6069288960,
+    "embed_tokens_per_layer_gib": 5.652,
+    "norms_and_scalars_bytes": 1120340,
+    "norms_and_scalars_gib": 0.001,
+    "unquantized_total_gib": 6.999,
+    "quantizable_linear_raw_gib": 7.4,
+    "estimated_4bit_nf4_linear_gib": 2.072,
+    "estimated_4bit_nf4_static_total_gib": 9.071,
+    "estimated_peak_vram_with_kv_gib": 12.2
+  },
+  "index_metadata": {
+    "metadata": {
+      "total_parameters": 8453065728,
+      "total_size": 15461062740
+    },
+    "tensor_count": 665,
+    "shards": [
+      "model-00001-of-00003.safetensors",
+      "model-00002-of-00003.safetensors",
+      "model-00003-of-00003.safetensors"
+    ]
+  },
+  "quantization_and_offload_constraints": {
+    "unquantized_ple_and_embeddings_gib": 6.999,
+    "note": "Default 4-bit BitsAndBytes NF4 leaves embed_tokens (1.346 GiB) and embed_tokens_per_layer (5.652 GiB) unquantized in FP16/BF16, making static 4-bit weights ~9.071 GiB (9.74 GB SI). Turing T4 (SM 7.5) lacks native BF16 and must force torch.float16. Single-GPU T4 (15.0 GiB total / ~14.7 GiB usable) can fit static weights plus compressed GQA+sliding KV cache (~12.2 GiB peak), unless allocator fragmentation or CPU offload triggers."
+  },
+  "query_errors": []
+}

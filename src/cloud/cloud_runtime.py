@@ -383,11 +383,16 @@ def audit_phase7_runtime(
     report["phase7_quantization_audit"] = {
         "total_parameters": 8453065728,
         "bf16_total_bytes_gb": 15.46,
+        "bf16_total_gib_verified": 14.399,
         "unquantized_embed_tokens_gb": 1.445,
-        "unquantized_ple_table_gb": 5.637,
-        "quantized_4bit_linear_weights_gb": 2.70,
-        "estimated_4bit_static_weights_gb": 9.78,
-        "estimated_4bit_peak_vram_with_8192_kv_gb": 12.4,
+        "unquantized_ple_table_gb": 5.652,
+        "unquantized_ple_table_decimal_gb": 6.069,
+        "unquantized_total_gib_verified": 6.999,
+        "quantized_4bit_linear_weights_gb": 2.225,
+        "quantized_4bit_linear_weights_gib": 2.072,
+        "estimated_4bit_static_weights_gb": 9.74,
+        "estimated_4bit_static_weights_gib": 9.071,
+        "estimated_4bit_peak_vram_with_8192_kv_gb": 12.2,
         "recommended_compute_and_unquantized_dtype": "bfloat16" if bf16_hw else "float16",
         "cuda_compute_capability": cc_str,
         "bnb_nf4_compute_capability_ok": cc_float >= 7.0,
@@ -395,8 +400,8 @@ def audit_phase7_runtime(
         "low_cpu_mem_usage_required": True,
         "compatibility_summary": (
             "Colab T4 (SM 7.5, 15.0 GiB VRAM) requires explicit dtype=float16 + BitsAndBytes 4-bit NF4 + "
-            "low_cpu_mem_usage=True (~9.78 GB static weights due to 5.64 GB unquantized PLE table); "
-            "Kaggle P100 (SM 6.0) is discouraged for 4-bit BnB kernels (prefer Kaggle T4 x2 = 30 GB total VRAM)."
+            "low_cpu_mem_usage=True (9.071 GiB / ~9.74 GB static 4-bit weights because 6.999 GiB embed_tokens + PLE tables remain unquantized); "
+            "Kaggle P100 (SM 6.0) is discouraged for 4-bit BnB kernels (prefer Kaggle T4 x2 = ~29.5-30 GB total VRAM)."
         ),
     }
 

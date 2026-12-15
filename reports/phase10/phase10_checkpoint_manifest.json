@@ -1,0 +1,48 @@
+{
+  "random_seed": 42,
+  "stages": {
+    "stage_1_preflight": {
+      "stage_id": "stage_1_preflight",
+      "status": "completed",
+      "updated_at_utc": "2026-12-15T09:26:32Z",
+      "random_seed": 42,
+      "outputs": [
+        {
+          "path": "C:\\Users\\gsven\\antigenControlMap\\reports\\phase10\\phase10_preflight_report.json",
+          "size_bytes": 4622,
+          "sha256": "9353380e3a175b8bb389f6efc91c6c193c465f29b0f46c35ffaa3dc7e9674ce7"
+        },
+        {
+          "path": "C:\\Users\\gsven\\antigenControlMap\\reports\\phase10\\phase10_upstream_requirements.json",
+          "size_bytes": 3079,
+          "sha256": "856e2666d058cc2f9c423c4e3e195b06d7e9fbbd002696fb122f3df2327e5c93"
+        }
+      ],
+      "config_snapshot": {},
+      "provenance": {},
+      "notes": ""
+    },
+    "stage_2_phase10_complete": {
+      "stage_id": "stage_2_phase10_complete",
+      "status": "deferred",
+      "updated_at_utc": "2026-12-15T09:26:36Z",
+      "random_seed": 42,
+      "outputs": [
+        {
+          "path": "C:\\Users\\gsven\\antigenControlMap\\reports\\phase10\\phase10_cellgemma_predictions.csv",
+          "size_bytes": 44556,
+          "sha256": "3f41da0fe222a3d5cb46602453bc20cfff2c2d66fee2794bfb375e80402cdb58"
+        },
+        {
+          "path": "C:\\Users\\gsven\\antigenControlMap\\reports\\phase10\\phase10_feasibility_decision.json",
+          "size_bytes": 725,
+          "sha256": "503b7d86a7f12ab563aa5c8f1e826262a45a87abf96c8ef2f1d5189ca140dea4"
+        }
+      ],
+      "config_snapshot": {},
+      "provenance": {},
+      "notes": ""
+    }
+  },
+  "updated_at_utc": "2026-12-15T09:26:36Z"
+}

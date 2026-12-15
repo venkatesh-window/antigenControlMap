@@ -300,6 +300,17 @@ def select_best_official_top1k_baseline(settings: AppSettings) -> tuple[dict[str
         ctx = "Primary Pre-CART19 (ENSIGN/ELIANA) B-ALL bone marrow blasts (n=27)"
         return cpm_med.to_dict(), f"GSE153670_PreCART19_BM_RAW ({ctx})", {"input_is_log2": False, "biological_context": ctx}
 
+    # Cloud-portable fallback: tracked compact median CPM derived from the exact processed GSE153670 matrix (330 KB)
+    compact_gse153 = settings.project_root / "config" / "ball_primary_baseline_gse153670.json"
+    if compact_gse153.exists():
+        payload = json.loads(compact_gse153.read_text(encoding="utf-8"))
+        ctx = str(payload.get("biological_context", "Primary Pre-CART19 (ENSIGN/ELIANA) B-ALL bone marrow blasts (n=27)"))
+        return (
+            {str(k): float(v) for k, v in (payload.get("expr_cpm") or {}).items()},
+            f"GSE153670_PreCART19_BM_RAW ({ctx})",
+            {"input_is_log2": False, "biological_context": ctx},
+        )
+
     sc153 = settings.processed_data_dir / "single_cell" / "GSE153697" / "GSE153697_pseudobulk_raw_counts.parquet"
     if sc153.exists():
         df_sc = pd.read_parquet(sc153)

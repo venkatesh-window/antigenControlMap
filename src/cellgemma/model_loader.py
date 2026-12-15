@@ -125,6 +125,8 @@ def load_cellgemma_stage1_model(
     prefer_4bit: bool = True,
     models_cache_dir: Path | None = None,
     model_revision: str = PINNED_CELLGEMMA_REVISION,
+    error_log_path: Path | None = None,
+    prevent_repeat_failure_retry: bool = True,
 ) -> tuple[Any, Any, dict[str, Any]]:
     """Lazily load google/cellgemma-e4b ONLY when hardware, transformers>=5.18, and permission checks pass."""
     if not allow_download:
@@ -143,44 +145,87 @@ def load_cellgemma_stage1_model(
     if not gemma4_ok:
         raise RuntimeError(f"Incompatible model architecture environment: {gemma4_note}")
 
-    from transformers import AutoModelForCausalLM, AutoTokenizer  # type: ignore[import-not-found]
-
-    cache_kw = {"cache_dir": str(models_cache_dir)} if models_cache_dir else {}
-    tokenizer = AutoTokenizer.from_pretrained(MODEL_ID, revision=model_revision, **cache_kw)
-
     use_native_bf16 = bool(hw.get("cuda_bf16_supported", False))
     compute_dtype = torch.bfloat16 if use_native_bf16 else torch.float16
     use_4bit = bool(prefer_4bit and feas["quantized_4bit_supported"]) or (not feas["bf16_supported"] and feas["quantized_4bit_supported"])
-    if use_4bit:
-        from transformers import BitsAndBytesConfig  # type: ignore[import-not-found]
+    gpu_count = int(hw.get("gpu_count") or 0)
+    dev_map: Any = {"": 0} if gpu_count == 1 else "auto"
+    cfg_fingerprint = f"{MODEL_ID}@{model_revision}|4bit={use_4bit}|dtype={compute_dtype}|gpus={gpu_count}|host={hw.get('gpu_name')}"
 
-        bnb_cfg = BitsAndBytesConfig(
-            load_in_4bit=True,
-            bnb_4bit_quant_type="nf4",
-            bnb_4bit_compute_dtype=compute_dtype,
-            bnb_4bit_use_double_quant=True,
-        )
-        model = AutoModelForCausalLM.from_pretrained(
-            MODEL_ID,
-            revision=model_revision,
-            device_map="auto",
-            dtype=compute_dtype,
-            low_cpu_mem_usage=True,
-            quantization_config=bnb_cfg,
-            **cache_kw,
-        ).eval()
-        precision = f"4bit_nf4_{'bf16' if compute_dtype == torch.bfloat16 else 'fp16'}"
-    else:
-        model = AutoModelForCausalLM.from_pretrained(
-            MODEL_ID,
-            revision=model_revision,
-            device_map="auto",
-            dtype=compute_dtype,
-            low_cpu_mem_usage=True,
-            **cache_kw,
-        ).eval()
-        precision = "bfloat16" if compute_dtype == torch.bfloat16 else "float16"
+    if prevent_repeat_failure_retry and error_log_path is not None and error_log_path.exists():
+        try:
+            prev_err = json.loads(error_log_path.read_text(encoding="utf-8"))
+            if prev_err.get("config_fingerprint") == cfg_fingerprint and prev_err.get("error_type"):
+                raise RuntimeError(
+                    f"Skipping duplicate load after identical recorded failure ({prev_err.get('error_type')}: {prev_err.get('error_message')}). "
+                    "Clear error_log_path to force retry."
+                )
+        except RuntimeError:
+            raise
+        except Exception:
+            pass
 
+    from datetime import datetime, timezone
+    import time
+    import traceback
+    from transformers import AutoModelForCausalLM, AutoTokenizer  # type: ignore[import-not-found]
+
+    t0 = time.perf_counter()
+    model = None
+    tokenizer = None
+    try:
+        cache_kw = {"cache_dir": str(models_cache_dir)} if models_cache_dir else {}
+        tokenizer = AutoTokenizer.from_pretrained(MODEL_ID, revision=model_revision, **cache_kw)
+
+        if use_4bit:
+            from transformers import BitsAndBytesConfig  # type: ignore[import-not-found]
+
+            bnb_cfg = BitsAndBytesConfig(
+                load_in_4bit=True,
+                bnb_4bit_quant_type="nf4",
+                bnb_4bit_compute_dtype=compute_dtype,
+                bnb_4bit_use_double_quant=True,
+            )
+            model = AutoModelForCausalLM.from_pretrained(
+                MODEL_ID,
+                revision=model_revision,
+                device_map=dev_map,
+                dtype=compute_dtype,
+                low_cpu_mem_usage=True,
+                quantization_config=bnb_cfg,
+                **cache_kw,
+            ).eval()
+            precision = f"4bit_nf4_{'bf16' if compute_dtype == torch.bfloat16 else 'fp16'}"
+        else:
+            model = AutoModelForCausalLM.from_pretrained(
+                MODEL_ID,
+                revision=model_revision,
+                device_map=dev_map,
+                dtype=compute_dtype,
+                low_cpu_mem_usage=True,
+                **cache_kw,
+            ).eval()
+            precision = "bfloat16" if compute_dtype == torch.bfloat16 else "float16"
+    except Exception as exc:
+        if error_log_path is not None:
+            error_log_path.parent.mkdir(parents=True, exist_ok=True)
+            err_payload = {
+                "recorded_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "config_fingerprint": cfg_fingerprint,
+                "error_type": type(exc).__name__,
+                "error_message": str(exc),
+                "traceback": traceback.format_exc(),
+                "hardware": {"gpu_name": hw.get("gpu_name"), "total_gpu_vram_gb": hw.get("total_gpu_vram_gb"), "system_ram_total_gb": hw.get("system_ram_total_gb")},
+            }
+            error_log_path.write_text(json.dumps(err_payload, indent=2) + "\n", encoding="utf-8")
+        del model
+        del tokenizer
+        gc.collect()
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+        raise
+
+    load_secs = round(float(time.perf_counter() - t0), 2)
     if torch.cuda.is_available() and torch.cuda.device_count() > 0:
         n_devs = torch.cuda.device_count()
         gpu_alloc_gb = round(sum(float(torch.cuda.memory_allocated(i)) for i in range(n_devs)) / (1024**3), 2)
@@ -192,6 +237,8 @@ def load_cellgemma_stage1_model(
         "model_id": MODEL_ID,
         "model_revision": model_revision,
         "precision": precision,
+        "device_map": dev_map,
+        "load_duration_seconds": load_secs,
         "gpu_name": hw.get("gpu_name"),
         "gpu_vram_gb": hw.get("gpu_vram_gb"),
         "total_gpu_vram_gb": hw.get("total_gpu_vram_gb"),

@@ -66,6 +66,10 @@ phases:
     name: "Phase 9: Live CellGemma Inference Readiness, Controlled Pilot Gate, and B-ALL Validation"
     status: "implemented_cloud_deferred"
     description: "Ephemeral cloud weight cache (Drive quota guard), T4 float16/T4x2 VRAM fixes, single-load 7-criterion Pilot GO/NO-GO Gate, strict genuine-residual vs mean-global fallback auditing, dual-track B-ALL validation, 6-antigen trade-offs, and Six-Pillar ranking preservation."
+  - id: "phase_10"
+    name: "Phase 10: Live Cloud Execution Verification, CellGemma Feasibility Validation & Decision"
+    status: "implemented_cloud_deferred"
+    description: "Exact pinned safetensors byte verification (6.999 GiB unquantized PLE+Embed / 9.071 GiB 4-bit static), zero-download preflight notebook, unified single-load Colab/Kaggle runner, strict ZIP/CSV ingestion validation, and Outcome A/B/C research feasibility closure."
 
 pillars:
   - id: "pillar_1"

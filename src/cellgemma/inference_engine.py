@@ -2745,6 +2745,7 @@ def run_phase9_cellgemma_inference(
     resume_from_checkpoint: bool = True,
     run_visibility_audit: bool = True,
     ingest_predictions_csv: Path | None = None,
+    error_log_path: Path | None = None,
     model_revision: str = PINNED_CELLGEMMA_REVISION,
 ) -> dict[str, Any]:
     """Single-load Phase 9 CellGemma inference with 7-criterion Pilot GO/NO-GO Gate & strict residual-vs-fallback auditing."""
@@ -2973,12 +2974,15 @@ def run_phase9_cellgemma_inference(
         model = None
         tokenizer = None
         try:
-            model, tokenizer, load_info = load_cellgemma_stage1_model(
-                settings=cfg,
-                allow_download=True,
-                models_cache_dir=models_cache_dir,
-                model_revision=model_revision,
-            )
+            load_kw: dict[str, Any] = {
+                "settings": cfg,
+                "allow_download": True,
+                "models_cache_dir": models_cache_dir,
+                "model_revision": model_revision,
+            }
+            if error_log_path is not None:
+                load_kw["error_log_path"] = error_log_path
+            model, tokenizer, load_info = load_cellgemma_stage1_model(**load_kw)
             model_loaded = True
             dec_cache: dict[str, Any] = {}
             pilot_tasks = [t for t in tasks if t["perturbation_id"] in PHASE7_PILOT_IDS]

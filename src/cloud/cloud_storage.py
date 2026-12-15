@@ -47,8 +47,13 @@ def resolve_cloud_storage_paths(
         ephemeral_model_cache = Path("/content/hf_models_cache") if Path("/content").exists() else (base / "models")
     elif platform_name == "kaggle_notebook":
         base = Path(storage_cfg.get("kaggle_working_root", "/kaggle/working/antigenControlMap/phase4"))
-        # Prefer /kaggle/tmp for transient multi-GB weights so /kaggle/working stays free for deliverable outputs.
-        ephemeral_model_cache = Path("/kaggle/tmp/hf_models_cache") if Path("/kaggle/tmp").exists() else (base / "models")
+        # Prefer /kaggle/tmp if mounted, else /tmp scratch disk so 15.46 GB shards never hit /kaggle/working's 19.5 GiB cap.
+        if Path("/kaggle/tmp").exists():
+            ephemeral_model_cache = Path("/kaggle/tmp/hf_models_cache")
+        elif Path("/tmp").exists():
+            ephemeral_model_cache = Path("/tmp/hf_models_cache")
+        else:
+            ephemeral_model_cache = base / "models"
     else:
         base = cfg.project_root
         ephemeral_model_cache = base / "models"

@@ -168,7 +168,7 @@ To incrementally process only uncached datasets without re-running completed mat
 python -m src.preprocessing.preprocessing_pipeline --skip-existing
 ```
 
-### Run Phase 4, Phase 5, Phase 6, Phase 7, Phase 8 & Phase 9 CPU Pipelines
+### Run Phase 4–10 CPU Pipelines & Phase 10 Cloud Workflow
 
 ```bash
 python -m src.pillars.phase4_pipeline
@@ -177,9 +177,10 @@ python -m src.pillars.phase6_consolidation
 python -m src.pillars.phase7_execution --no-execute-model
 python -m src.pillars.phase8_execution --no-execute-model
 python -m src.pillars.phase9_execution --no-execute-model
+python -m src.pillars.phase10_execution --no-execute-model
 ```
 
-To execute genuine CellGemma 4-bit NF4 GPU inference (`google/cellgemma-e4b` @ pinned revision `6212145e0131d3744171739ea5232afc6aaa7c76`, requiring `transformers>=5.18.0`, T4 >= 15 GB with explicit `float16` unquantized `embed_tokens_per_layer` handling + ephemeral VM model cache or Kaggle `T4 x2`, and disk >= 22 GB; avoid Pascal `P100` `SM 6.0` for 4-bit `bitsandbytes`), open [notebooks/phase9_colab.ipynb](notebooks/phase9_colab.ipynb) on Google Colab Free or [notebooks/phase9_kaggle.ipynb](notebooks/phase9_kaggle.ipynb) on Kaggle Notebooks Free (earlier Phase 7/8 notebooks remain archived under `notebooks/`).
+To verify free cloud hardware cleanly **without downloading 15.46 GB weights**, run [notebooks/phase10_preflight.ipynb](notebooks/phase10_preflight.ipynb) on Google Colab Free (`T4 GPU`) or Kaggle Free (`GPU T4 x2`). If preflight passes (`9.071 GiB` 4-bit static footprint + `~3.1 GiB` KV/runtime headroom with native `float16`), run [notebooks/phase10_cloud_execution.ipynb](notebooks/phase10_cloud_execution.ipynb) and ingest results locally with `python -m src.pillars.phase10_execution --ingest-bundle <phase10_reports_bundle.zip>` (earlier Phase 7–9 notebooks remain under `notebooks/`).
 
 ## 10. Dataset Sources Investigated
 
@@ -206,6 +207,7 @@ Every cataloged dataset is checked across **19 required metadata fields**, assig
 - **Phase 7 (Live Cloud Execution Tooling, Pseudobulk Validation & Evidence Closure):** Implemented & Tested Locally across Gemma-4 E4B PLE memory/multi-GPU runtime checks, pre-flight `kg_sentences.json` (`19,881` genes) & Tahoe SMILES checks, mandatory 2-perturbation pilot gating, non-pseudoreplicated sample-level B-ALL validation + `GSE302493` `Mouse 60/62/63` `CD44+`/`CD44-` PDX analysis, 5 Streamlit Phase 7 pages, and [docs/phase7_research_manuscript.md](docs/phase7_research_manuscript.md).
 - **Phase 8 (CD19 Target-Visibility Closure, Cloud Inference Readiness & Conventional B-ALL Benchmark):** Implemented & Tested Locally (`src/cellgemma/target_visibility.py`, `src/validation/phase8_conventional_benchmark.py`, `src/pillars/phase8_execution.py`, `notebooks/phase8_{colab,kaggle}.ipynb`, 4 Streamlit Phase 8 pages, [docs/phase8_research_report.md](docs/phase8_research_report.md)). Resolved `CD19` `top_k=1000` prompt visibility via primary Pre-CART19 B-ALL baseline selection (`GSE153670_PreCART19_BM_RAW` rank `#325` `jurkat` / `#356` `tahoe`), verified atomic `tokenizer.json` encoding & `ExpressionDecoder` residual vs fallback behavior, and executed conventional B-ALL co-expression/Chronos (`DEPMAP_24Q4_BALL_Only`), matched RNA-to-total vs surface epitope concordance, and 6-antigen secondary trade-off audits. Live cloud CellGemma inference (`0/13`) remains deferred pending manual Colab/Kaggle GPU execution.
 - **Phase 9 (Live CellGemma Inference Readiness, Controlled Pilot Gate, and B-ALL Validation):** Implemented & Tested Locally (`config/phase9_config.yaml`, `src/validation/phase9_validation_and_ranking.py`, `src/pillars/phase9_execution.py`, `notebooks/phase9_{colab,kaggle}.ipynb`, 3 Streamlit Phase 9 pages, [docs/phase9_research_report.md](docs/phase9_research_report.md)). Resolved free-cloud Drive quota risk via ephemeral VM shard caching, enforced native `float16` over Turing `T4` emulated BF16 and multi-GPU `T4 x2` VRAM accounting, implemented single-load 7-criterion Pilot GO/NO-GO Gate (`CRISPR_KD_ZNF143_jurkat` & `DRUG_Panobinostat_tahoe`), enforced strict `genuine_stage1_residual_prediction` vs `mean_global_fallback_only` isolation across dual-track B-ALL validation & 3-level separated antigen evidence matrices, and preserved Phase 8 Six-Pillar baseline (`PAX5 0.6926`, `<= 0.70` cap) with zero fabricated predictions (`0/13` local; `deferred` to manual Colab/Kaggle run; wet-lab `not_executed`).
+- **Phase 10 (Live Cloud Execution Verification, CellGemma Feasibility Validation & Research Decision):** Implemented & Tested Locally (`src/cellgemma/upstream_audit.py`, `src/pillars/phase10_execution.py`, `config/phase10_config.yaml`, portable cloud baseline `config/ball_primary_baseline_gse153670.json`, zero-download preflight notebook [notebooks/phase10_preflight.ipynb](notebooks/phase10_preflight.ipynb), unified execution notebook [notebooks/phase10_cloud_execution.ipynb](notebooks/phase10_cloud_execution.ipynb), Streamlit summary view, and [docs/phase10_research_report.md](docs/phase10_research_report.md)). Verified exact pinned safetensors footprint (`15,461,062,740` B total, `6.999 GiB` unquantized PLE+Embed, `9.071 GiB` 4-bit NF4 static), enforced identical-failure retry locking and strict ZIP/CSV ingestion validation, and evaluated Three-Outcome feasibility decision (`OUTCOME_C_CLOUD_HARDWARE_OR_EXECUTION_DEFERRED` locally, `0/13` executed, `NaN` preserved, zero paid services).
 
 ## 13. Zero-Budget Constraints
 
