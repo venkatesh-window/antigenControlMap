@@ -289,6 +289,8 @@ def run_phase10_preflight(
         "gpu_count": hw.get("gpu_count"),
         "total_vram_gb": hw.get("total_gpu_vram_gb"),
         "per_gpu_vram_gb": hw.get("gpu_vram_gb"),
+        "free_vram_gb": hw.get("free_gpu_vram_gb"),
+        "per_gpu_free_vram_gb": hw.get("per_gpu_free_vram_gb"),
         "cuda_compute_capability": hw.get("cuda_compute_capability"),
         "native_bf16": hw.get("cuda_bf16_supported"),
         "system_ram_gb": hw.get("system_ram_total_gb"),

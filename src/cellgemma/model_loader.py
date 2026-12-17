@@ -118,6 +118,33 @@ def load_expression_decoder(
     )
 
 
+def download_cellgemma_snapshot_to_ephemeral_cache(
+    *,
+    models_cache_dir: Path | None = None,
+    model_revision: str = PINNED_CELLGEMMA_REVISION,
+    allow_download: bool = False,
+) -> dict[str, Any]:
+    """Download pinned CellGemma shards to ephemeral VM cache and record standalone download duration."""
+    if not allow_download:
+        raise PermissionError("Refusing CellGemma snapshot download when allow_download=False.")
+    import time
+    from huggingface_hub import snapshot_download  # type: ignore[import-not-found]
+
+    t0 = time.perf_counter()
+    snap_dir = snapshot_download(
+        MODEL_ID,
+        revision=model_revision,
+        cache_dir=str(models_cache_dir) if models_cache_dir else None,
+        allow_patterns=["*.json", "*.safetensors", "*.txt", "*.model"],
+    )
+    return {
+        "model_id": MODEL_ID,
+        "model_revision": model_revision,
+        "snapshot_dir": str(snap_dir),
+        "download_duration_seconds": round(float(time.perf_counter() - t0), 2),
+    }
+
+
 def load_cellgemma_stage1_model(
     *,
     settings: AppSettings | None = None,
@@ -127,6 +154,7 @@ def load_cellgemma_stage1_model(
     model_revision: str = PINNED_CELLGEMMA_REVISION,
     error_log_path: Path | None = None,
     prevent_repeat_failure_retry: bool = True,
+    explicit_snapshot_download: bool = False,
 ) -> tuple[Any, Any, dict[str, Any]]:
     """Lazily load google/cellgemma-e4b ONLY when hardware, transformers>=5.18, and permission checks pass."""
     if not allow_download:
@@ -168,13 +196,42 @@ def load_cellgemma_stage1_model(
     from datetime import datetime, timezone
     import time
     import traceback
+
+    def _cuda_mem_snapshot() -> tuple[float | None, float | None, float | None]:
+        if not (torch.cuda.is_available() and torch.cuda.device_count() > 0):
+            return None, None, None
+        n_d = torch.cuda.device_count()
+        alloc = round(sum(float(torch.cuda.memory_allocated(i)) for i in range(n_d)) / (1024**3), 2)
+        resv = round(sum(float(torch.cuda.memory_reserved(i)) for i in range(n_d)) / (1024**3), 2)
+        free_list: list[float] = []
+        for i in range(n_d):
+            try:
+                fb, _ = torch.cuda.mem_get_info(i)
+                free_list.append(float(fb) / (1024**3))
+            except Exception:
+                pass
+        free_gb = round(sum(free_list), 2) if free_list else None
+        return free_gb, alloc, resv
+
+    pre_free_gb, pre_alloc_gb, _ = _cuda_mem_snapshot()
+    dl_secs: float | None = None
     from transformers import AutoModelForCausalLM, AutoTokenizer  # type: ignore[import-not-found]
 
     t0 = time.perf_counter()
     model = None
     tokenizer = None
     try:
-        cache_kw = {"cache_dir": str(models_cache_dir)} if models_cache_dir else {}
+        cache_kw: dict[str, Any] = {"cache_dir": str(models_cache_dir)} if models_cache_dir else {}
+        if explicit_snapshot_download:
+            dl_res = download_cellgemma_snapshot_to_ephemeral_cache(
+                models_cache_dir=models_cache_dir,
+                model_revision=model_revision,
+                allow_download=True,
+            )
+            dl_secs = float(dl_res["download_duration_seconds"])
+            cache_kw["local_files_only"] = True
+
+        t_load_start = time.perf_counter()
         tokenizer = AutoTokenizer.from_pretrained(MODEL_ID, revision=model_revision, **cache_kw)
 
         if use_4bit:
@@ -215,7 +272,12 @@ def load_cellgemma_stage1_model(
                 "error_type": type(exc).__name__,
                 "error_message": str(exc),
                 "traceback": traceback.format_exc(),
-                "hardware": {"gpu_name": hw.get("gpu_name"), "total_gpu_vram_gb": hw.get("total_gpu_vram_gb"), "system_ram_total_gb": hw.get("system_ram_total_gb")},
+                "hardware": {
+                    "gpu_name": hw.get("gpu_name"),
+                    "total_gpu_vram_gb": hw.get("total_gpu_vram_gb"),
+                    "pre_load_free_vram_gb": pre_free_gb,
+                    "system_ram_total_gb": hw.get("system_ram_total_gb"),
+                },
             }
             error_log_path.write_text(json.dumps(err_payload, indent=2) + "\n", encoding="utf-8")
         del model
@@ -225,23 +287,29 @@ def load_cellgemma_stage1_model(
             torch.cuda.empty_cache()
         raise
 
+    model_load_secs = round(float(time.perf_counter() - t_load_start), 2)
     load_secs = round(float(time.perf_counter() - t0), 2)
-    if torch.cuda.is_available() and torch.cuda.device_count() > 0:
-        n_devs = torch.cuda.device_count()
-        gpu_alloc_gb = round(sum(float(torch.cuda.memory_allocated(i)) for i in range(n_devs)) / (1024**3), 2)
-        gpu_reserved_gb = round(sum(float(torch.cuda.memory_reserved(i)) for i in range(n_devs)) / (1024**3), 2)
-    else:
-        gpu_alloc_gb = None
-        gpu_reserved_gb = None
+    post_free_gb, gpu_alloc_gb, gpu_reserved_gb = _cuda_mem_snapshot()
+    vram_consumed_gb = (
+        round(max(0.0, float(pre_free_gb) - float(post_free_gb)), 2)
+        if (pre_free_gb is not None and post_free_gb is not None)
+        else gpu_alloc_gb
+    )
     load_info = {
         "model_id": MODEL_ID,
         "model_revision": model_revision,
         "precision": precision,
         "device_map": dev_map,
+        "download_duration_seconds": dl_secs,
+        "model_load_duration_seconds": model_load_secs,
         "load_duration_seconds": load_secs,
         "gpu_name": hw.get("gpu_name"),
         "gpu_vram_gb": hw.get("gpu_vram_gb"),
         "total_gpu_vram_gb": hw.get("total_gpu_vram_gb"),
+        "pre_load_free_vram_gb": pre_free_gb,
+        "pre_load_allocated_gb": pre_alloc_gb,
+        "post_load_free_vram_gb": post_free_gb,
+        "vram_consumed_gb": vram_consumed_gb,
         "cuda_compute_capability": hw.get("cuda_compute_capability"),
         "gpu_allocated_gb": gpu_alloc_gb,
         "gpu_reserved_gb": gpu_reserved_gb,

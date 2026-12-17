@@ -161,18 +161,29 @@ def audit_runtime_resources(
     total_gpu_vram_gb = None
     cuda_compute_capability = None
     cuda_bf16_supported = False
+    free_gpu_vram_gb = None
+    per_gpu_free_vram_gb: list[float] = []
     try:
         import torch
 
         torch_ver = torch.__version__
         cuda_available = bool(torch.cuda.is_available())
         gpu_count = int(torch.cuda.device_count()) if cuda_available else 0
+        free_gpu_vram_gb = None
+        per_gpu_free_vram_gb: list[float] = []
         if cuda_available and gpu_count > 0:
             vrams: list[float] = []
             for idx in range(gpu_count):
                 props = torch.cuda.get_device_properties(idx)
                 gpu_names.append(str(props.name))
                 vrams.append(round(float(props.total_memory) / (1024**3), 2))
+                try:
+                    free_b, _ = torch.cuda.mem_get_info(idx)
+                    per_gpu_free_vram_gb.append(round(float(free_b) / (1024**3), 2))
+                except Exception:
+                    pass
+            if per_gpu_free_vram_gb:
+                free_gpu_vram_gb = round(sum(per_gpu_free_vram_gb), 2)
             gpu_name = gpu_names[0] if gpu_count == 1 else f"{gpu_names[0]} x{gpu_count}"
             gpu_vram_gb = vrams[0]
             total_gpu_vram_gb = round(sum(vrams), 2)
@@ -257,6 +268,8 @@ def audit_runtime_resources(
         "gpu_names": gpu_names,
         "gpu_vram_gb": gpu_vram_gb,
         "total_gpu_vram_gb": total_gpu_vram_gb,
+        "free_gpu_vram_gb": free_gpu_vram_gb,
+        "per_gpu_free_vram_gb": per_gpu_free_vram_gb,
         "cuda_compute_capability": cuda_compute_capability,
         "cuda_bf16_supported": cuda_bf16_supported,
         "packages": {

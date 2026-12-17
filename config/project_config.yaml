@@ -70,6 +70,10 @@ phases:
     name: "Phase 10: Live Cloud Execution Verification, CellGemma Feasibility Validation & Decision"
     status: "implemented_cloud_deferred"
     description: "Exact pinned safetensors byte verification (6.999 GiB unquantized PLE+Embed / 9.071 GiB 4-bit static), zero-download preflight notebook, unified single-load Colab/Kaggle runner, strict ZIP/CSV ingestion validation, and Outcome A/B/C research feasibility closure."
+  - id: "phase_12"
+    name: "Phase 12: CellGemma Cloud Inference Recovery, Execution & Prediction Validation"
+    status: "implemented_cloud_deferred"
+    description: "Fact-checked Git/Phase 11 audit (no Phase 11 artifacts present), live mem_get_info free-VRAM preflight, split snapshot-download vs model-load timing, 5-outcome classification (OUTCOME_A..E), context-guarded validation, and Phase 12 bundle export/ingestion."
 
 pillars:
   - id: "pillar_1"

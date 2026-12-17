@@ -1,0 +1,35 @@
+# Phase 12: CellGemma Cloud Inference Recovery, Execution & Prediction Validation
+random_seed: 42
+phase: "phase_12"
+project_name: "CellGemma Antigen Control Map — Phase 12"
+repository_url: "https://github.com/venkatesh-window/antigenControlMap"
+
+cellgemma:
+  model_id: "google/cellgemma-e4b"
+  pinned_revision: "6212145e0131d3744171739ea5232afc6aaa7c76"
+  architecture: "Gemma4ForCausalLM"
+  model_type: "gemma4_text"
+  min_transformers_version: "5.18.0"
+  official_top_k: 1000
+  max_new_tokens: 8192
+  temperature: 0.7
+  primary_visible_baseline: "GSE153670_PreCART19_BM_RAW"
+  pilot_a_id: "CRISPR_KD_ZNF143_jurkat"
+  pilot_b_id: "DRUG_Panobinostat_tahoe"
+  genetic_candidates: ["ZNF143", "NUDT21", "PAX5", "SRSF3", "SPPL3", "EBF1"]
+  drug_candidates: ["Panobinostat", "Decitabine", "5-Azacytidine", "Tucidinostat", "Belinostat", "Tirabrutinib", "Fostamatinib"]
+
+decision_outcomes:
+  - "OUTCOME_A_GENUINE_CELLGEMMA_INFERENCE_COMPLETED"
+  - "OUTCOME_B_MODEL_LOADED_BUT_NO_GENUINE_TARGET_RESIDUAL"
+  - "OUTCOME_C_CLOUD_HARDWARE_UNAVAILABLE"
+  - "OUTCOME_D_MODEL_OR_ADAPTER_INCOMPATIBLE"
+  - "OUTCOME_E_PILOT_EXECUTION_FAILED"
+
+required_phase12_exports:
+  - "reports/phase12/phase12_cloud_execution_report.md"
+  - "reports/phase12/phase12_execution_status.json"
+  - "reports/phase12/phase12_predictions.csv"
+  - "reports/phase12/phase12_validation_report.md"
+  - "reports/phase12/phase12_hardware_report.json"
+  - "reports/phase12/phase12_reports_bundle.zip"

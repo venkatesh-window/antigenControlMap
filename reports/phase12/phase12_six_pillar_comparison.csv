@@ -1,0 +1,22 @@
+gene_symbol,phase8_rank,phase9_rank,phase8_index,phase9_index,delta_p9_minus_p8,antigen_loss_mechanism_p1,regulator_evidence_p2,rna_to_protein_p3,safety_selectivity_p4,secondary_escape_p5,independent_validation_p6,cellgemma_cd19_genuine_residual_lfc,cellgemma_prediction_status,surface_protein_restoration_proven,surface_cap_0_70_enforced,score_update_rationale
+PAX5,1,1,0.6926,0.6926,0.0,0.87,0.4536,0.5315,1.0,0.58,0.74,,not_executed,False,True,Phase 8 baseline preserved identically (0 genuine cloud Stage 1 residual CD19 outputs and 0 new surface assays).
+EBF1,2,2,0.6251,0.6251,0.0,0.87,0.3382,0.5,0.8,0.58,0.78,,not_executed,False,True,Phase 8 baseline preserved identically (0 genuine cloud Stage 1 residual CD19 outputs and 0 new surface assays).
+BTK,3,3,0.5788,0.5788,0.0,0.85,0.1871,0.5,1.0,0.5,0.53,,not_executed,False,True,Phase 8 baseline preserved identically (0 genuine cloud Stage 1 residual CD19 outputs and 0 new surface assays).
+ZNF143,4,4,0.5494,0.5494,0.0,0.87,0.5385,0.5118,0.25,0.48,0.73,,not_executed,False,True,Phase 8 baseline preserved identically (0 genuine cloud Stage 1 residual CD19 outputs and 0 new surface assays).
+PRDX1,5,5,0.5058,0.5058,0.0,0.85,0.2333,0.5,0.45,0.35,0.8,,not_executed,False,True,Phase 8 baseline preserved identically (0 genuine cloud Stage 1 residual CD19 outputs and 0 new surface assays).
+IKZF1,6,6,0.5043,0.5043,0.0,0.87,0.2971,0.5,0.6,0.58,0.31,,not_executed,False,True,Phase 8 baseline preserved identically (0 genuine cloud Stage 1 residual CD19 outputs and 0 new surface assays).
+CD81,7,7,0.4717,0.4717,0.0,0.64,0.3987,0.55,0.35,0.35,0.59,,not_executed,False,True,Phase 8 baseline preserved identically (0 genuine cloud Stage 1 residual CD19 outputs and 0 new surface assays).
+EZR,8,8,0.4635,0.4635,0.0,0.62,0.2019,0.5,0.45,0.35,0.8,,not_executed,False,True,Phase 8 baseline preserved identically (0 genuine cloud Stage 1 residual CD19 outputs and 0 new surface assays).
+TCF3,9,9,0.4601,0.4601,0.0,0.87,0.1384,0.45,0.45,0.58,0.53,,not_executed,False,True,Phase 8 baseline preserved identically (0 genuine cloud Stage 1 residual CD19 outputs and 0 new surface assays).
+SYK,10,10,0.4591,0.4591,0.0,0.87,0.1663,0.5,0.6,0.5,0.28,,not_executed,False,True,Phase 8 baseline preserved identically (0 genuine cloud Stage 1 residual CD19 outputs and 0 new surface assays).
+EZH2,11,11,0.455,0.455,0.0,0.87,0.0,0.5,0.9,0.5,0.13,,not_executed,False,True,Phase 8 baseline preserved identically (0 genuine cloud Stage 1 residual CD19 outputs and 0 new surface assays).
+KCNMB3,12,12,0.4534,0.4534,0.0,0.85,0.2036,0.25,0.45,0.35,0.75,,not_executed,False,True,Phase 8 baseline preserved identically (0 genuine cloud Stage 1 residual CD19 outputs and 0 new surface assays).
+SPPL3,13,13,0.4108,0.4108,0.0,0.47,0.15,0.5456,0.5,0.55,0.44,,not_executed,False,True,Phase 8 baseline preserved identically (0 genuine cloud Stage 1 residual CD19 outputs and 0 new surface assays).
+CD79B,14,14,0.4095,0.4095,0.0,0.62,0.196,0.5,0.45,0.35,0.45,,not_executed,False,True,Phase 8 baseline preserved identically (0 genuine cloud Stage 1 residual CD19 outputs and 0 new surface assays).
+SPI1,15,15,0.4008,0.4008,0.0,0.85,0.2032,0.45,0.45,0.35,0.2,,not_executed,False,True,Phase 8 baseline preserved identically (0 genuine cloud Stage 1 residual CD19 outputs and 0 new surface assays).
+RHOA,16,16,0.3888,0.3888,0.0,0.64,0.0732,0.5,0.35,0.5,0.53,,not_executed,False,True,Phase 8 baseline preserved identically (0 genuine cloud Stage 1 residual CD19 outputs and 0 new surface assays).
+NUDT21,17,17,0.373,0.373,0.0,0.74,0.05,0.5098,0.0,0.86,0.58,,not_executed,False,True,Phase 8 baseline preserved identically (0 genuine cloud Stage 1 residual CD19 outputs and 0 new surface assays).
+CD58,18,18,0.355,0.355,0.0,0.85,0.25,0.5,0.45,0.0,0.0,,not_executed,False,True,Phase 8 baseline preserved identically (0 genuine cloud Stage 1 residual CD19 outputs and 0 new surface assays).
+RUNX1,19,19,0.335,0.335,0.0,0.85,0.0,0.5,0.45,0.35,0.05,,not_executed,False,True,Phase 8 baseline preserved identically (0 genuine cloud Stage 1 residual CD19 outputs and 0 new surface assays).
+CUL1,20,20,0.297,0.297,0.0,0.57,0.0,0.5,0.2,0.35,0.41,,not_executed,False,True,Phase 8 baseline preserved identically (0 genuine cloud Stage 1 residual CD19 outputs and 0 new surface assays).
+SRSF3,21,21,0.2968,0.2968,0.0,0.74,0.0,0.5151,0.0,0.35,0.49,,not_executed,False,True,Phase 8 baseline preserved identically (0 genuine cloud Stage 1 residual CD19 outputs and 0 new surface assays).

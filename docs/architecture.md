@@ -52,13 +52,14 @@ antigenControlMap/
 │       ├── phase7_views.py       # Read-only Phase 7 pseudobulk, pilot-gate & status-badge artifact loaders
 │       ├── phase8_views.py       # Read-only Phase 8 CD19 visibility, conventional benchmark & status loaders
 │       ├── phase9_views.py       # Read-only Phase 9 pilot-gate, NaN-honest prediction & 7-status loaders
-│       └── phase10_views.py      # Read-only Phase 10 preflight & Outcome A/B/C feasibility loaders
+│       ├── phase10_views.py      # Read-only Phase 10 preflight & Outcome A/B/C feasibility loaders
+│       └── phase12_views.py      # Read-only Phase 12 recovery preflight & Outcome A-E validation loaders
 ├── dashboard/
 │   ├── home.py                   # Overview, research objective, phase tracker, 6 pillars
-│   └── pages/                    # Phases 0-10 multipage views (Discovery through Phase 10 Feasibility)
-├── tests/                        # Automated unit & UI test suite across Phases 0-10
-├── docs/                         # Architecture, methodologies, Phase 6-10 research reports/refs, dev log
-└── reports/                      # Phase 2 through Phase 10 evaluation outputs and figures
+│   └── pages/                    # Phases 0-12 multipage views (Discovery through Phase 12 Recovery)
+├── tests/                        # Automated unit & UI test suite across Phases 0-12
+├── docs/                         # Architecture, methodologies, Phase 6-12 research reports/refs, dev log
+└── reports/                      # Phase 2 through Phase 12 evaluation outputs and figures
 ```
 
 ## 3. Implemented Data Pipeline (Phase 0 & Phase 1)

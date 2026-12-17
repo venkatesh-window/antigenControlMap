@@ -911,6 +911,7 @@ def run_phase6_cellgemma_inference(
     models_cache_dir: Path | None = None,
     checkpoint_dir: Path | None = None,
     resume_from_checkpoint: bool = True,
+    explicit_snapshot_download: bool = False,
     model_revision: str = PINNED_CELLGEMMA_REVISION,
 ) -> dict[str, Any]:
     """Execute Phase 6 resource-gated & architecture-checked CellGemma inference with SHA-256 resume."""
@@ -1692,6 +1693,7 @@ def run_phase7_cellgemma_inference(
     models_cache_dir: Path | None = None,
     checkpoint_dir: Path | None = None,
     resume_from_checkpoint: bool = True,
+    explicit_snapshot_download: bool = False,
     model_revision: str = PINNED_CELLGEMMA_REVISION,
 ) -> dict[str, Any]:
     """Execute Phase 7 pilot-gated CellGemma inference (1 genetic + 1 drug pilot -> remaining 11)."""
@@ -1963,7 +1965,10 @@ def _execute_phase8_single_task(
 ) -> tuple[list[dict[str, Any]], bool, dict[str, Any]]:
     """Execute one Phase 8 task on visible CD19 B-ALL baseline and audit Stage 1 emission vs fallback."""
     import hashlib
+    import time
     import torch
+
+    task_t0 = time.perf_counter()
 
     pid = t["perturbation_id"]
     per_task_cache = ckpt.checkpoint_dir / f"{pid}.json"
@@ -2140,12 +2145,16 @@ def _execute_phase8_single_task(
                 "stage1_preview_tokens": "",
                 "prediction_mode": "failed_runtime",
                 "prediction_category": "failed_inference",
+                "baseline_antigen_expression": float("nan"),
                 "predicted_expression": float("nan"),
                 "predicted_log2_fc": float("nan"),
                 "mean_global_baseline_lfc": float("nan"),
                 "uncertainty_std": float("nan"),
                 "sign_agreement_fraction": float("nan"),
                 "n_repeats": len(lfc_runs),
+                "runtime_seconds": float("nan"),
+                "perturbation_spec_preview": str(spec.get("prompt_fragment") or "")[:180].replace("\n", " | "),
+                "stage1_raw_output_chars": 0,
                 "input_data_id": baseline_source,
                 "input_normalization_mode": norm_mode,
                 "top_k": top_k,
@@ -2167,6 +2176,9 @@ def _execute_phase8_single_task(
         )
     else:
         peak_gb = float("nan")
+    raw_char_len = int(len(gen_txt)) if "gen_txt" in locals() else 0
+    task_runtime_sec = round(float(time.perf_counter() - task_t0), 2)
+    spec_preview = str(spec.get("prompt_fragment") or "")[:180].replace("\n", " | ")
     unc = summarize_repeated_predictions(lfc_runs, bundle.genes, ANTIGEN_GENES)
     mean_expr_mat = np.mean(np.vstack(expr_runs), axis=0)
     mean_delta_vec = mean_base - ctrl_vec
@@ -2176,6 +2188,7 @@ def _execute_phase8_single_task(
     task_rows = []
     for ag in ANTIGEN_GENES:
         u = unc[ag]
+        base_ag_expr = float(ctrl_vec[g2i[ag]]) if ag in g2i else float("nan")
         pred_ex = float(mean_expr_mat[g2i[ag]]) if ag in g2i else float("nan")
         mg_lfc = float(mean_delta_vec[g2i[ag]]) if ag in g2i else float("nan")
         emit_rate = float(np.mean([1.0 if r[ag]["stage1_emitted"] else 0.0 for r in emissions_per_run]))
@@ -2218,12 +2231,16 @@ def _execute_phase8_single_task(
                 "stage1_preview_tokens": preview_str,
                 "prediction_mode": pred_mode,
                 "prediction_category": pred_cat,
+                "baseline_antigen_expression": base_ag_expr,
                 "predicted_expression": pred_ex,
                 "predicted_log2_fc": u["mean_lfc"],
                 "mean_global_baseline_lfc": mg_lfc,
                 "uncertainty_std": u["std_lfc"],
                 "sign_agreement_fraction": u["sign_agreement_fraction"],
                 "n_repeats": u["n_repeats"],
+                "runtime_seconds": task_runtime_sec,
+                "perturbation_spec_preview": spec_preview,
+                "stage1_raw_output_chars": raw_char_len,
                 "input_data_id": baseline_source,
                 "input_normalization_mode": norm_mode,
                 "top_k": top_k,
@@ -2265,6 +2282,7 @@ def run_phase8_cellgemma_inference(
     checkpoint_dir: Path | None = None,
     resume_from_checkpoint: bool = True,
     run_visibility_audit: bool = True,
+    explicit_snapshot_download: bool = False,
     model_revision: str = PINNED_CELLGEMMA_REVISION,
 ) -> dict[str, Any]:
     """Execute Phase 8 pilot-gated CellGemma inference on CD19-visible B-ALL baseline (top_k=1000)."""
@@ -2746,6 +2764,7 @@ def run_phase9_cellgemma_inference(
     run_visibility_audit: bool = True,
     ingest_predictions_csv: Path | None = None,
     error_log_path: Path | None = None,
+    explicit_snapshot_download: bool = False,
     model_revision: str = PINNED_CELLGEMMA_REVISION,
 ) -> dict[str, Any]:
     """Single-load Phase 9 CellGemma inference with 7-criterion Pilot GO/NO-GO Gate & strict residual-vs-fallback auditing."""
@@ -2924,12 +2943,16 @@ def run_phase9_cellgemma_inference(
                     "stage1_preview_tokens": "",
                     "prediction_mode": "not_executed",
                     "prediction_category": final_cat,
+                    "baseline_antigen_expression": float("nan"),
                     "predicted_expression": float("nan"),
                     "predicted_log2_fc": float("nan"),
                     "mean_global_baseline_lfc": float("nan"),
                     "uncertainty_std": float("nan"),
                     "sign_agreement_fraction": float("nan"),
                     "n_repeats": 0,
+                    "runtime_seconds": float("nan"),
+                    "perturbation_spec_preview": "",
+                    "stage1_raw_output_chars": 0,
                     "input_data_id": baseline_source,
                     "input_normalization_mode": norm_mode,
                     "top_k": top_k,
@@ -2979,6 +3002,7 @@ def run_phase9_cellgemma_inference(
                 "allow_download": True,
                 "models_cache_dir": models_cache_dir,
                 "model_revision": model_revision,
+                "explicit_snapshot_download": explicit_snapshot_download,
             }
             if error_log_path is not None:
                 load_kw["error_log_path"] = error_log_path

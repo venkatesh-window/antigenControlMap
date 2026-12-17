@@ -1,0 +1,14 @@
+perturbation_id,decoder,execution_status,cd19_in_source_prompt,cd19_stage1_emitted,cd19_prediction_category,stage1_emitted_antigens,n_genuine_residual_rows,n_mean_global_fallback_rows,stage1_parsed_deg_count
+CRISPR_KD_ZNF143_jurkat,jurkat,skipped_hardware,True,False,skipped_hardware,NONE,0,0,0
+CRISPR_KD_NUDT21_jurkat,jurkat,skipped_hardware,True,False,skipped_hardware,NONE,0,0,0
+CRISPR_KD_PAX5_jurkat,jurkat,skipped_hardware,True,False,skipped_hardware,NONE,0,0,0
+CRISPR_KD_SRSF3_jurkat,jurkat,skipped_hardware,True,False,skipped_hardware,NONE,0,0,0
+CRISPR_KD_SPPL3_jurkat,jurkat,skipped_hardware,True,False,skipped_hardware,NONE,0,0,0
+CRISPR_KD_EBF1_jurkat,jurkat,skipped_hardware,True,False,skipped_hardware,NONE,0,0,0
+DRUG_Panobinostat_tahoe,tahoe,skipped_hardware,True,False,skipped_hardware,NONE,0,0,0
+DRUG_Decitabine_tahoe,tahoe,skipped_hardware,True,False,skipped_hardware,NONE,0,0,0
+DRUG_5_Azacytidine_tahoe,tahoe,skipped_hardware,True,False,skipped_hardware,NONE,0,0,0
+DRUG_Tucidinostat_tahoe,tahoe,skipped_hardware,True,False,skipped_hardware,NONE,0,0,0
+DRUG_Belinostat_tahoe,tahoe,skipped_hardware,True,False,skipped_hardware,NONE,0,0,0
+DRUG_Tirabrutinib_tahoe,tahoe,skipped_hardware,True,False,skipped_hardware,NONE,0,0,0
+DRUG_Fostamatinib_tahoe,tahoe,skipped_hardware,True,False,skipped_hardware,NONE,0,0,0
