@@ -1,0 +1,53 @@
+{
+  "generated_at_utc": "2026-12-17T09:20:35Z",
+  "phase": "Phase 13",
+  "budget_inr": 0,
+  "phase11_confirmed_absent": true,
+  "phase12_outcome_code": "OUTCOME_C_CLOUD_HARDWARE_UNAVAILABLE",
+  "cellgemma_executed_perturbations": 0,
+  "surface_cd19_restoration_proven": false,
+  "score_ceiling": 0.7,
+  "ledger_record_count": 285,
+  "ranking_candidate_count": 21,
+  "drug_review_count": 82,
+  "drug_category_counts": {
+    "Insufficient evidence (mechanistic hypothesis)": 29,
+    "Insufficient evidence (unsupported target association)": 27,
+    "Essentiality and toxicity concerns": 23,
+    "Secondary-antigen effects (tested in B-ALL RNA; non-sig CD19)": 1,
+    "Secondary-antigen effects (CD276 +1.30 LFC; no sig CD19 rescue)": 1,
+    "Secondary-antigen effects (CD72 -0.49 LFC; CD19 -0.10 LFC)": 1,
+    "direct_ball_cd19_rna_restoration_proven": 0,
+    "total_protein_evidence_count": 0,
+    "surface_protein_evidence_count": 0
+  },
+  "validation_checks": {
+    "every_ledger_row_has_nonempty_source": true,
+    "no_duplicate_evidence_ids": true,
+    "unexecuted_cellgemma_remains_nan": true,
+    "cellgemma_out_of_context_flagged": true,
+    "unexecuted_never_marked_validated": true,
+    "rna_never_labeled_surface_proven": true,
+    "ranking_reproducible_from_pillars": true,
+    "ranking_top6_preserved_under_0_70_cap": true,
+    "all_82_drugs_reviewed_zero_surface_proven": true,
+    "phase12_outcome_c_preserved": true,
+    "all_passed": true
+  },
+  "artifacts": {
+    "audit_json": "C:\\Users\\gsven\\antigenControlMap\\reports\\phase13\\phase13_project_audit.json",
+    "ledger_csv": "C:\\Users\\gsven\\antigenControlMap\\reports\\phase13\\master_evidence_ledger.csv",
+    "ledger_json": "C:\\Users\\gsven\\antigenControlMap\\reports\\phase13\\master_evidence_ledger.json",
+    "six_pillar_csv": "C:\\Users\\gsven\\antigenControlMap\\reports\\phase13\\phase13_six_pillar_reassessment.csv",
+    "drug_review_csv": "C:\\Users\\gsven\\antigenControlMap\\reports\\phase13\\phase13_drug_evidence_review.csv",
+    "reproducibility_manifest_json": "C:\\Users\\gsven\\antigenControlMap\\reports\\phase13\\phase13_reproducibility_manifest.json"
+  },
+  "figures": [
+    "C:\\Users\\gsven\\antigenControlMap\\reports\\phase13\\figures\\fig1_six_pillar_ranking.png",
+    "C:\\Users\\gsven\\antigenControlMap\\reports\\phase13\\figures\\fig2_regulator_evidence_comparison.png",
+    "C:\\Users\\gsven\\antigenControlMap\\reports\\phase13\\figures\\fig3_drug_evidence_classification.png",
+    "C:\\Users\\gsven\\antigenControlMap\\reports\\phase13\\figures\\fig4_antigen_escape_tradeoff.png",
+    "C:\\Users\\gsven\\antigenControlMap\\reports\\phase13\\figures\\fig5_rna_protein_surface_concordance.png",
+    "C:\\Users\\gsven\\antigenControlMap\\reports\\phase13\\figures\\fig6_project_execution_status.png"
+  ]
+}

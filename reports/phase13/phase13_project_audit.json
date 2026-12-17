@@ -1,0 +1,247 @@
+{
+  "generated_at_utc": "2026-12-17T09:20:27Z",
+  "budget_inr": 0,
+  "git_audit": {
+    "branch": "main",
+    "head_commit": "2ed3a48b7d358286d7e20f255603b8d22cc88150",
+    "commit_count": 11,
+    "commits": [
+      {
+        "hash": "1c9ce787ef6583d2ca4f0e941a89cebe65466aca",
+        "date": "2026-12-13",
+        "subject": "feat: initialize CellGemma Antigen Control Map and verified dataset registry"
+      },
+      {
+        "hash": "d120a58921039722cc8994c897cb8b33edd9ebf2",
+        "date": "2026-12-13",
+        "subject": "feat: implement data preprocessing and baseline antigen analysis"
+      },
+      {
+        "hash": "b18132cf693d560937cbf1472928e2dcc6bb352d",
+        "date": "2026-12-13",
+        "subject": "feat: integrate cloud-based CellGemma and six-pillar drug discovery"
+      },
+      {
+        "hash": "873f5ec23fbea9c0c128ccf042510687a98bf5a0",
+        "date": "2026-12-13",
+        "subject": "feat: implement phase5 cloud inference and B-ALL validation"
+      },
+      {
+        "hash": "949f749fd291d42b1d2a0ea2f480aa150d33b4b8",
+        "date": "2026-12-13",
+        "subject": "feat: complete phase6 execution and independent validation framework"
+      },
+      {
+        "hash": "ff31e13a3aee5f5f6ce3c418bda4d52e3e3c1bc4",
+        "date": "2026-12-14",
+        "subject": "feat: implement phase7 live CellGemma execution and validation"
+      },
+      {
+        "hash": "b5a90789153f399e48e9beb49880447db21b6e9c",
+        "date": "2026-12-14",
+        "subject": "feat: implement phase8 target visibility and cloud inference validation"
+      },
+      {
+        "hash": "c14f5479b7dce0f6bf15fe8d2037bec5b1cdd6ec",
+        "date": "2026-12-15",
+        "subject": "feat: implement phase9 live CellGemma inference and validation"
+      },
+      {
+        "hash": "0dbe83878c9d43a87830c25ec794639f7416d650",
+        "date": "2026-12-15",
+        "subject": "chore: refresh phase9 local platform report metadata"
+      },
+      {
+        "hash": "ac7dd0731a02d4668311c82e9edfac1c207ae9cb",
+        "date": "2026-12-15",
+        "subject": "feat: implement phase10 cloud execution and feasibility validation"
+      },
+      {
+        "hash": "2ed3a48b7d358286d7e20f255603b8d22cc88150",
+        "date": "2026-12-17",
+        "subject": "feat: implement phase12 cellgemma inference and prediction validation"
+      }
+    ],
+    "phase11_commits_found": 0,
+    "phase11_reports_dir_exists": false,
+    "phase11_implemented": false
+  },
+  "phase11_confirmed_absent": true,
+  "phase12_outcome_code": "OUTCOME_C_CLOUD_HARDWARE_UNAVAILABLE",
+  "phase12_cloud_execution_status": "deferred",
+  "phase12_executed_perturbations": 0,
+  "phase12_planned_perturbations": 13,
+  "wetlab_experimentally_validated_count": 0,
+  "surface_cd19_restoration_proven": false,
+  "score_ceiling_enforced": 0.7,
+  "dataset_registry_total": 29,
+  "dataset_suitability_breakdown": {
+    "MEDIUM": 14,
+    "HIGH": 11,
+    "LOW": 2,
+    "UNSUITABLE": 2
+  },
+  "status_counts": {
+    "implemented": 2,
+    "tested_locally": 6,
+    "executed_in_cloud": 0,
+    "independently_validated": 4,
+    "experimentally_validated": 0,
+    "deferred": 1,
+    "not_executed": 3,
+    "hypothesis": 1
+  },
+  "activities": [
+    {
+      "id": "phase0_project_setup",
+      "phase": "Phase 0",
+      "activity": "Project architecture, configuration, tests, and Streamlit scaffold",
+      "status_label": "tested_locally",
+      "evidence": "Verified tests/test_config.py and app.py multi-page scaffold",
+      "source_artifact": "app.py"
+    },
+    {
+      "id": "phase1_dataset_discovery",
+      "phase": "Phase 1",
+      "activity": "Verified public dataset catalog (29 entries across GEO, DepMap, LINCS, HPA, PRIDE, Tahoe, TISCH2)",
+      "status_label": "tested_locally",
+      "evidence": "29 verified registry records with metadata validator checks",
+      "source_artifact": "data/registry/dataset_registry.csv"
+    },
+    {
+      "id": "phase2_acquisition_preprocessing",
+      "phase": "Phase 2",
+      "activity": "Assay-specific RNA/scRNA/CITE-seq/proteomics acquisition & preprocessing",
+      "status_label": "tested_locally",
+      "evidence": "Preprocessing & antigen-state pipeline with raw provenance preserved",
+      "source_artifact": "reports/phase2/preprocessing_summary.md"
+    },
+    {
+      "id": "phase3_baseline_biology",
+      "phase": "Phase 3",
+      "activity": "CD19 DE, DepMap essentiality, regulator correlations & GSE191007 KO analysis",
+      "status_label": "independently_validated",
+      "evidence": "Cross-dataset baseline metrics across GSE153670, GSE153697, GSE191007, DepMap, CCLE, PXD016800",
+      "source_artifact": "reports/phase3/regulator_candidates.csv"
+    },
+    {
+      "id": "phase4_cloud_cellgemma_arch",
+      "phase": "Phase 4",
+      "activity": "Cloud runtime adapters, CellGemma wrappers, Six-Pillar scoring & drug hypothesis framework",
+      "status_label": "implemented",
+      "evidence": "Notebook & scoring pipelines built for Colab/Kaggle zero-budget workflow",
+      "source_artifact": "config/scoring_config.yaml"
+    },
+    {
+      "id": "phase5_expanded_hpa_cnv",
+      "phase": "Phase 5",
+      "activity": "DepMap absolute CN alterations, 20-gene HPA normal-tissue & B-ALL baseline expansion",
+      "status_label": "independently_validated",
+      "evidence": "DepMap CN + 51 normal tissue RNA + IHC scoring integrated into Pillars 1 & 4",
+      "source_artifact": "reports/phase5/phase5_hpa_expanded_evidence.csv"
+    },
+    {
+      "id": "phase6_drug_audit_abseq",
+      "phase": "Phase 6",
+      "activity": "82-compound drug evidence audit, GSE212591/GSE221273 DE & GSE302493 AbSeq RNA-surface separation",
+      "status_label": "independently_validated",
+      "evidence": "42,999-cell AbSeq decoupling & MALT1 inhibitor MI-2 collateral antigen loss verified",
+      "source_artifact": "reports/phase6/phase6_abseq_surface_concordance.csv"
+    },
+    {
+      "id": "phase7_pseudoreplication_closure",
+      "phase": "Phase 7",
+      "activity": "Sample-level / pseudobulk re-validation (excluding pseudoreplicated GSE176418) & 4-bit quantization audit",
+      "status_label": "independently_validated",
+      "evidence": "198 sample-level contrasts + 8,453,065,728-param Gemma4 NF4 memory audit (9.071 GiB static)",
+      "source_artifact": "reports/phase7/phase7_sample_level_ball_validation.csv"
+    },
+    {
+      "id": "phase8_target_visibility_benchmark",
+      "phase": "Phase 8",
+      "activity": "CD19 Source top_k=1000 prompt visibility audit & conventional B-ALL benchmark",
+      "status_label": "tested_locally",
+      "evidence": "Selected B-ALL baselines retain CD19 in top_k=1000 window; 36 conventional benchmark contrasts",
+      "source_artifact": "reports/phase8/phase8_cd19_target_visibility_audit.json"
+    },
+    {
+      "id": "phase9_pilot_gate_design",
+      "phase": "Phase 9",
+      "activity": "Controlled 2-pilot GO/NO-GO gate & Stage 1 emission parser / ingestion pipeline",
+      "status_label": "tested_locally",
+      "evidence": "Strict residual vs mean_global fallback classifier & NaN-honest schema",
+      "source_artifact": "reports/phase9/phase9_pilot_gate.json"
+    },
+    {
+      "id": "phase10_cloud_preflight",
+      "phase": "Phase 10",
+      "activity": "Cloud GPU preflight checker, upstream Gemma4 inspection & bundle ingestion tooling",
+      "status_label": "tested_locally",
+      "evidence": "Hardware gate verified blocking CPU-only weight downloads cleanly",
+      "source_artifact": "reports/phase10/phase10_feasibility_decision.json"
+    },
+    {
+      "id": "phase11_missing_legacy_slot",
+      "phase": "Phase 11",
+      "activity": "Prior Phase 11 consolidation milestone (never committed; consolidated into Phase 13)",
+      "status_label": "not_executed",
+      "evidence": "Confirmed via git history (0 commits) & directory audit",
+      "source_artifact": "reports/phase12/phase12_execution_status.json"
+    },
+    {
+      "id": "phase12_cloud_inference_recovery",
+      "phase": "Phase 12",
+      "activity": "Live CellGemma cloud execution & post-inference recovery pipeline",
+      "status_label": "deferred",
+      "evidence": "OUTCOME_C_CLOUD_HARDWARE_UNAVAILABLE: 0/13 perturbations executed; 0.0 weights downloaded on CPU host",
+      "source_artifact": "reports/phase12/phase12_execution_status.json"
+    },
+    {
+      "id": "cellgemma_weights_and_gpu_inference",
+      "phase": "Phase 12/13",
+      "activity": "Downloading & running google/cellgemma-e4b (6212145e0131) on free cloud GPU",
+      "status_label": "not_executed",
+      "evidence": "Deferred pending free Colab T4 / Kaggle T4x2 GPU runtime; predictions remain NaN",
+      "source_artifact": "reports/phase12/phase12_predictions.csv"
+    },
+    {
+      "id": "drug_restoration_mechanistic_hypotheses",
+      "phase": "Phase 6/7/13",
+      "activity": "82 candidate compound-target associations reviewed against B-ALL RNA & safety data",
+      "status_label": "hypothesis",
+      "evidence": "0/82 statistically significant B-ALL CD19 RNA increase (FDR<0.05) and 0 surface-proven",
+      "source_artifact": "reports/phase7/phase7_drug_evidence_audit.csv"
+    },
+    {
+      "id": "wetlab_surface_cd19_validation",
+      "phase": "Future",
+      "activity": "Flow cytometry surface CD19 / epitope & CAR-T cytolysis validation in B-ALL (0 experimentally_validated)",
+      "status_label": "not_executed",
+      "completed_count": 0,
+      "evidence": "0 wet-lab experiments performed; surface_protein_restoration_proven = False; 0.70 cap active",
+      "source_artifact": "reports/phase7/phase7_antigen_evidence.csv"
+    },
+    {
+      "id": "phase13_evidence_integration",
+      "phase": "Phase 13",
+      "activity": "Master scientific evidence ledger, reproducibility guide, 6-pillar review & final manuscript",
+      "status_label": "implemented",
+      "evidence": "Integrated directly from verified Phase 0-12 artifacts at INR 0 budget",
+      "source_artifact": "config/phase13_config.yaml"
+    }
+  ],
+  "software_environment": {
+    "python": "3.12.10",
+    "os": "Windows-11-10.0.26300-SP0",
+    "pandas": "3.0.5",
+    "numpy": "2.5.2",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2",
+    "streamlit": "1.68.0",
+    "torch": "2.14.1",
+    "anndata": "0.13.5",
+    "scanpy": "1.12.6",
+    "pyyaml": "6.0.3",
+    "pytest": "9.1.1"
+  }
+}

@@ -74,6 +74,10 @@ phases:
     name: "Phase 12: CellGemma Cloud Inference Recovery, Execution & Prediction Validation"
     status: "implemented_cloud_deferred"
     description: "Fact-checked Git/Phase 11 audit (no Phase 11 artifacts present), live mem_get_info free-VRAM preflight, split snapshot-download vs model-load timing, 5-outcome classification (OUTCOME_A..E), context-guarded validation, and Phase 12 bundle export/ingestion."
+  - id: "phase_13"
+    name: "Phase 13: Scientific Evidence Integration, Final Research Validation & Manuscript Preparation"
+    status: "completed"
+    description: "Project-wide status audit (Phases 0-13), 285-record source-verified Master Evidence Ledger, mathematical Six-Pillar reassessment under <=0.70 ceiling, 82-compound drug audit, 6 publication figures, reproducibility package, final manuscript, and Streamlit Phase 13 overview."
 
 pillars:
   - id: "pillar_1"

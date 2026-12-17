@@ -1,0 +1,253 @@
+{
+  "generated_at_utc": "2026-12-17T09:20:28Z",
+  "project_title": "CellGemma-Powered Antigen Control Map",
+  "budget_inr": 0,
+  "random_seed": 42,
+  "model_id": "google/cellgemma-e4b",
+  "model_revision": "6212145e0131d3744171739ea5232afc6aaa7c76",
+  "analysis_parameters": {
+    "fdr_threshold": 0.05,
+    "score_ceiling_without_surface_proof": 0.7,
+    "official_cellgemma_top_k": 1000,
+    "six_pillar_primary_weights": {
+      "pillar1_mechanism": 0.15,
+      "pillar2_regulator": 0.25,
+      "pillar3_protein_validation": 0.15,
+      "pillar4_safety_selectivity": 0.2,
+      "pillar5_secondary_escape": 0.1,
+      "pillar6_validation": 0.15
+    },
+    "unit_of_analysis": "sample_level_or_line_pseudobulk_never_unpaired_cells"
+  },
+  "software_versions": {
+    "python": "3.12.10",
+    "os": "Windows-11-10.0.26300-SP0",
+    "pandas": "3.0.5",
+    "numpy": "2.5.2",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2",
+    "streamlit": "1.68.0",
+    "torch": "2.14.1",
+    "anndata": "0.13.5",
+    "scanpy": "1.12.6",
+    "pyyaml": "6.0.3",
+    "pytest": "9.1.1"
+  },
+  "cpu_reproducible_steps": [
+    "pytest -v (full Phase 0-13 automated verification)",
+    "python -m src.pillars.phase12_execution (offline telemetry & OUTCOME_C gate)",
+    "python -m src.pillars.phase13_integration (master ledger, reassessment, drug review, figures)",
+    "streamlit run app.py --server.headless true (interactive scientific dashboard)"
+  ],
+  "gpu_required_deferred_steps": [
+    "Loading google/cellgemma-e4b (6212145e0131) weights (15.46 GB BF16 / 9.071 GiB static 4-bit NF4)",
+    "Executing Pilot A (sgZNF143 / jurkat out-of-context) and Pilot B (Panobinostat / tahoe out-of-context)",
+    "Expanding to remaining 11 perturbations only upon Pilot GO gate pass"
+  ],
+  "dataset_count": 29,
+  "datasets": [
+    {
+      "accession": "CCLE_PROTEOMICS_2020",
+      "source": "DepMap",
+      "overall_suitability": "HIGH",
+      "sample_count": 375.0,
+      "data_modality": "Protein (Total)"
+    },
+    {
+      "accession": "DEPMAP_24Q4_PUBLIC",
+      "source": "DepMap",
+      "overall_suitability": "HIGH",
+      "sample_count": null,
+      "data_modality": "RNA, Genomic, CRISPR Perturbation"
+    },
+    {
+      "accession": "HPA_ANTIGEN_PANEL",
+      "source": "Human Protein Atlas",
+      "overall_suitability": "HIGH",
+      "sample_count": null,
+      "data_modality": "RNA, Protein (IHC Tissue)"
+    },
+    {
+      "accession": "GSE130819",
+      "source": "NCBI GEO",
+      "overall_suitability": "HIGH",
+      "sample_count": 9.0,
+      "data_modality": "CRISPR Perturbation"
+    },
+    {
+      "accession": "GSE153670",
+      "source": "NCBI GEO",
+      "overall_suitability": "HIGH",
+      "sample_count": 27.0,
+      "data_modality": "RNA, Clinical Response"
+    },
+    {
+      "accession": "GSE153697",
+      "source": "NCBI GEO",
+      "overall_suitability": "HIGH",
+      "sample_count": 2.0,
+      "data_modality": "RNA"
+    },
+    {
+      "accession": "GSE190844",
+      "source": "NCBI GEO",
+      "overall_suitability": "HIGH",
+      "sample_count": 67.0,
+      "data_modality": "RNA, Chromatin/RNA-binding, CRISPR Perturbation"
+    },
+    {
+      "accession": "GSE191007",
+      "source": "NCBI GEO",
+      "overall_suitability": "HIGH",
+      "sample_count": 41.0,
+      "data_modality": "RNA, CRISPR Perturbation"
+    },
+    {
+      "accession": "GSE255306",
+      "source": "NCBI GEO",
+      "overall_suitability": "HIGH",
+      "sample_count": 2.0,
+      "data_modality": "RNA"
+    },
+    {
+      "accession": "GSE309375",
+      "source": "NCBI GEO",
+      "overall_suitability": "HIGH",
+      "sample_count": 65.0,
+      "data_modality": "RNA, Cytokine Perturbation"
+    },
+    {
+      "accession": "PXD016800",
+      "source": "PRIDE",
+      "overall_suitability": "HIGH",
+      "sample_count": 3.0,
+      "data_modality": "Protein (Surface)"
+    },
+    {
+      "accession": "CXG_10EC9198",
+      "source": "CELLxGENE",
+      "overall_suitability": "MEDIUM",
+      "sample_count": 164901.0,
+      "data_modality": "RNA"
+    },
+    {
+      "accession": "CXG_26B5B4F6",
+      "source": "CELLxGENE",
+      "overall_suitability": "MEDIUM",
+      "sample_count": 92676.0,
+      "data_modality": "RNA, Clinical Context"
+    },
+    {
+      "accession": "FIGSHARE_29498366",
+      "source": "Figshare",
+      "overall_suitability": "MEDIUM",
+      "sample_count": null,
+      "data_modality": "RNA, CRISPR Perturbation"
+    },
+    {
+      "accession": "GSE70138",
+      "source": "LINCS",
+      "overall_suitability": "MEDIUM",
+      "sample_count": 354123.0,
+      "data_modality": "RNA, Drug-response"
+    },
+    {
+      "accession": "GSE92742",
+      "source": "LINCS",
+      "overall_suitability": "MEDIUM",
+      "sample_count": 1319138.0,
+      "data_modality": "RNA, Drug-response, Genetic Perturbation"
+    },
+    {
+      "accession": "GSE133344",
+      "source": "NCBI GEO",
+      "overall_suitability": "MEDIUM",
+      "sample_count": 16.0,
+      "data_modality": "RNA, CRISPR Perturbation"
+    },
+    {
+      "accession": "GSE139944",
+      "source": "NCBI GEO",
+      "overall_suitability": "MEDIUM",
+      "sample_count": 4.0,
+      "data_modality": "RNA, Drug-response"
+    },
+    {
+      "accession": "GSE202083",
+      "source": "NCBI GEO",
+      "overall_suitability": "MEDIUM",
+      "sample_count": 36.0,
+      "data_modality": "Epigenomic, RNA"
+    },
+    {
+      "accession": "GSE283984",
+      "source": "NCBI GEO",
+      "overall_suitability": "MEDIUM",
+      "sample_count": 3.0,
+      "data_modality": "RNA, Protein (Surface)"
+    },
+    {
+      "accession": "GSE342250",
+      "source": "NCBI GEO",
+      "overall_suitability": "MEDIUM",
+      "sample_count": 10.0,
+      "data_modality": "RNA, Genetic Knockdown"
+    },
+    {
+      "accession": "PXD078136",
+      "source": "PRIDE",
+      "overall_suitability": "MEDIUM",
+      "sample_count": 3.0,
+      "data_modality": "Protein (Total), Drug-response"
+    },
+    {
+      "accession": "PMC9188573",
+      "source": "Published Literature",
+      "overall_suitability": "MEDIUM",
+      "sample_count": 45.0,
+      "data_modality": "CRISPR Perturbation, Literature Benchmark"
+    },
+    {
+      "accession": "TAHOE_100M",
+      "source": "Tahoe-100M",
+      "overall_suitability": "MEDIUM",
+      "sample_count": 95624334.0,
+      "data_modality": "RNA, Drug-response"
+    },
+    {
+      "accession": "TISCH2_PORTAL",
+      "source": "TISCH2",
+      "overall_suitability": "MEDIUM",
+      "sample_count": null,
+      "data_modality": "RNA, Clinical Microenvironment"
+    },
+    {
+      "accession": "GSE201831",
+      "source": "NCBI GEO",
+      "overall_suitability": "LOW",
+      "sample_count": 12.0,
+      "data_modality": "RNA"
+    },
+    {
+      "accession": "GSE344578",
+      "source": "NCBI GEO",
+      "overall_suitability": "LOW",
+      "sample_count": 130.0,
+      "data_modality": "RNA"
+    },
+    {
+      "accession": "GSE298663",
+      "source": "NCBI GEO",
+      "overall_suitability": "UNSUITABLE",
+      "sample_count": 12.0,
+      "data_modality": "RNA"
+    },
+    {
+      "accession": "PXD069989",
+      "source": "PRIDE",
+      "overall_suitability": "UNSUITABLE",
+      "sample_count": 32.0,
+      "data_modality": "Protein (Total)"
+    }
+  ]
+}

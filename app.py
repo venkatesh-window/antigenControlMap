@@ -107,6 +107,9 @@ def main() -> None:
         "Phase 12: Recovery & Cloud Execution": [
             st.Page("dashboard/pages/phase12_cloud_execution_page.py", title="Phase 12 Recovery, Preflight & Validation"),
         ],
+        "Phase 13: Research Integration & Report": [
+            st.Page("dashboard/pages/phase13_research_overview_page.py", title="Phase 13 Evidence Ledger & Research Overview"),
+        ],
     }
     nav = st.navigation(pages)
     nav.run()

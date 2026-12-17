@@ -1,0 +1,61 @@
+phase_id: phase_13
+title: Phase 13 Scientific Evidence Integration, Reproducibility & Research Finalization
+budget_inr: 0
+model_id: google/cellgemma-e4b
+pinned_model_revision: 6212145e0131d3744171739ea5232afc6aaa7c76
+expected_phase12_outcome: OUTCOME_C_CLOUD_HARDWARE_UNAVAILABLE
+score_ceiling_without_surface_proof: 0.70
+
+allowed_status_labels:
+  - implemented
+  - tested_locally
+  - executed_in_cloud
+  - independently_validated
+  - experimentally_validated
+  - deferred
+  - not_executed
+  - hypothesis
+
+measurement_layers:
+  - RNA_BULK
+  - RNA_SINGLE_CELL_PSEUDOBULK
+  - GENOMIC_CNV
+  - CRISPR_ESSENTIALITY
+  - PROTEIN_TOTAL_LYSATE
+  - PROTEIN_SURFACE_MS
+  - PROTEIN_SURFACE_ABSEQ
+  - HPA_NORMAL_TISSUE
+  - DRUG_AUDIT
+  - CELLGEMMA_INFERENCE
+  - MODEL_AUDIT
+
+focus_antigens:
+  - CD19
+  - CD22
+  - MS4A1
+  - CD79A
+  - CD72
+  - CD276
+
+priority_regulators:
+  - PAX5
+  - EBF1
+  - BTK
+  - ZNF143
+  - PRDX1
+  - IKZF1
+  - NUDT21
+  - SRSF3
+  - SPPL3
+  - CD81
+
+outputs:
+  audit_json: reports/phase13/phase13_project_audit.json
+  ledger_csv: reports/phase13/master_evidence_ledger.csv
+  ledger_json: reports/phase13/master_evidence_ledger.json
+  six_pillar_csv: reports/phase13/phase13_six_pillar_reassessment.csv
+  drug_review_csv: reports/phase13/phase13_drug_evidence_review.csv
+  repro_manifest_json: reports/phase13/phase13_reproducibility_manifest.json
+  manifest_json: reports/phase13/phase13_manifest.json
+  summary_md: reports/phase13/phase13_summary.md
+  figures_dir: reports/phase13/figures
