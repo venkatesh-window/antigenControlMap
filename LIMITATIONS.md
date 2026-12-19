@@ -1,0 +1,21 @@
+# Scientific and Technical Limitations — Phase 14
+
+1. **Zero live CellGemma GPU inference executed (`NOT EXECUTED`):** Local hardware (`NVIDIA GeForce RTX 3050 6GB Laptop GPU`, `6.0 GiB` total / `5.86 GiB` free VRAM, `torch 2.14.1+cpu`, missing `transformers`/`accelerate`/`bitsandbytes`) cannot load `google/cellgemma-e4b` (`6.999 GiB` unquantized `embed_tokens` + PLE tables; `>= 9.071 GiB` static 4-bit NF4 / ~`12.2 GiB` peak). All 84 planned pilot rows remain `NaN` (`70 NOT EXECUTED`, `14 UNSUPPORTED`).
+2. **No B-ALL-specific CellGemma decoder exists:** All 13 live upstream decoders (`dong`, `emeraldbay`, `hepg2`, `jurkat`, `k562`, `l1000`, `norman`, `parse`, `rpe1`, `sciplex`, `tahoe`, `tisch`, `vcc`) are out-of-context for B-ALL tumor blasts. Even after running `notebooks/phase14_cellgemma_pilot.ipynb` on Colab/Kaggle Free, `jurkat` (T-ALL) and `tahoe` (solid tumors) predictions cannot be presented as validated B-ALL biology.
+3. **Quantized accuracy unbenchmarked:** Google has not formally benchmarked 4-bit NF4 accuracy for `google/cellgemma-e4b`.
+4. **Two drugs absent from Tahoe-100M catalog:** `IBRUTINIB` (`CHEMBL1873475`) and `PEVONEDISTAT` (`CHEMBL1231160`) are absent from Tahoe-100M's 379-drug list and remain `UNSUPPORTED` in the CellGemma drug pilot.
+5. **RNA != total protein != surface protein:** In `MENDELEY_X6KKJP7XYV` (`3` paired primary B-ALL relapse cases), surface `CD19` AbSeq collapsed by `-2.3822` to `-2.9292` CLR units while mean `CD19` RNA changed by only `+0.0305` to `-0.1293` log1p units. RNA evidence alone cannot prove surface antigen restoration.
+6. **Zero wet-lab validation (`EXPERIMENTALLY VALIDATED = 0`):** No flow cytometry, immunoblot, qRT-PCR, cytotoxicity, or CAR-T co-culture experiment has been executed in this project. Scores remain capped at `0.70`, and `clinical_treatment_recommendation` is strictly `False` for all 85 compounds.
+7. **Small biological replicate counts & pseudoreplication controls:**
+   - `GSE153697`: `n=1` patient (`2,919` cells are not `2,919` patients).
+   - `GSE176418`: `0` patients (`973` GSMs = single cells from 1 NALM-6 co-culture dish/arm). Furthermore, the processed scATAC matrix (`245` cells) contains **zero uninfected T-cell control cells**, preventing control-vs-CAR-T ATAC contrasts.
+   - `MENDELEY_X6KKJP7XYV`: `n=3` matched pre/relapse patient pairs; lacks a `CD22` AbSeq epitope.
+   - `GSE225755`: `n=3` immortalized B-ALL cell lines (`NALM6`, `REH`, `SUP-B15`), not primary patient samples.
+   - `GSE302493`: `n=1` donor PDX (`PDLTC-CR`; 2 AbSeq mice + 3 sorted mice).
+8. **Missing intron-retention features:** `GSE153697` gene-count matrices contain `0` intron or splice-junction features; quantifying `CD19` intron retention requires raw SRA BAM reprocessing (`PRJNA643723`).
+9. **Auth-gated / blocked / excluded resources:** `CYTOBANK_121064`, `121078`, `121091` (HTTP 302 login), `DRUGBANK_PUBLIC` (academic registration), and quarantined `GSE169152` (98.8% corrupted decimals). `GSE197215` remains metadata-only (`ACCESS_VERIFIED`; 4x ~1 GB Seurat `.rds.gz` files skipped).
+10. **ChEMBL MoA sparsity & pretraining leakage:** `PANOBINOSTAT`, `TUCIDINOSTAT`, `TAZEMETOSTAT`, and `INGENOL MEBUTATE` return blank/unknown entries in the ChEMBL `/mechanism` query (preserved verbatim). Five pretraining-overlapping datasets (`TAHOE_100M`, `FIGSHARE_29498366`, `GSE92742`, `GSE139944`, `GSE133344`) are excluded from independent validation claims.
+11. **Healthy-tissue RNA != CAR-T clinical toxicity:** `GTEx v8` and `HPA v24+` capture steady-state bulk RNA (and fixed-tissue IHC for HPA), not dynamic toxicity or live epitope accessibility. However, `GTEx v8` flags ubiquitous expression for `PRDX1` (`51/51` non-lymphoid tissues `>= 10 TPM`, max `790.598 TPM`), cautioning against assuming safety where HPA entries were absent.
+12. **Phase 11 remains unimplemented:** Zero Phase 11 commits or artifacts exist in Git history; this is preserved transparently.
+13. **Minor SciPy deprecation warning:** `scipy.io.mmread` emits a future-default warning regarding `spmatrix` (scheduled for SciPy v1.20) in `src/preprocessing/phase14_multimodal.py:712`; does not affect numerical outputs.
+14. **Research use only:** All findings are hypothesis-generating computational analyses and never clinical or medical recommendations.

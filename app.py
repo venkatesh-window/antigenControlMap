@@ -110,6 +110,12 @@ def main() -> None:
         "Phase 13: Research Integration & Report": [
             st.Page("dashboard/pages/phase13_research_overview_page.py", title="Phase 13 Evidence Ledger & Research Overview"),
         ],
+        "Phase 14: Upgraded Multi-Modal Platform": [
+            st.Page("dashboard/pages/phase14_overview_and_datasets_page.py", title="P14 Overview & Dataset Registry"),
+            st.Page("dashboard/pages/phase14_multimodal_explorer_page.py", title="P14 Escape, CITE-seq & ATAC Explorer"),
+            st.Page("dashboard/pages/phase14_cellgemma_and_ranking_page.py", title="P14 CellGemma, Regulators & Two-Route"),
+            st.Page("dashboard/pages/phase14_safety_validation_exports_page.py", title="P14 Safety, AntigenBench & Exports"),
+        ],
     }
     nav = st.navigation(pages)
     nav.run()

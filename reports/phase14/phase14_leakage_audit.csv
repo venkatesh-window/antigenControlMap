@@ -1,0 +1,26 @@
+dataset_accession,split_role,cellgemma_pretraining_overlap,leakage_and_role_note,eligible_for_independent_claim
+GSE153670,discovery,False,Primary B-ALL trial baseline; used in regulator discovery & CellGemma CD19 prompt baseline,True
+DEPMAP_24Q4_PUBLIC,discovery,False,Cell-line RNA/CN/Chronos reference; pan-essentiality & irreversibility,True
+CCLE_PROTEOMICS_2020,discovery,False,Whole-cell lysate protein baseline,True
+HPA_ANTIGEN_PANEL,discovery,False,Healthy tissue RNA + IHC safety reference,True
+GTEX_V8,discovery,False,Healthy 54-tissue bulk RNA safety reference,True
+GSE191007,validation,False,Experimental CRISPR KO (sgZNF143/sgNUDT21) in BCP-ALL; absent from CellGemma decoders,True
+GSE153697,validation,False,"Paired pre/post-CAR-T B-ALL patient (n=1 patient; 2,919 cells descriptive)",True
+GSE176418,validation,False,NALM-6 CAR-T scRNA+scATAC (n=1 exp/arm; excluded from p-value significance),True
+GSE225754,validation,False,IKAROS shIKZF1 bulk RNA-seq (3 B-ALL lines),True
+GSE225752,validation,False,IKAROS shIKZF1 bulk ATAC-seq (12 narrowPeak files),True
+MENDELEY_X6KKJP7XYV,final_held_out_test,False,Primary B-ALL CITE-seq RNA+AbSeq (3 matched pre/relapse pairs + BM17492 bridge),True
+GSE212591,final_held_out_test,False,Independent KMT2A-r Decitabine/Azacitidine RNA cohort (n=6 lines),True
+GSE221273,final_held_out_test,False,Independent MALT1i MI-2 cohort (n=12 matched B-ALL lines),True
+GSE78234,final_held_out_test,False,Independent Panobinostat B-ALL cohort (n=3 lines; Jurkat excluded),True
+GSE34880,final_held_out_test,False,Primary pre-B ALL Vorinostat cohort (n=6 patients),True
+GSE302493,final_held_out_test,False,"Adult BCP-ALL PDX paired AbSeq surfaceome (n=2 mice, 42,999 cells)",True
+GSE235760,secondary_immune_non_tumor,False,CAR-T T-cell infusion/peak scRNA+TCR (NEVER mixed with tumor expression),True
+GSE197215,secondary_immune_non_tumor,False,CAR-T infusion product CITE-seq metadata only (RDS skipped),True
+TAHOE_100M,cellgemma_pretraining_overlap,True,Trains tahoe decoder (102 solid lines; 0 B-ALL); NOT independent validation,False
+FIGSHARE_29498366,cellgemma_pretraining_overlap,True,Trains jurkat/k562/hepg2/rpe1 decoders; NOT independent validation,False
+GSE92742,cellgemma_pretraining_overlap,True,Trains l1000 bulk decoder; NOT independent validation,False
+GSE139944,cellgemma_pretraining_overlap,True,Trains sciplex decoder; NOT independent validation,False
+GSE133344,cellgemma_pretraining_overlap,True,Trains norman decoder; NOT independent validation,False
+CYTOBANK_121064/121078/121091,blocked,False,Registration/login required (HTTP 302); zero data downloaded,False
+GSE169152,blocked,False,98.8% corrupted decimals; excluded from quantitative analysis,False

@@ -1,0 +1,44 @@
+{
+  "generated_at_utc": "2026-12-19T06:20:22Z",
+  "benchmark_records": 6,
+  "regulators_evaluated": [
+    "NUDT21",
+    "ZNF143",
+    "CUL1",
+    "CD81",
+    "BTK"
+  ],
+  "regulator_ranks": {
+    "NUDT21": 17,
+    "ZNF143": 4,
+    "CUL1": 20,
+    "CD81": 7,
+    "BTK": 3
+  },
+  "top5_regulator_recovery": "2/5",
+  "top5_regulator_hits": [
+    "ZNF143",
+    "BTK"
+  ],
+  "top10_regulator_recovery": "3/5",
+  "top10_regulator_hits": [
+    "ZNF143",
+    "CD81",
+    "BTK"
+  ],
+  "drugs_evaluated": [
+    "PEVONEDISTAT",
+    "IBRUTINIB",
+    "INGENOL MEBUTATE"
+  ],
+  "drug_ranks": {
+    "PEVONEDISTAT": 4,
+    "IBRUTINIB": 3,
+    "INGENOL MEBUTATE": 11
+  },
+  "top5_drug_recovery": "2/3",
+  "top10_drug_recovery": "2/3",
+  "shortlist_reduction_ratio": 0.1176,
+  "two_route_agreement_improvement": "NOT EXECUTED (CellGemma Route 1 pending free cloud GPU)",
+  "caveat": "AntigenBench strictly separates Grade-A verified regulator perturbations (NUDT21/ZNF143) from Grade-C drug hypotheses requiring primary full-text verification and wet-lab testing."
+}

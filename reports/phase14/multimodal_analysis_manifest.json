@@ -1,0 +1,133 @@
+{
+  "generated_at_utc": "2026-12-19T06:19:29Z",
+  "gtex_and_chembl": {
+    "gtex_genes": 22,
+    "chembl_rows": 24
+  },
+  "GSE153697": {
+    "analysed_at_utc": "2026-12-19T06:18:32Z",
+    "accession": "GSE153697",
+    "patient_count": 1,
+    "sample_count": 2,
+    "cell_count": 2919,
+    "gene_count": 17516,
+    "population_counts": {
+      "T1-CD19pos": 1189,
+      "T2-CD19neg": 764,
+      "T1-CD19neg": 524,
+      "T2-CD19pos": 442
+    },
+    "normalized_matrix_present": true,
+    "intron_retention_features_in_matrix": 0,
+    "intron_retention_note": "NO intron-level or splice-junction features exist in GSE153697 gene-count matrices; CD19 intron retention cannot be quantified without raw FASTQ/BAM SRA reprocessing (PRJNA643723).",
+    "bcell_identity_genes_used": [
+      "CD79A",
+      "CD79B",
+      "MS4A1",
+      "CD22",
+      "PAX5",
+      "EBF1",
+      "BLNK"
+    ],
+    "population_summary": [
+      {
+        "population": "T1-CD19pos",
+        "n_cells": 1189,
+        "bcell_identity_score_mean": 0.9579,
+        "cd19_mean_log1p": 1.2191,
+        "cd19_pct_nonzero": 71.4,
+        "cd22_mean_log1p": 0.4706
+      },
+      {
+        "population": "T1-CD19neg",
+        "n_cells": 524,
+        "bcell_identity_score_mean": 0.1368,
+        "cd19_mean_log1p": 0.0811,
+        "cd19_pct_nonzero": 4.77,
+        "cd22_mean_log1p": 0.047
+      },
+      {
+        "population": "T2-CD19pos",
+        "n_cells": 442,
+        "bcell_identity_score_mean": 1.0931,
+        "cd19_mean_log1p": 0.6204,
+        "cd19_pct_nonzero": 36.2,
+        "cd22_mean_log1p": 0.5019
+      },
+      {
+        "population": "T2-CD19neg",
+        "n_cells": 764,
+        "bcell_identity_score_mean": 1.133,
+        "cd19_mean_log1p": 0.6035,
+        "cd19_pct_nonzero": 46.47,
+        "cd22_mean_log1p": 0.6139
+      }
+    ]
+  },
+  "GSE176418": {
+    "analysed_at_utc": "2026-12-19T06:18:41Z",
+    "accession": "GSE176418",
+    "patient_count": 0,
+    "gsm_record_count": 973,
+    "rna_cells": 728,
+    "rna_genes": 32257,
+    "rna_cart_cells": 495,
+    "rna_ctrl_cells": 233,
+    "atac_summary": {
+      "present": true,
+      "shape_features_by_cells": [
+        63045,
+        245
+      ],
+      "feature_format": "peak_coordinates",
+      "n_cart_cells_detected": 245,
+      "n_ctrl_cells_detected": 0,
+      "sample_features": [
+        "chr1:10099-10599",
+        "chr1:16025-16525",
+        "chr1:28903-29403",
+        "chr1:540828-541328",
+        "chr1:662344-662844"
+      ],
+      "sample_cell_names": [
+        "coculture24h_CART_NALM6_5to1_ATACseq_C9_S163",
+        "coculture24h_CART_NALM6_5to1_ATACseq_C4_S27",
+        "coculture24h_CART_NALM6_5to1_ATACseq_G8_S255",
+        "coculture24h_CART_NALM6_5to1_ATACseq_A8_S57",
+        "coculture24h_CART_NALM6_5to1_ATACseq_F9_S166"
+      ]
+    },
+    "note": "NALM-6 cell-line model only (0 patients; GSM=973 is single-cell count, NOT patient count)."
+  },
+  "GSE225752_GSE225754": {
+    "analysed_at_utc": "2026-12-19T06:18:49Z",
+    "narrowPeak_files_processed": 12,
+    "genes_intersected": 22,
+    "cell_line_records": 66
+  },
+  "MENDELEY_X6KKJP7XYV": {
+    "analysed_at_utc": "2026-12-19T06:19:18Z",
+    "cartridges_processed": 3,
+    "total_singlet_cells": 32973,
+    "abseq_epitope_count": 8,
+    "abseq_epitopes_sample": [
+      "CD127|IL7R|AHS0028|pAbO",
+      "CD19|CD19|AHS0161|pAbO",
+      "CD20|MS4A1|AHS0008|pAbO",
+      "CD24|CD24|AHS0042|pAbO",
+      "CD34|CD34|AHS0061|pAbO",
+      "CD38|CD38|AHS0022|pAbO",
+      "CD45|PTPRC|AHS0040|pAbO",
+      "IgM|IGHM|AHS0198|pAbO"
+    ],
+    "paired_patient_count": 3,
+    "concordance_records": 36
+  },
+  "GSE235760_CAR_T_IMMUNE": {
+    "analysed_at_utc": "2026-12-19T06:19:29Z",
+    "dataset_role": "secondary_cart_product_immune",
+    "libraries_processed": 20,
+    "patient_count": 5,
+    "total_cells": 52499
+  }
+}

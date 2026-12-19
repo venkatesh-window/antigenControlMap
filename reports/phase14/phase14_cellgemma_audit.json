@@ -1,0 +1,74 @@
+{
+  "audited_at_utc": "2026-12-19T06:19:17Z",
+  "model_id": "google/cellgemma-e4b",
+  "pinned_revision": "6212145e0131d3744171739ea5232afc6aaa7c76",
+  "two_stage_architecture": {
+    "stage_1": "Gemma4ForCausalLM predicts ranked residual differential-expression tokens (+GENE / -GENE)",
+    "stage_2": "Matched pretrained ExpressionDecoder converts ranked tokens into continuous log-scale deltas",
+    "official_top_k": 1000,
+    "quantization_caveat": "4-bit NF4 leaves 6.999 GiB embed_tokens + PLE tables unquantized; quantized accuracy is NOT formally benchmarked by Google."
+  },
+  "local_hardware": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "torch_version": "2.14.1+cpu",
+    "torch_cuda_available": false,
+    "nvidia_smi": {
+      "detected": true,
+      "gpu_name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+      "total_vram_gib": 6.0,
+      "free_vram_gib": 5.86,
+      "driver_version": "610.91"
+    },
+    "disk_free_gb": 195.97,
+    "packages": {
+      "transformers": "NOT_INSTALLED",
+      "accelerate": "NOT_INSTALLED",
+      "bitsandbytes": "NOT_INSTALLED",
+      "safetensors": "NOT_INSTALLED",
+      "huggingface_hub": "NOT_INSTALLED"
+    },
+    "hardware_ready_for_inference": false,
+    "blockers": [
+      "PyTorch CUDA unavailable locally (torch=2.14.1+cpu).",
+      "Local GPU NVIDIA GeForce RTX 3050 6GB Laptop GPU has only 6.0 GiB VRAM (requires >= 9.071 GiB static 4-bit NF4 / ~12.2 GiB peak with KV cache; 6.999 GiB PLE+embed remain unquantized).",
+      "Required package 'transformers' is NOT_INSTALLED locally.",
+      "Required package 'accelerate' is NOT_INSTALLED locally.",
+      "Required package 'bitsandbytes' is NOT_INSTALLED locally.",
+      "Required package 'safetensors' is NOT_INSTALLED locally.",
+      "Required package 'huggingface_hub' is NOT_INSTALLED locally."
+    ]
+  },
+  "live_hf_verification": {
+    "reachable": true,
+    "sha": "6212145e0131d3744171739ea5232afc6aaa7c76",
+    "matches_pinned_revision": true,
+    "gated": false,
+    "private": false,
+    "license": "apache-2.0",
+    "sibling_count": 51,
+    "decoders_live": [
+      "dong",
+      "emeraldbay",
+      "hepg2",
+      "jurkat",
+      "k562",
+      "l1000",
+      "norman",
+      "parse",
+      "rpe1",
+      "sciplex",
+      "tahoe",
+      "tisch",
+      "vcc"
+    ],
+    "b_all_decoder_available": false
+  },
+  "b_all_decoder_exists": false,
+  "execution_status": "NOT EXECUTED",
+  "outcome_label": "BLOCKED_LOCAL_HARDWARE_AND_NO_B_ALL_DECODER",
+  "planned_pilot_perturbations": 12,
+  "executed_perturbations": 0,
+  "pilot_csv": "C:\\Users\\gsven\\antigenControlMap\\reports\\phase14\\phase14_cellgemma_pilot_predictions.csv",
+  "decoder_csv": "C:\\Users\\gsven\\antigenControlMap\\reports\\phase14\\phase14_decoder_compatibility.csv",
+  "zero_cost_cloud_notebook": "notebooks/phase14_cellgemma_pilot.ipynb"
+}

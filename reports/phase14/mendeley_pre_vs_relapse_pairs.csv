@@ -1,0 +1,4 @@
+patient_pair,n_cells_pre,n_cells_relapse,pre_rna_CD19_mean_log1p,rel_rna_CD19_mean_log1p,delta_rna_CD19_mean_log1p,pre_abseq_CD19_mean_clr,rel_abseq_CD19_mean_clr,delta_abseq_CD19_mean_clr,pre_rna_CD22_mean_log1p,rel_rna_CD22_mean_log1p,delta_rna_CD22_mean_log1p,pre_rna_IKZF1_mean_log1p,rel_rna_IKZF1_mean_log1p,delta_rna_IKZF1_mean_log1p
+CHP105_vs_CHP105R,216,2316,0.2289,0.2594,0.0305,0.2645,-2.1177,-2.3822,0.1522,0.2589,0.1067,0.1291,0.3022,0.1731
+CHP136_vs_CHP136R,2298,1963,0.276,0.1515,-0.1245,1.4915,-1.4377,-2.9292,0.242,0.1032,-0.1388,0.2817,0.1298,-0.1519
+UP29B_vs_UP29BR,4438,3741,0.3007,0.1714,-0.1293,0.9495,-1.5922,-2.5417,0.23,0.1726,-0.0574,0.1751,0.1354,-0.0397

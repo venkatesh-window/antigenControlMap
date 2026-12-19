@@ -1,0 +1,14 @@
+decoder,perturbation_modality,assay_type,training_context,n_genes,is_b_all_matched,missing_priority_genes,compatibility_note
+tahoe,small_molecule,single_cell_pseudobulk,Tahoe-100M cancer cell lines (0 B-ALL lines),19720,False,none,Primary small-molecule scRNA decoder; out-of-context for B-ALL.
+emeraldbay,small_molecule,single_cell_pseudobulk,EmeraldBay cancer pharmacology cell lines,19860,False,none,Out-of-context pan-cancer pharmacology decoder.
+sciplex,small_molecule,single_cell_pseudobulk,"SciPlex 3 (A549, K562, MCF7)",18947,False,none,"Covers K562 (CML), A549, MCF7; not B-ALL."
+l1000,small_molecule,bulk_l1000,LINCS L1000 bulk cancer panel,11923,False,"CD276, SPPL3",Bulk assay; missing CD276 and SPPL3; never mix with scRNA decoders.
+jurkat,crispr_genetic,single_cell_perturb_seq,Jurkat (T-ALL leukemic cell line),18238,False,none,"Closest acute lymphoid leukemia CRISPRi decoder, but T-cell lineage (T-ALL != B-ALL)."
+k562,crispr_genetic,single_cell_perturb_seq,K562 (Chronic Myelogenous Leukemia),18238,False,none,Myeloid/erythroid CML Perturb-seq decoder; out-of-context for B-ALL.
+hepg2,crispr_genetic,single_cell_perturb_seq,HepG2 (Hepatocellular carcinoma),18238,False,none,Epithelial hepatoma context; out-of-context for B-ALL.
+rpe1,crispr_genetic,single_cell_perturb_seq,RPE1 (Retinal pigment epithelium),18238,False,none,Non-malignant epithelial context; out-of-context for B-ALL.
+norman,crispr_activation,single_cell_perturb_seq,K562 combinatorial CRISPRa,18149,False,none,CML CRISPRa context; out-of-context for B-ALL.
+vcc,crispr_knockdown,single_cell_perturb_seq,Human embryonic stem cells (Virtual Cell Challenge),18080,False,none,Developmental hESC context; out-of-context for B-ALL.
+parse,cytokine,single_cell_cytokine,Parse 10M primary human PBMCs (includes normal B cells),18330,False,none,"Healthy PBMC donors; contains normal B cells, not B-ALL tumor blasts."
+dong,cytokine,single_cell_cytokine,Dong PBMC cytokine stimulation cohorts,14985,False,none,Healthy PBMC stimulation; not B-ALL.
+tisch,clinical_tme,single_cell_clinical,TISCH2 patient tumor microenvironment single-cell cohorts,18542,False,none,Heterogeneous TME cohorts; not dedicated B-ALL relapse cohort.

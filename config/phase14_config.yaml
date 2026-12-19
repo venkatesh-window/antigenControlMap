@@ -1,0 +1,67 @@
+phase_id: phase_14
+title: "Phase 14: CAR-T Dataset Integration, CellGemma Inference Audit & Multi-Modal Upgrade"
+budget_inr: 0
+model_id: google/cellgemma-e4b
+pinned_model_revision: 6212145e0131d3744171739ea5232afc6aaa7c76
+random_seeds:
+  - 42
+  - 123
+  - 2026
+
+antigens:
+  primary:
+    - CD19
+  secondary:
+    - CD22
+    - MS4A1
+    - CD79A
+    - CD72
+  generalization_and_controls:
+    - CD276
+    - GPNMB
+
+priority_regulators:
+  - PAX5
+  - EBF1
+  - BTK
+  - ZNF143
+  - PRDX1
+  - IKZF1
+  - NUDT21
+  - CUL1
+  - CD81
+  - SRSF3
+  - SPPL3
+
+pilot_compounds:
+  - ibrutinib
+  - pevonedistat
+  - ingenol mebutate
+  - panobinostat
+  - decitabine
+  - azacitidine
+  - tucidinostat
+  - belinostat
+  - tirabrutinib
+  - fostamatinib
+  - vorinostat
+  - tazemetostat
+  - zanubrutinib
+  - acalabrutinib
+  - lenalidomide
+  - bortezomib
+
+scoring_weights:
+  primary:
+    pillar1_mechanism: 0.15
+    pillar2_regulator: 0.25
+    pillar3_protein_validation: 0.15
+    pillar4_safety_selectivity: 0.20
+    pillar5_secondary_escape: 0.10
+    pillar6_validation: 0.15
+  missing_surface_protein_cap: 0.70
+  two_route_weights:
+    direct_cellgemma_route: 0.40
+    regulator_drug_route: 0.35
+    experimental_support: 0.25
+  secondary_antigen_penalty_weight: 0.30

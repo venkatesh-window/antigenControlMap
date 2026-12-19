@@ -1,0 +1,9 @@
+{
+  "generated_at_utc": "2026-12-19T06:20:22Z",
+  "seed_stability": {
+    "seed_42_spearman_rho": 0.9844,
+    "seed_123_spearman_rho": 1.0,
+    "seed_2026_spearman_rho": 0.9935
+  },
+  "surface_cap": 0.7
+}
