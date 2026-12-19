@@ -25,7 +25,11 @@ from src.cellgemma.input_formatter import (
     compute_mean_global_baseline,
     wrap_gemma4_non_conversational_turn,
 )
-from src.cellgemma.model_loader import load_cellgemma_stage1_model, load_expression_decoder
+from src.cellgemma.model_loader import (
+    load_cellgemma_stage1_model,
+    load_expression_decoder,
+    resolve_model_input_device,
+)
 from src.cellgemma.output_parser import (
     inspect_stage1_target_emissions,
     reconstruct_continuous_expression,
@@ -1945,6 +1949,31 @@ def run_phase7_cellgemma_inference(
     }
 
 
+def _build_safe_eos_token_ids(tokenizer: Any, eot_token: str = "<turn|>") -> Any:
+    """Return validated EOS token ID list excluding None, negatives, and unk_token_id."""
+    eos_id = getattr(tokenizer, "eos_token_id", None)
+    unk_id = getattr(tokenizer, "unk_token_id", None)
+    try:
+        eot_id = tokenizer.convert_tokens_to_ids(eot_token)
+    except Exception:
+        eot_id = None
+    valid: list[int] = []
+    for cand in (eos_id, eot_id):
+        if isinstance(cand, int) and cand >= 0 and (unk_id is None or cand != unk_id) and cand not in valid:
+            valid.append(cand)
+    if not valid:
+        return eos_id
+    return valid if len(valid) > 1 else valid[0]
+
+
+def _append_raw_output_jsonl(path: Path | None, record: dict[str, Any]) -> None:
+    if path is None:
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(record) + "\n")
+
+
 def _execute_phase8_single_task(
     *,
     t: dict[str, Any],
@@ -1962,13 +1991,21 @@ def _execute_phase8_single_task(
     model_revision: str,
     now_utc: str,
     resume_from_checkpoint: bool,
+    max_new_tokens: int = 8192,
+    repeat_seeds: tuple[int, ...] | list[int] | None = None,
+    base_seed: int = 42,
+    raw_outputs_path: Path | None = None,
+    per_repeat_rows_out: list[dict[str, Any]] | None = None,
 ) -> tuple[list[dict[str, Any]], bool, dict[str, Any]]:
     """Execute one Phase 8 task on visible CD19 B-ALL baseline and audit Stage 1 emission vs fallback."""
     import hashlib
     import time
+    import traceback
     import torch
 
     task_t0 = time.perf_counter()
+    seeds_seq = [int(s) for s in repeat_seeds] if repeat_seeds else [int(base_seed) + i for i in range(max(1, n_repeats))]
+    seeds_str = ";".join(str(s) for s in seeds_seq)
 
     pid = t["perturbation_id"]
     per_task_cache = ckpt.checkpoint_dir / f"{pid}.json"
@@ -2063,38 +2100,44 @@ def _execute_phase8_single_task(
         top_k=top_k,
     )
     wrapped = wrap_gemma4_non_conversational_turn(prompt)
-    inputs = tokenizer(wrapped, return_tensors="pt", add_special_tokens=False).to(model.device)
-    eot_id = tokenizer.convert_tokens_to_ids("<turn|>")
+    input_dev = resolve_model_input_device(model)
+    inputs = tokenizer(wrapped, return_tensors="pt", add_special_tokens=False).to(input_dev)
+    safe_eos = _build_safe_eos_token_ids(tokenizer, "<turn|>")
+    g2i_all = {g: i for i, g in enumerate(bundle.genes)}
 
     lfc_runs: list[np.ndarray] = []
     expr_runs: list[np.ndarray] = []
     emissions_per_run: list[dict[str, dict[str, Any]]] = []
     deg_counts: list[int] = []
+    raw_chars_per_run: list[int] = []
     deg_preview_tokens: list[str] = []
     try:
         if torch.cuda.is_available() and torch.cuda.device_count() > 0:
             for dev_i in range(torch.cuda.device_count()):
                 torch.cuda.reset_peak_memory_stats(dev_i)
-        for rep_i in range(max(1, n_repeats)):
+        for rep_i, rep_seed in enumerate(seeds_seq):
+            rep_t0 = time.perf_counter()
+            torch.manual_seed(rep_seed)
+            if torch.cuda.is_available():
+                torch.cuda.manual_seed_all(rep_seed)
             with torch.no_grad():
                 out_ids = model.generate(
                     **inputs,
-                    max_new_tokens=8192,
+                    max_new_tokens=int(max_new_tokens),
                     do_sample=True,
                     temperature=0.7,
                     pad_token_id=tokenizer.pad_token_id,
-                    eos_token_id=[tokenizer.eos_token_id, eot_id],
+                    eos_token_id=safe_eos,
                 )
             gen_txt = tokenizer.decode(
                 out_ids[0, inputs["input_ids"].shape[1] :], skip_special_tokens=True
             ).strip()
-            emissions_per_run.append(
-                inspect_stage1_target_emissions(
-                    generated_text=gen_txt,
-                    genes=bundle.genes,
-                    target_genes=ANTIGEN_GENES,
-                )
+            rep_em = inspect_stage1_target_emissions(
+                generated_text=gen_txt,
+                genes=bundle.genes,
+                target_genes=ANTIGEN_GENES,
             )
+            emissions_per_run.append(rep_em)
             p_expr, lfc_vec, p_stats = reconstruct_continuous_expression(
                 generated_text=gen_txt,
                 genes=bundle.genes,
@@ -2109,14 +2152,96 @@ def _execute_phase8_single_task(
                 decoder_input_dim=bundle.decoder.input_dim,
                 required_targets=ANTIGEN_GENES,
             )
+            rep_runtime = round(float(time.perf_counter() - rep_t0), 2)
+            rep_deg_cnt = int(p_stats.get("n_up", 0)) + int(p_stats.get("n_down", 0))
             expr_runs.append(p_expr)
             lfc_runs.append(lfc_vec)
-            deg_counts.append(int(p_stats.get("n_up", 0)) + int(p_stats.get("n_down", 0)))
+            deg_counts.append(rep_deg_cnt)
+            raw_chars_per_run.append(int(len(gen_txt)))
             if rep_i == 0:
                 deg_preview_tokens = [tok for tok in gen_txt.split() if tok[:1] in {"+", "-"}][:16]
+            rep_peak_gb = (
+                round(sum(float(torch.cuda.max_memory_allocated(i)) for i in range(torch.cuda.device_count())) / (1024**3), 2)
+                if (torch.cuda.is_available() and torch.cuda.device_count() > 0)
+                else float("nan")
+            )
+            emitted_ags = [ag for ag in ANTIGEN_GENES if rep_em.get(ag, {}).get("stage1_emitted")]
+            _append_raw_output_jsonl(
+                raw_outputs_path,
+                {
+                    "perturbation_id": pid,
+                    "decoder": dec_name,
+                    "repeat_index": rep_i,
+                    "random_seed": rep_seed,
+                    "max_new_tokens": int(max_new_tokens),
+                    "prompt_char_len": int(len(wrapped)),
+                    "raw_output_chars": int(len(gen_txt)),
+                    "raw_generated_text": gen_txt,
+                    "parsed_deg_count": rep_deg_cnt,
+                    "emitted_antigens": emitted_ags,
+                    "runtime_seconds": rep_runtime,
+                    "gpu_vram_peak_gb": rep_peak_gb if np.isfinite(rep_peak_gb) else None,
+                    "model_id": MODEL_ID,
+                    "model_revision": model_revision,
+                    "executed_at_utc": now_utc,
+                },
+            )
+            if per_repeat_rows_out is not None:
+                for ag in ANTIGEN_GENES:
+                    in_vocab = ag in g2i_all
+                    em_flag = bool(rep_em.get(ag, {}).get("stage1_emitted", False))
+                    if not in_vocab:
+                        r_st, r_cat = "skipped_missing_input", "skipped_missing_input"
+                    elif em_flag:
+                        r_st, r_cat = "executed", "genuine_stage1_residual_prediction"
+                    else:
+                        r_st, r_cat = "executed", "mean_global_fallback_only"
+                    per_repeat_rows_out.append({
+                        "perturbation_id": pid,
+                        "decoder": dec_name,
+                        "decoder_training_context": dec_spec.training_context,
+                        "b_all_decoder_match": dec_spec.is_b_all_matched,
+                        "is_out_of_context_for_ball": not dec_spec.is_b_all_matched,
+                        "target_antigen": ag,
+                        "repeat_index": rep_i,
+                        "random_seed": rep_seed,
+                        "max_new_tokens": int(max_new_tokens),
+                        "execution_status": r_st,
+                        "prediction_category": r_cat,
+                        "stage1_emitted_in_target": em_flag,
+                        "mean_global_fallback_used": (r_cat == "mean_global_fallback_only") if r_st == "executed" else None,
+                        "predicted_expression": float(p_expr[g2i_all[ag]]) if in_vocab else float("nan"),
+                        "predicted_log2_fc": float(lfc_vec[g2i_all[ag]]) if in_vocab else float("nan"),
+                        "runtime_seconds": rep_runtime,
+                        "gpu_vram_peak_gb": rep_peak_gb,
+                        "model_id": MODEL_ID,
+                        "model_revision": model_revision,
+                        "executed_at_utc": now_utc,
+                    })
     except Exception as run_exc:
         if "out of memory" in str(run_exc).lower() and torch.cuda.is_available():
             torch.cuda.empty_cache()
+        err_file = ckpt.checkpoint_dir / f"{pid}_runtime_error.json"
+        err_file.parent.mkdir(parents=True, exist_ok=True)
+        err_file.write_text(
+            json.dumps(
+                {
+                    "perturbation_id": pid,
+                    "decoder": dec_name,
+                    "model_revision": model_revision,
+                    "max_new_tokens": int(max_new_tokens),
+                    "repeat_seeds": seeds_seq,
+                    "completed_repeats": len(lfc_runs),
+                    "error_type": type(run_exc).__name__,
+                    "error_message": str(run_exc),
+                    "traceback": traceback.format_exc(),
+                    "recorded_at_utc": now_utc,
+                },
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
         err_rows = [
             {
                 "perturbation_id": pid,
@@ -2152,6 +2277,8 @@ def _execute_phase8_single_task(
                 "uncertainty_std": float("nan"),
                 "sign_agreement_fraction": float("nan"),
                 "n_repeats": len(lfc_runs),
+                "random_seed": seeds_seq[0],
+                "repeat_seeds_used": seeds_str,
                 "runtime_seconds": float("nan"),
                 "perturbation_spec_preview": str(spec.get("prompt_fragment") or "")[:180].replace("\n", " | "),
                 "stage1_raw_output_chars": 0,
@@ -2163,11 +2290,11 @@ def _execute_phase8_single_task(
                 "checkpoint_sha256": "",
                 "gpu_vram_peak_gb": float("nan"),
                 "executed_at_utc": now_utc,
-                "status_note": f"{type(run_exc).__name__}: {run_exc}",
+                "status_note": f"{type(run_exc).__name__}: {run_exc} (traceback: {err_file.name})",
             }
             for ag in ANTIGEN_GENES
         ]
-        return err_rows, False, {"error": f"{type(run_exc).__name__}: {run_exc}"}
+        return err_rows, False, {"error": f"{type(run_exc).__name__}: {run_exc}", "error_log_path": str(err_file)}
 
     if torch.cuda.is_available() and torch.cuda.device_count() > 0:
         peak_gb = round(
@@ -2176,7 +2303,7 @@ def _execute_phase8_single_task(
         )
     else:
         peak_gb = float("nan")
-    raw_char_len = int(len(gen_txt)) if "gen_txt" in locals() else 0
+    raw_char_len = int(max(raw_chars_per_run)) if raw_chars_per_run else 0
     task_runtime_sec = round(float(time.perf_counter() - task_t0), 2)
     spec_preview = str(spec.get("prompt_fragment") or "")[:180].replace("\n", " | ")
     unc = summarize_repeated_predictions(lfc_runs, bundle.genes, ANTIGEN_GENES)
@@ -2238,9 +2365,13 @@ def _execute_phase8_single_task(
                 "uncertainty_std": u["std_lfc"],
                 "sign_agreement_fraction": u["sign_agreement_fraction"],
                 "n_repeats": u["n_repeats"],
+                "random_seed": seeds_seq[0],
+                "repeat_seeds_used": seeds_str,
                 "runtime_seconds": task_runtime_sec,
                 "perturbation_spec_preview": spec_preview,
                 "stage1_raw_output_chars": raw_char_len,
+                "raw_output_chars_per_repeat": ";".join(str(x) for x in raw_chars_per_run),
+                "deg_counts_per_repeat": ";".join(str(x) for x in deg_counts),
                 "input_data_id": baseline_source,
                 "input_normalization_mode": norm_mode,
                 "top_k": top_k,
@@ -2745,6 +2876,190 @@ def _build_stage1_emission_summary_df(pred_df: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(em_rows)
 
 
+def run_matched_context_sanity_check(
+    *,
+    controls_sample_path: Path,
+    decoder_name: str,
+    perturbation_type: str,
+    target_or_name: str,
+    model: Any,
+    tokenizer: Any,
+    dec_cache_dir: Path,
+    output_dir: Path,
+    smiles: str | None = None,
+    concentration: str = "0.5 uM",
+    kg_map: dict[str, str] | None = None,
+    cell_index: int = 0,
+    top_k: int = OFFICIAL_TOP_K,
+    max_new_tokens: int = 256,
+    random_seed: int = 42,
+    model_revision: str = PINNED_CELLGEMMA_REVISION,
+) -> dict[str, Any]:
+    """Run an isolated native-context technical sanity check using controls_sample.json.
+
+    Results are written strictly to output_dir/matched_context_sanity_check.{csv,json}
+    and NEVER merged into B-ALL pilot tables.
+    """
+    import time
+    import traceback
+    import torch
+
+    out_dir = Path(output_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    dec_spec = validate_decoder_name(decoder_name)
+    now_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    try:
+        ctrl_data = json.loads(Path(controls_sample_path).read_text(encoding="utf-8"))
+        if dec_spec.name not in ctrl_data:
+            raise ValueError(
+                f"Decoder {dec_spec.name!r} not present in controls_sample.json keys: {sorted(ctrl_data.keys())}"
+            )
+        entry = ctrl_data[dec_spec.name]
+        genes = [str(g).upper() for g in entry["genes"]]
+        cell = entry["cells"][int(cell_index)]
+        ctrl_vec = np.asarray(cell["expression"], dtype=np.float32)
+        if len(ctrl_vec) != len(genes):
+            raise ValueError(f"Control vector length {len(ctrl_vec)} != gene list length {len(genes)}.")
+
+        bundle = load_expression_decoder(
+            dec_spec.name,
+            cache_dir=dec_cache_dir,
+            allow_download=True,
+            model_revision=model_revision,
+        )
+        ctrl_aligned, map_stats = align_expression_to_decoder_genes(
+            dict(zip(genes, ctrl_vec.tolist())), bundle.genes
+        )
+        mean_base = compute_mean_global_baseline(ctrl_aligned, bundle.genes, bundle.mean_deltas)
+        spec = build_perturbation_spec(
+            perturbation_type=perturbation_type,
+            target_or_name=target_or_name,
+            smiles=smiles,
+            concentration=concentration,
+            kg_sentences=kg_map or {},
+        )
+        if not spec["supported"]:
+            raise ValueError(f"Unsupported sanity-check perturbation: {spec['unsupported_reason']}")
+
+        prompt = build_cellgemma_prompt(
+            perturbation_text=spec["prompt_fragment"],
+            genes=bundle.genes,
+            ctrl_expr=ctrl_aligned,
+            baseline_expr=mean_base,
+            top_k=top_k,
+        )
+        wrapped = wrap_gemma4_non_conversational_turn(prompt)
+        input_dev = resolve_model_input_device(model)
+        inputs = tokenizer(wrapped, return_tensors="pt", add_special_tokens=False).to(input_dev)
+        safe_eos = _build_safe_eos_token_ids(tokenizer, "<turn|>")
+
+        torch.manual_seed(int(random_seed))
+        if torch.cuda.is_available():
+            torch.cuda.manual_seed_all(int(random_seed))
+        t0 = time.perf_counter()
+        with torch.no_grad():
+            out_ids = model.generate(
+                **inputs,
+                max_new_tokens=int(max_new_tokens),
+                do_sample=True,
+                temperature=0.7,
+                pad_token_id=tokenizer.pad_token_id,
+                eos_token_id=safe_eos,
+            )
+        gen_txt = tokenizer.decode(
+            out_ids[0, inputs["input_ids"].shape[1] :], skip_special_tokens=True
+        ).strip()
+        p_expr, lfc_vec, p_stats = reconstruct_continuous_expression(
+            generated_text=gen_txt,
+            genes=bundle.genes,
+            ctrl_expr=ctrl_aligned,
+            baseline_expr=mean_base,
+            decoder=bundle.decoder,
+        )
+        validate_stage1_stage2_outputs(
+            predicted_expr=p_expr,
+            predicted_lfc=lfc_vec,
+            genes=bundle.genes,
+            decoder_input_dim=bundle.decoder.input_dim,
+            required_targets=(),
+        )
+        runtime_s = round(float(time.perf_counter() - t0), 2)
+        em = inspect_stage1_target_emissions(
+            generated_text=gen_txt, genes=bundle.genes, target_genes=ANTIGEN_GENES
+        )
+        g2i = {g: i for i, g in enumerate(bundle.genes)}
+        payload = {
+            "experiment_scope": "NATIVE_CONTEXT_TECHNICAL_SANITY_ONLY",
+            "is_b_all_validation": False,
+            "b_all_context_match": False,
+            "scientific_note": (
+                "Technical sanity check on native decoder control cell only; "
+                "NEVER merge with B-ALL pilot results or interpret as CD19 restoration evidence."
+            ),
+            "status": "executed",
+            "executed_at_utc": now_utc,
+            "model_id": MODEL_ID,
+            "model_revision": model_revision,
+            "decoder": dec_spec.name,
+            "native_cell_line": entry.get("cell_line"),
+            "native_cell_line_id": entry.get("cell_line_id"),
+            "cell_id": cell.get("cell_id"),
+            "perturbation_type": perturbation_type,
+            "target_or_name": target_or_name,
+            "gene_coverage_fraction": map_stats.get("coverage_fraction"),
+            "max_new_tokens": int(max_new_tokens),
+            "random_seed": int(random_seed),
+            "runtime_seconds": runtime_s,
+            "parsed_deg_count": int(p_stats.get("n_up", 0)) + int(p_stats.get("n_down", 0)),
+            "n_up": int(p_stats.get("n_up", 0)),
+            "n_down": int(p_stats.get("n_down", 0)),
+            "raw_generated_text": gen_txt,
+        }
+        rows = [
+            {
+                "experiment_scope": "NATIVE_CONTEXT_TECHNICAL_SANITY_ONLY",
+                "is_b_all_validation": False,
+                "b_all_context_match": False,
+                "decoder": dec_spec.name,
+                "native_cell_line": entry.get("cell_line"),
+                "cell_id": cell.get("cell_id"),
+                "target_or_name": target_or_name,
+                "target_antigen": ag,
+                "stage1_emitted": bool(em.get(ag, {}).get("stage1_emitted", False)),
+                "predicted_expression": float(p_expr[g2i[ag]]) if ag in g2i else float("nan"),
+                "predicted_log2_fc": float(lfc_vec[g2i[ag]]) if ag in g2i else float("nan"),
+                "random_seed": int(random_seed),
+                "runtime_seconds": runtime_s,
+                "model_revision": model_revision,
+            }
+            for ag in ANTIGEN_GENES
+        ]
+        (out_dir / "matched_context_sanity_check.json").write_text(
+            json.dumps(payload, indent=2) + "\n", encoding="utf-8"
+        )
+        pd.DataFrame(rows).to_csv(out_dir / "matched_context_sanity_check.csv", index=False)
+        return payload
+    except Exception as exc:
+        err_p = out_dir / "matched_context_sanity_error.json"
+        err_p.write_text(
+            json.dumps(
+                {
+                    "experiment_scope": "NATIVE_CONTEXT_TECHNICAL_SANITY_ONLY",
+                    "status": "failed_runtime",
+                    "error_type": type(exc).__name__,
+                    "error_message": str(exc),
+                    "traceback": traceback.format_exc(),
+                    "recorded_at_utc": now_utc,
+                },
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        raise
+
+
 def run_phase9_cellgemma_inference(
     *,
     settings: AppSettings | None = None,
@@ -2758,6 +3073,10 @@ def run_phase9_cellgemma_inference(
     top_k: int = OFFICIAL_TOP_K,
     n_repeats: int = 3,
     random_seed: int = 42,
+    repeat_seeds: tuple[int, ...] | list[int] | None = None,
+    max_new_tokens: int = 8192,
+    raw_outputs_path: Path | None = None,
+    preloaded_bundle: tuple[Any, Any, dict[str, Any]] | None = None,
     models_cache_dir: Path | None = None,
     checkpoint_dir: Path | None = None,
     resume_from_checkpoint: bool = True,
@@ -2781,7 +3100,11 @@ def run_phase9_cellgemma_inference(
     p6_model_chk = hw.get("phase6_model_compatibility", {})
 
     kg_cache = (models_cache_dir or ref_cg_dir) / "kg_sentences.json"
-    kg_map = load_or_fetch_kg_sentences(kg_cache, allow_download=bool(allow_model_download))
+    kg_map = load_or_fetch_kg_sentences(
+        kg_cache,
+        allow_download=bool(allow_model_download),
+        model_revision=model_revision,
+    )
     dec_compat = build_phase5_decoder_compatibility(
         cache_dir=dec_cache_dir,
         output_path=p9_dir / "phase9_decoder_compatibility.json",
@@ -2897,9 +3220,12 @@ def run_phase9_cellgemma_inference(
 
     gemma4_ok = bool(p6_model_chk.get("gemma4_transformers_compatible", False))
     raw_gpu_ok = bool(feas["bf16_supported"] or feas["quantized_4bit_supported"])
-    can_attempt = bool(execute_model and allow_model_download and raw_gpu_ok and gemma4_ok)
+    can_attempt = bool(
+        execute_model and ((allow_model_download and raw_gpu_ok and gemma4_ok) or preloaded_bundle is not None)
+    )
 
     rows: list[dict[str, Any]] = []
+    per_repeat_rows: list[dict[str, Any]] = []
     executed_count = 0
     inference_executed = False
     model_loaded = False
@@ -2996,18 +3322,23 @@ def run_phase9_cellgemma_inference(
             torch.cuda.manual_seed_all(random_seed)
         model = None
         tokenizer = None
+        owns_model = preloaded_bundle is None
         try:
-            load_kw: dict[str, Any] = {
-                "settings": cfg,
-                "allow_download": True,
-                "models_cache_dir": models_cache_dir,
-                "model_revision": model_revision,
-                "explicit_snapshot_download": explicit_snapshot_download,
-            }
-            if error_log_path is not None:
-                load_kw["error_log_path"] = error_log_path
-            model, tokenizer, load_info = load_cellgemma_stage1_model(**load_kw)
-            model_loaded = True
+            if preloaded_bundle is not None:
+                model, tokenizer, load_info = preloaded_bundle
+                model_loaded = model is not None and tokenizer is not None
+            else:
+                load_kw: dict[str, Any] = {
+                    "settings": cfg,
+                    "allow_download": True,
+                    "models_cache_dir": models_cache_dir,
+                    "model_revision": model_revision,
+                    "explicit_snapshot_download": explicit_snapshot_download,
+                }
+                if error_log_path is not None:
+                    load_kw["error_log_path"] = error_log_path
+                model, tokenizer, load_info = load_cellgemma_stage1_model(**load_kw)
+                model_loaded = True
             dec_cache: dict[str, Any] = {}
             pilot_tasks = [t for t in tasks if t["perturbation_id"] in PHASE7_PILOT_IDS]
             rest_tasks = [t for t in tasks if t["perturbation_id"] not in PHASE7_PILOT_IDS]
@@ -3029,6 +3360,11 @@ def run_phase9_cellgemma_inference(
                     model_revision=model_revision,
                     now_utc=now_utc,
                     resume_from_checkpoint=resume_from_checkpoint,
+                    max_new_tokens=max_new_tokens,
+                    repeat_seeds=repeat_seeds,
+                    base_seed=random_seed,
+                    raw_outputs_path=raw_outputs_path,
+                    per_repeat_rows_out=per_repeat_rows,
                 )
                 rows.extend(trows)
                 pilot_rows_only.extend(trows)
@@ -3060,6 +3396,11 @@ def run_phase9_cellgemma_inference(
                         model_revision=model_revision,
                         now_utc=now_utc,
                         resume_from_checkpoint=resume_from_checkpoint,
+                        max_new_tokens=max_new_tokens,
+                        repeat_seeds=repeat_seeds,
+                        base_seed=random_seed,
+                        raw_outputs_path=raw_outputs_path,
+                        per_repeat_rows_out=per_repeat_rows,
                     )
                     rows.extend(trows)
                     if ok:
@@ -3091,16 +3432,22 @@ def run_phase9_cellgemma_inference(
             go_gate["status"] = err_code
             go_gate["note"] = status_reason
         finally:
-            del model
-            del tokenizer
-            gc.collect()
-            if torch.cuda.is_available():
-                torch.cuda.empty_cache()
+            if owns_model:
+                del model
+                del tokenizer
+                gc.collect()
+                if torch.cuda.is_available():
+                    torch.cuda.empty_cache()
 
     pred_df = _classify_ingested_rows(pd.DataFrame(rows))
     assert set(pred_df["execution_status"].unique()).issubset(PHASE6_VALID_STATUSES)
     pred_csv = p9_dir / "phase9_cellgemma_predictions.csv"
     pred_df.to_csv(pred_csv, index=False)
+
+    per_repeat_csv = p9_dir / "phase9_per_repeat_predictions.csv"
+    per_repeat_df = pd.DataFrame(per_repeat_rows)
+    if not per_repeat_df.empty:
+        per_repeat_df.to_csv(per_repeat_csv, index=False)
 
     em_df = _build_stage1_emission_summary_df(pred_df)
     em_csv = p9_dir / "phase9_stage1_emission_summary.csv"
@@ -3156,6 +3503,9 @@ def run_phase9_cellgemma_inference(
         "mean_global_fallback_rows": fb_cnt,
         "predictions_df": pred_df,
         "predictions_csv": str(pred_csv),
+        "per_repeat_predictions_df": per_repeat_df,
+        "per_repeat_predictions_csv": str(per_repeat_csv) if not per_repeat_df.empty else None,
+        "raw_outputs_path": str(raw_outputs_path) if raw_outputs_path is not None else None,
         "emission_summary_df": em_df,
         "emission_summary_csv": str(em_csv),
         "pilot_json": str(gate_json),

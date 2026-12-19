@@ -40,4 +40,5 @@ def setup_kaggle_workspace(
         "reports_dir": str(paths.reports_dir),
         "checkpoints_dir": str(paths.checkpoints_dir),
         "models_dir": str(paths.models_dir),
+        "ephemeral_models_outside_working": "/kaggle/working" not in str(paths.models_dir).replace("\\", "/"),
     }

@@ -1,0 +1,454 @@
+{
+  "source_commit": "0a82c40",
+  "source_notebook": "notebooks/phase15_colab_cellgemma_pilot.ipynb",
+  "archived_note": "Verbatim historical telemetry extracted from commit 0a82c40 on origin/main before any notebook or loader changes. Generic text smoke generation does NOT represent official CellGemma perturbation prompt execution, B-ALL validation, or CD19 restoration.",
+  "origin_main_head_at_sync": "c0b7b450b4fab73f146fae00b9ff42bb9b124652",
+  "colab_commits_fast_forwarded": [
+    "97e9adf",
+    "87fdd19",
+    "0a82c40",
+    "c0b7b45"
+  ],
+  "key_verified_metrics": {
+    "model_id": "google/cellgemma-e4b",
+    "model_revision": "6212145e0131d3744171739ea5232afc6aaa7c76",
+    "gpu_name": "Tesla T4",
+    "cuda_compute_capability": "7.5",
+    "torch_version": "2.14.1+cu130",
+    "transformers_version": "5.24.1",
+    "bitsandbytes_version": "0.51.0",
+    "precision": "4bit_nf4_fp16",
+    "device_map": {
+      "": 0
+    },
+    "pre_load_free_vram_gb": 14.46,
+    "post_load_free_vram_gb": 5.43,
+    "vram_consumed_gb": 9.03,
+    "gpu_allocated_gb": 8.91,
+    "gpu_reserved_gb": 9.02,
+    "gpu_vram_total_gb": 14.56,
+    "model_load_duration_seconds": 289.06,
+    "download_duration_seconds": null,
+    "unpatched_output_shape": [
+      1,
+      7,
+      282240
+    ],
+    "unpatched_output_dtype": "torch.float16",
+    "unpatched_all_finite": false,
+    "unpatched_nan_count": 1975680,
+    "unpatched_inf_count": 0,
+    "fp32_mlp_layers_patched": 42,
+    "fp32_per_layer_projections_patched": 42,
+    "unpatched_lm_head_error": "RuntimeError: expected mat1 and mat2 to have the same dtype, but got: float != c10::Half",
+    "patched_all_finite": true,
+    "patched_nan_count": 0,
+    "patched_inf_count": 0,
+    "smoke_prompt_generic_non_official": "Explain gene expression in a cell.",
+    "smoke_generated_token_count": 18,
+    "smoke_generated_text": "Explain gene expression in a cell. -MT-CYB -MT-ND5 -MT-ND4 -MT-CO1 -MT-ATP6",
+    "num_hidden_layers": 42,
+    "hidden_size": 2560,
+    "vocab_size": 282240,
+    "session2_missing_decoders": [
+      "jurkat",
+      "tahoe"
+    ],
+    "session2_residual_vram_after_del_gb": 8.92
+  },
+  "selected_cells_verbatim": [
+    {
+      "cell_index": 132,
+      "execution_count": 10,
+      "source": "import torch\nimport transformers\nimport bitsandbytes\n\nprint(\"PyTorch:\", torch.__version__)\nprint(\"Transformers:\", transformers.__version__)\nprint(\"BitsAndBytes:\", bitsandbytes.__version__)\nprint(\"CUDA available:\", torch.cuda.is_available())\nprint(\"GPU:\", torch.cuda.get_device_name(0))\nprint(\"Free GPU memory (GB):\", round(torch.cuda.mem_get_info()[0] / (1024**3), 2))",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "PyTorch: 2.14.1+cu130\nTransformers: 5.24.1\nBitsAndBytes: 0.51.0\nCUDA available: True\nGPU: Tesla T4\nFree GPU memory (GB): 14.46\n"
+        }
+      ]
+    },
+    {
+      "cell_index": 134,
+      "execution_count": 13,
+      "source": "\nimport os\nimport sys\nfrom pathlib import Path\n\nos.chdir(\"/content/antigenControlMap\")\n\nfrom src.cellgemma.model_loader import load_cellgemma_stage1_model\nfrom src.cloud.cloud_runtime import PINNED_CELLGEMMA_REVISION\n\nprint(\"Model loader import: SUCCESS\")\nprint(\"Pinned revision:\", PINNED_CELLGEMMA_REVISION)",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stderr",
+          "text": "/usr/local/lib/python3.13/dist-packages/pandas/core/arrays/masked.py:63: UserWarning: Pandas requires version '1.5.0' or newer of 'bottleneck' (version '1.4.2' currently installed).\n  from pandas.core import (\n"
+        },
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "Model loader import: SUCCESS\nPinned revision: 6212145e0131d3744171739ea5232afc6aaa7c76\n"
+        }
+      ]
+    },
+    {
+      "cell_index": 138,
+      "execution_count": 19,
+      "source": "from pathlib import Path\n\nfrom src.cellgemma.model_loader import load_cellgemma_stage1_model\nfrom src.cloud.cloud_runtime import PINNED_CELLGEMMA_REVISION\n\nMODELS_DIR = Path(\"/content/hf_models_cache\")\nMODELS_DIR.mkdir(parents=True, exist_ok=True)\n\nerror_path = (\n    settings.reports_dir\n    / \"phase15\"\n    / \"cloud_run\"\n    / \"cellgemma_load_error.json\"\n)\nerror_path.parent.mkdir(parents=True, exist_ok=True)\n\nprint(\"Starting CellGemma loading...\")\nprint(\"Model: google/cellgemma-e4b\")\nprint(\"Revision:\", PINNED_CELLGEMMA_REVISION)\nprint(\"GPU: Tesla T4\")\n\nmodel, tokenizer, load_info = load_cellgemma_stage1_model(\n    settings=settings,\n    allow_download=True,\n    prefer_4bit=True,\n    models_cache_dir=MODELS_DIR,\n    model_revision=PINNED_CELLGEMMA_REVISION,\n    error_log_path=error_path,\n    prevent_repeat_failure_retry=False\n)\n\nprint(\"\\nModel loaded:\", model is not None)\nprint(\"Tokenizer loaded:\", tokenizer is not None)\nprint(\"Load information:\", load_info)",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "Starting CellGemma loading...\nModel: google/cellgemma-e4b\nRevision: 6212145e0131d3744171739ea5232afc6aaa7c76\nGPU: Tesla T4\n"
+        },
+        {
+          "type": "stream",
+          "name": "stderr",
+          "text": "Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\nWARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"
+        },
+        {
+          "type": "display_data",
+          "text": "config.json:   0%|          | 0.00/2.75k [00:00<?, ?B/s]"
+        },
+        {
+          "type": "display_data",
+          "text": "tokenizer_config.json:   0%|          | 0.00/822 [00:00<?, ?B/s]"
+        },
+        {
+          "type": "display_data",
+          "text": "tokenizer.json: reconstructing file:   0%|          |  0.00B / 40.6MB            "
+        },
+        {
+          "type": "display_data",
+          "text": "tokenizer.json: downloading bytes:           |  0.00B            "
+        },
+        {
+          "type": "display_data",
+          "text": "model.safetensors.index.json:   0%|          | 0.00/56.0k [00:00<?, ?B/s]"
+        },
+        {
+          "type": "display_data",
+          "text": "Downloading bytes:           |  0.00B            "
+        },
+        {
+          "type": "display_data",
+          "text": "Reconstructing (incomplete total...): |          |  0.00B /  0.00B            "
+        },
+        {
+          "type": "display_data",
+          "text": "Fetching 3 files:   0%|          | 0/3 [00:00<?, ?it/s]"
+        },
+        {
+          "type": "display_data",
+          "text": "Loading weights:   0%|          | 0/665 [00:00<?, ?it/s]"
+        },
+        {
+          "type": "display_data",
+          "text": "generation_config.json:   0%|          | 0.00/182 [00:00<?, ?B/s]"
+        },
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "\nModel loaded: True\nTokenizer loaded: True\nLoad information: {'model_id': 'google/cellgemma-e4b', 'model_revision': '6212145e0131d3744171739ea5232afc6aaa7c76', 'precision': '4bit_nf4_fp16', 'device_map': {'': 0}, 'download_duration_seconds': None, 'model_load_duration_seconds': 289.06, 'load_duration_seconds': 289.06, 'gpu_name': 'Tesla T4', 'gpu_vram_gb': 14.56, 'total_gpu_vram_gb': 14.56, 'pre_load_free_vram_gb': 14.46, 'pre_load_allocated_gb': 0.0, 'post_load_free_vram_gb': 5.43, 'vram_consumed_gb': 9.03, 'cuda_compute_capability': '7.5', 'gpu_allocated_gb': 8.91, 'gpu_reserved_gb': 9.02, 'transformers_version': '5.24.1', 'torch_version': '2.14.1+cu130'}\n"
+        }
+      ]
+    },
+    {
+      "cell_index": 139,
+      "execution_count": 20,
+      "source": "import torch\n\ntest_prompt = \"Explain gene expression in a cell.\"\n\ntest_inputs = tokenizer(\n    test_prompt,\n    return_tensors=\"pt\"\n).to(\"cuda\")\n\nprint(\"Input token shape:\", test_inputs[\"input_ids\"].shape)\nprint(\"Input device:\", test_inputs[\"input_ids\"].device)\nprint(\"GPU allocated memory:\",\n      round(torch.cuda.memory_allocated() / 1024**3, 2), \"GB\")\n\nprint(\"\\nInput preparation: SUCCESS\")",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "Input token shape: torch.Size([1, 7])\nInput device: cuda:0\nGPU allocated memory: 8.91 GB\n\nInput preparation: SUCCESS\n"
+        }
+      ]
+    },
+    {
+      "cell_index": 140,
+      "execution_count": 21,
+      "source": "import torch\n\nprint(\"Running CellGemma forward pass...\")\n\nwith torch.inference_mode():\n    outputs = model(**test_inputs, use_cache=False)\n\nlogits = outputs.logits\n\nprint(\"\\nForward pass completed.\")\nprint(\"Output shape:\", tuple(logits.shape))\nprint(\"Output dtype:\", logits.dtype)\nprint(\"All values finite:\", torch.isfinite(logits).all().item())\nprint(\"NaN count:\", torch.isnan(logits).sum().item())\nprint(\"Inf count:\", torch.isinf(logits).sum().item())",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "Running CellGemma forward pass...\n\nForward pass completed.\nOutput shape: (1, 7, 282240)\nOutput dtype: torch.float16\nAll values finite: False\nNaN count: 1975680\nInf count: 0\n"
+        }
+      ]
+    },
+    {
+      "cell_index": 141,
+      "execution_count": 22,
+      "source": "import torch\n\nfor i, layer in enumerate(model.model.layers):\n    print(f\"\\nLayer {i}\")\n\n    print(\"MLP type:\", type(layer.mlp).__name__)\n    print(\"Gate projection:\", layer.mlp.gate_proj.compute_dtype)\n    print(\"Down projection:\", layer.mlp.down_proj.compute_dtype)\n\n    if hasattr(layer, \"per_layer_projection\"):\n        print(\n            \"Per-layer projection:\",\n            layer.per_layer_projection.compute_dtype\n        )\n\n    if i == 2:\n        break",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "\nLayer 0\nMLP type: Gemma4TextMLP\nGate projection: torch.float16\nDown projection: torch.float16\nPer-layer projection: torch.float16\n\nLayer 1\nMLP type: Gemma4TextMLP\nGate projection: torch.float16\nDown projection: torch.float16\nPer-layer projection: torch.float16\n\nLayer 2\nMLP type: Gemma4TextMLP\nGate projection: torch.float16\nDown projection: torch.float16\nPer-layer projection: torch.float16\n"
+        }
+      ]
+    },
+    {
+      "cell_index": 142,
+      "execution_count": 23,
+      "source": "import torch\nimport types\n\ndef fp32_safe_forward(self, x):\n    # Compute gate and up branches in FP32\n    gate = self.act_fn(self.gate_proj(x)).float()\n    up = self.up_proj(x).float()\n\n    # Avoid FP16 overflow during multiplication\n    product = gate * up\n\n    # Perform down projection in FP32\n    old_dtype = self.down_proj.compute_dtype\n\n    try:\n        self.down_proj.compute_dtype = torch.float32\n        output = self.down_proj(product)\n    finally:\n        self.down_proj.compute_dtype = old_dtype\n\n    return output\n\n\n# Apply the correction to all transformer layers\nfor layer in model.model.layers:\n    layer.mlp.forward = types.MethodType(\n        fp32_safe_forward,\n        layer.mlp\n    )\n\nprint(\"FP32-safe MLP correction applied.\")\nprint(\"Number of corrected layers:\", len(model.model.layers))",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "FP32-safe MLP correction applied.\nNumber of corrected layers: 42\n"
+        }
+      ]
+    },
+    {
+      "cell_index": 143,
+      "execution_count": 24,
+      "source": "import torch\n\nprojection_count = 0\n\nfor i, layer in enumerate(model.model.layers):\n    if hasattr(layer, \"per_layer_projection\"):\n        layer.per_layer_projection.compute_dtype = torch.float32\n        projection_count += 1\n\nprint(\"Per-layer projections corrected:\", projection_count)\n\n# Verify the first and last layers\nprint(\n    \"Layer 0:\",\n    model.model.layers[0].per_layer_projection.compute_dtype\n)\n\nprint(\n    \"Layer 41:\",\n    model.model.layers[41].per_layer_projection.compute_dtype\n)",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "Per-layer projections corrected: 42\nLayer 0: torch.float32\nLayer 41: torch.float32\n"
+        }
+      ]
+    },
+    {
+      "cell_index": 144,
+      "execution_count": 25,
+      "source": "import torch\n\nprint(\"Testing corrected CellGemma model...\")\n\nwith torch.inference_mode():\n    outputs = model(**test_inputs, use_cache=False)\n\nlogits = outputs.logits\n\nprint(\"\\nForward pass completed.\")\nprint(\"Output shape:\", tuple(logits.shape))\nprint(\"Output dtype:\", logits.dtype)\nprint(\"All values finite:\", torch.isfinite(logits).all().item())\nprint(\"NaN count:\", torch.isnan(logits).sum().item())\nprint(\"Inf count:\", torch.isinf(logits).sum().item())",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "Testing corrected CellGemma model...\n"
+        },
+        {
+          "type": "error",
+          "ename": "RuntimeError",
+          "evalue": "expected mat1 and mat2 to have the same dtype, but got: float != c10::Half"
+        }
+      ]
+    },
+    {
+      "cell_index": 145,
+      "execution_count": 26,
+      "source": "lm_head = model.lm_head\n\nprint(\"LM head type:\", type(lm_head).__name__)\nprint(\"LM head weight dtype:\", lm_head.weight.dtype)\nprint(\"LM head device:\", lm_head.weight.device)\n\nprint(\"Model final norm:\", type(model.model.norm).__name__)\nprint(\"Final norm weight dtype:\", model.model.norm.weight.dtype)",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "LM head type: Linear\nLM head weight dtype: torch.float16\nLM head device: cuda:0\nModel final norm: Gemma4RMSNorm\nFinal norm weight dtype: torch.float16\n"
+        }
+      ]
+    },
+    {
+      "cell_index": 146,
+      "execution_count": 27,
+      "source": "import torch\nimport types\nimport torch.nn.functional as F\n\ndef safe_lm_head_forward(self, hidden_states):\n    hidden_states = hidden_states.to(self.weight.dtype)\n    return F.linear(hidden_states, self.weight, self.bias)\n\nmodel.lm_head.forward = types.MethodType(\n    safe_lm_head_forward,\n    model.lm_head\n)\n\nprint(\"LM head compatibility correction applied.\")\nprint(\"LM head weight dtype:\", model.lm_head.weight.dtype)",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "LM head compatibility correction applied.\nLM head weight dtype: torch.float16\n"
+        }
+      ]
+    },
+    {
+      "cell_index": 147,
+      "execution_count": 28,
+      "source": "import torch\n\nprint(\"Testing corrected CellGemma model...\")\n\nwith torch.inference_mode():\n    outputs = model(**test_inputs, use_cache=False)\n\nlogits = outputs.logits\n\nprint(\"\\nForward pass completed.\")\nprint(\"Output shape:\", tuple(logits.shape))\nprint(\"Output dtype:\", logits.dtype)\nprint(\"All values finite:\", torch.isfinite(logits).all().item())\nprint(\"NaN count:\", torch.isnan(logits).sum().item())\nprint(\"Inf count:\", torch.isinf(logits).sum().item())",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "Testing corrected CellGemma model...\n\nForward pass completed.\nOutput shape: (1, 7, 282240)\nOutput dtype: torch.float16\nAll values finite: True\nNaN count: 0\nInf count: 0\n"
+        }
+      ]
+    },
+    {
+      "cell_index": 148,
+      "execution_count": 29,
+      "source": "print(\"Testing CellGemma text generation...\")\n\nwith torch.inference_mode():\n    generated = model.generate(\n        **test_inputs,\n        max_new_tokens=30,\n        do_sample=False,\n        use_cache=True\n    )\n\ngenerated_text = tokenizer.decode(\n    generated[0],\n    skip_special_tokens=True\n)\n\nprint(\"\\nGenerated token count:\", generated.shape[1])\nprint(\"\\nGenerated text:\")\nprint(generated_text)",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "Testing CellGemma text generation...\n\nGenerated token count: 18\n\nGenerated text:\nExplain gene expression in a cell. -MT-CYB -MT-ND5 -MT-ND4 -MT-CO1 -MT-ATP6\n"
+        }
+      ]
+    },
+    {
+      "cell_index": 149,
+      "execution_count": 30,
+      "source": "import torch\n\nwith torch.inference_mode():\n    outputs = model(**test_inputs, use_cache=False)\n\nnext_token_logits = outputs.logits[0, -1, :]\ntop_values, top_indices = torch.topk(next_token_logits, k=10)\n\nprint(\"Top 10 predicted next tokens:\\n\")\n\nfor i, (value, index) in enumerate(zip(top_values, top_indices)):\n    token = tokenizer.decode([index.item()])\n    print(\n        f\"{i+1}. Token: {repr(token)} | \"\n        f\"Logit: {value.item():.4f}\"\n    )",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "Top 10 predicted next tokens:\n\n1. Token: ' -' | Logit: 15.3672\n2. Token: ' +' | Logit: -8.3984\n3. Token: 'WDR19' | Logit: -12.4766\n4. Token: 'ITGAX' | Logit: -13.2188\n5. Token: 'HUWE1' | Logit: -13.2891\n6. Token: 'RPL18A' | Logit: -13.4688\n7. Token: 'RPS24' | Logit: -13.5938\n8. Token: ' sample' | Logit: -13.7656\n9. Token: 'TNRC18' | Logit: -13.8594\n10. Token: 'LRPAP1' | Logit: -14.2188\n"
+        }
+      ]
+    },
+    {
+      "cell_index": 150,
+      "execution_count": 31,
+      "source": "print(\"Checking CellGemma configuration...\")\n\nprint(\"Model type:\", model.config.model_type)\nprint(\"Architecture:\", model.config.architectures)\n\nprint(\"\\nAvailable model configuration fields:\")\n\nfor key in [\"hidden_size\", \"vocab_size\", \"num_hidden_layers\"]:\n    print(f\"{key}:\", getattr(model.config, key, \"Not available\"))\n\nprint(\"\\nTokenizer vocabulary size:\", len(tokenizer))\nprint(\"Model vocabulary size:\", model.config.vocab_size)",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "Checking CellGemma configuration...\nModel type: gemma4_text\nArchitecture: ['Gemma4ForCausalLM']\n\nAvailable model configuration fields:\nhidden_size: 2560\nvocab_size: 282240\nnum_hidden_layers: 42\n\nTokenizer vocabulary size: 282240\nModel vocabulary size: 282240\n"
+        }
+      ]
+    },
+    {
+      "cell_index": 160,
+      "execution_count": 41,
+      "source": "import torch\n\nprint(\"CUDA available:\", torch.cuda.is_available())\n\nif torch.cuda.is_available():\n    torch.cuda.synchronize()\n    print(\"GPU:\", torch.cuda.get_device_name(0))\n    print(\"Allocated:\", round(torch.cuda.memory_allocated() / 1024**3, 2), \"GiB\")\n    print(\"Reserved:\", round(torch.cuda.memory_reserved() / 1024**3, 2), \"GiB\")\n    print(\"Free:\", round(torch.cuda.mem_get_info()[0] / 1024**3, 2), \"GiB\")\n\nprint(\"\\nTest model exists:\", \"model\" in globals() and model is not None)",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "CUDA available: True\nGPU: Tesla T4\nAllocated: 8.92 GiB\nReserved: 9.02 GiB\nFree: 5.41 GiB\n\nTest model exists: True\n"
+        }
+      ]
+    },
+    {
+      "cell_index": 161,
+      "execution_count": 42,
+      "source": "import gc\nimport torch\n\nif \"model\" in globals() and model is not None:\n    del model\n\nif \"tokenizer\" in globals() and tokenizer is not None:\n    del tokenizer\n\ngc.collect()\ntorch.cuda.empty_cache()\ntorch.cuda.synchronize()\n\nfree, total = torch.cuda.mem_get_info()\n\nprint(\"Test model released.\")\nprint(\"GPU:\", torch.cuda.get_device_name(0))\nprint(\"Free VRAM:\", round(free / 1024**3, 2), \"GiB\")\nprint(\"Total VRAM:\", round(total / 1024**3, 2), \"GiB\")",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "Test model released.\nGPU: Tesla T4\nFree VRAM: 5.47 GiB\nTotal VRAM: 14.56 GiB\n"
+        }
+      ]
+    },
+    {
+      "cell_index": 162,
+      "execution_count": 43,
+      "source": "import gc\nimport torch\n\ngc.collect()\ntorch.cuda.empty_cache()\ntorch.cuda.synchronize()\n\nprint(\"Allocated:\", round(torch.cuda.memory_allocated() / 1024**3, 2), \"GiB\")\nprint(\"Reserved:\", round(torch.cuda.memory_reserved() / 1024**3, 2), \"GiB\")\nprint(\"Free:\", round(torch.cuda.mem_get_info()[0] / 1024**3, 2), \"GiB\")",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "Allocated: 8.92 GiB\nReserved: 8.96 GiB\nFree: 5.47 GiB\n"
+        }
+      ]
+    },
+    {
+      "cell_index": 164,
+      "execution_count": 2,
+      "source": "import torch\nimport transformers\nimport bitsandbytes as bnb\n\nprint(\"PyTorch:\", torch.__version__)\nprint(\"Transformers:\", transformers.__version__)\nprint(\"BitsAndBytes:\", bnb.__version__)\nprint(\"CUDA available:\", torch.cuda.is_available())\n\nif torch.cuda.is_available():\n    print(\"GPU:\", torch.cuda.get_device_name(0))\n    free, total = torch.cuda.mem_get_info()\n    print(\"Free VRAM:\", round(free / 1024**3, 2), \"GiB\")",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "PyTorch: 2.14.1+cu130\nTransformers: 5.24.1\nBitsAndBytes: 0.51.0\nCUDA available: True\nGPU: Tesla T4\nFree VRAM: 14.46 GiB\n"
+        }
+      ]
+    },
+    {
+      "cell_index": 168,
+      "execution_count": 6,
+      "source": "import types\nimport torch\nimport torch.nn.functional as F\nimport src.cellgemma.inference_engine as ie\n\noriginal_loader = ie.load_cellgemma_stage1_model\n\ndef patched_loader(*args, **kwargs):\n    model, tokenizer, load_info = original_loader(*args, **kwargs)\n\n    corrected_layers = 0\n\n    def fp32_safe_forward(self, x):\n        gate = self.act_fn(self.gate_proj(x)).float()\n        up = self.up_proj(x).float()\n        product = gate * up\n\n        old_dtype = self.down_proj.compute_dtype\n        try:\n            self.down_proj.compute_dtype = torch.float32\n            output = self.down_proj(product)\n        finally:\n            self.down_proj.compute_dtype = old_dtype\n\n        return output\n\n    for layer in model.model.layers:\n        layer.mlp.forward = types.MethodType(\n            fp32_safe_forward, layer.mlp\n        )\n\n        if hasattr(layer, \"per_layer_projection\"):\n            layer.per_layer_projection.compute_dtype = torch.float32\n\n        corrected_layers += 1\n\n    def safe_lm_head_forward(self, hidden_states):\n        hidden_states = hidden_states.to(self.weight.dtype)\n        return F.linear(hidden_states, self.weight, self.bias)\n\n    model.lm_head.forward = types.MethodType(\n        safe_lm_head_forward, model.lm_head\n    )\n\n    load_info[\"temporary_fp32_compatibility_patch\"] = True\n    load_info[\"corrected_layer_count\"] = corrected_layers\n\n    print(\"Compatibility corrections applied:\", corrected_layers)\n    return model, tokenizer, load_info\n\nie.load_cellgemma_stage1_model = patched_loader\n\nprint(\"Temporary loader wrapper installed:\", True)\nprint(\"Original loader preserved:\", original_loader is not None)\nprint(\"Model weights loaded: False\")",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "Temporary loader wrapper installed: True\nOriginal loader preserved: True\nModel weights loaded: False\n"
+        }
+      ]
+    },
+    {
+      "cell_index": 169,
+      "execution_count": 7,
+      "source": "from pathlib import Path\nfrom config.settings import get_settings, ensure_directories\nfrom src.cloud.cloud_runtime import PINNED_CELLGEMMA_REVISION\n\nsettings = ensure_directories(get_settings())\n\nMODELS_DIR = Path(\"/content/hf_models_cache\")\nMODELS_DIR.mkdir(parents=True, exist_ok=True)\n\nerror_path = (\n    settings.reports_dir\n    / \"phase15\"\n    / \"cloud_run\"\n    / \"cellgemma_load_error.json\"\n)\nerror_path.parent.mkdir(parents=True, exist_ok=True)\n\nmodel, tokenizer, load_info = ie.load_cellgemma_stage1_model(\n    settings=settings,\n    allow_download=True,\n    prefer_4bit=True,\n    models_cache_dir=MODELS_DIR,\n    model_revision=PINNED_CELLGEMMA_REVISION,\n    error_log_path=error_path,\n    prevent_repeat_failure_retry=False\n)\n\nprint(\"\\nMODEL LOAD RESULT\")\nprint(\"Model loaded:\", model is not None)\nprint(\"Tokenizer loaded:\", tokenizer is not None)\nprint(\"Model ID:\", load_info.get(\"model_id\"))\nprint(\"Precision:\", load_info.get(\"precision\"))\nprint(\"Compatibility patch:\", load_info.get(\"temporary_fp32_compatibility_patch\"))\nprint(\"Corrected layers:\", load_info.get(\"corrected_layer_count\"))\n\nif torch.cuda.is_available():\n    free, total = torch.cuda.mem_get_info()\n    print(\"Remaining free VRAM:\", round(free / 1024**3, 2), \"GiB\")",
+      "outputs": [
+        {
+          "type": "display_data",
+          "text": "Loading weights:   0%|          | 0/665 [00:00<?, ?it/s]"
+        },
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "Compatibility corrections applied: 42\n\nMODEL LOAD RESULT\nModel loaded: True\nTokenizer loaded: True\nModel ID: google/cellgemma-e4b\nPrecision: 4bit_nf4_fp16\nCompatibility patch: True\nCorrected layers: 42\nRemaining free VRAM: 5.43 GiB\n"
+        }
+      ]
+    },
+    {
+      "cell_index": 170,
+      "execution_count": 8,
+      "source": "test_prompt = \"Explain gene expression in a cell.\"\n\ntest_inputs = tokenizer(\n    test_prompt,\n    return_tensors=\"pt\"\n).to(\"cuda\")\n\nwith torch.inference_mode():\n    outputs = model(\n        **test_inputs,\n        use_cache=False\n    )\n\nlogits = outputs.logits\n\nprint(\"Output shape:\", tuple(logits.shape))\nprint(\"Output dtype:\", logits.dtype)\nprint(\"All logits finite:\", torch.isfinite(logits).all().item())\nprint(\"NaN count:\", torch.isnan(logits).sum().item())\nprint(\"Inf count:\", torch.isinf(logits).sum().item())",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "Output shape: (1, 7, 282240)\nOutput dtype: torch.float16\nAll logits finite: True\nNaN count: 0\nInf count: 0\n"
+        }
+      ]
+    },
+    {
+      "cell_index": 178,
+      "execution_count": 16,
+      "source": "import torch\n\nif torch.cuda.is_available():\n    free, total = torch.cuda.mem_get_info()\n    print(f\"GPU: {torch.cuda.get_device_name(0)}\")\n    print(f\"Free VRAM: {free / 1024**3:.2f} GiB\")\n    print(f\"Total VRAM: {total / 1024**3:.2f} GiB\")\n    print(f\"Allocated: {torch.cuda.memory_allocated() / 1024**3:.2f} GiB\")\n    print(f\"Reserved: {torch.cuda.memory_reserved() / 1024**3:.2f} GiB\")\nelse:\n    print(\"CUDA unavailable\")",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "GPU: Tesla T4\nFree VRAM: 5.42 GiB\nTotal VRAM: 14.56 GiB\nAllocated: 8.92 GiB\nReserved: 9.02 GiB\n"
+        }
+      ]
+    },
+    {
+      "cell_index": 184,
+      "execution_count": 22,
+      "source": "from src.cellgemma.inference_engine import audit_phase7_runtime\nimport json\n\nhw = audit_phase7_runtime(\n    settings=settings,\n    target_path=MODELS_DIR,\n    save_report=False\n)\n\nprint(json.dumps(hw[\"cellgemma_feasibility\"], indent=2))",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "{\n  \"bf16_supported\": false,\n  \"quantized_4bit_supported\": true,\n  \"recommended_execution_mode\": \"gpu_4bit_quantized\",\n  \"feasibility_note\": \"GPU Tesla T4 (14.56 GB total VRAM, SM 7.5) supports 4-bit NF4 with unquantized BF16/FP16 per-layer embeddings (~9.78 GB static weights; monitor OOM on 8,192-token KV cache).\",\n  \"gemma4_transformers_compatible\": true,\n  \"gemma4_compatibility_note\": \"transformers==5.24.1 supports Gemma4ForCausalLM.\"\n}\n"
+        }
+      ]
+    },
+    {
+      "cell_index": 185,
+      "execution_count": 23,
+      "source": "from pathlib import Path\n\nfor decoder in [\"jurkat\", \"tahoe\"]:\n    decoder_dir = MODELS_DIR / \"decoders\" / decoder\n    print(f\"\\n{decoder.upper()}\")\n    print(\"Directory exists:\", decoder_dir.exists())\n    print(\"Decoder JSON:\", (decoder_dir / \"decoder.json\").exists())\n    print(\"Mean global deltas:\",\n          (decoder_dir / \"mean_delta_global.json\").exists())\n\nprint(\"\\nBaseline files:\")\nfor p in Path(\"data\").rglob(\"*baseline*\"):\n    if p.is_file():\n        print(p)",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "\nJURKAT\nDirectory exists: False\nDecoder JSON: False\nMean global deltas: False\n\nTAHOE\nDirectory exists: False\nDecoder JSON: False\nMean global deltas: False\n\nBaseline files:\n"
+        }
+      ]
+    },
+    {
+      "cell_index": 186,
+      "execution_count": 24,
+      "source": "from pathlib import Path\nfrom config.settings import get_settings\n\ncfg = get_settings()\n\nprint(\"PROJECT ROOT:\", cfg.project_root)\nprint(\"RAW DATA:\", cfg.raw_data_dir)\nprint(\"PROCESSED DATA:\", cfg.processed_data_dir)\nprint(\"MODELS CACHE:\", MODELS_DIR)\n\nfor name, path in [\n    (\"Raw data\", cfg.raw_data_dir),\n    (\"Processed data\", cfg.processed_data_dir),\n    (\"Decoder cache\", MODELS_DIR / \"decoders\"),\n    (\"Reference CellGemma\", cfg.raw_data_dir / \"reference\" / \"cellgemma\"),\n]:\n    print(f\"\\n{name}: {path}\")\n    print(\"Exists:\", path.exists())\n\n    if path.exists():\n        for item in list(path.iterdir())[:15]:\n            print(\"  \", item.name)",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "PROJECT ROOT: /content/antigenControlMap\nRAW DATA: /content/antigenControlMap/data/raw\nPROCESSED DATA: /content/antigenControlMap/data/processed\nMODELS CACHE: /content/hf_models_cache\n\nRaw data: /content/antigenControlMap/data/raw\nExists: True\n\nProcessed data: /content/antigenControlMap/data/processed\nExists: True\n\nDecoder cache: /content/hf_models_cache/decoders\nExists: False\n\nReference CellGemma: /content/antigenControlMap/data/raw/reference/cellgemma\nExists: False\n"
+        }
+      ]
+    },
+    {
+      "cell_index": 189,
+      "execution_count": 27,
+      "source": "import inspect\nimport src.cellgemma.decoder_registry as dr\nimport src.cellgemma.target_visibility as tv\n\nprint(\"=== DECODER REGISTRY ===\")\nprint(inspect.getsource(dr.download_decoder_metadata))\n\nprint(\"\\n=== DECODER REGISTRY FUNCTION ===\")\nprint(inspect.signature(dr.prepare_decoder_registry))\n\nprint(\"\\n=== BASELINE SELECTION ===\")\nprint(inspect.getsource(tv.select_best_official_top1k_baseline))",
+      "outputs": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "=== DECODER REGISTRY ===\n"
+        },
+        {
+          "type": "error",
+          "ename": "AttributeError",
+          "evalue": "module 'src.cellgemma.decoder_registry' has no attribute 'download_decoder_metadata'"
+        }
+      ]
+    }
+  ]
+}

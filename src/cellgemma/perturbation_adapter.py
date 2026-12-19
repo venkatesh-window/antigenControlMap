@@ -8,7 +8,7 @@ from typing import Any
 
 import requests
 
-from src.cellgemma.decoder_registry import HF_BASE_URL
+from src.cellgemma.decoder_registry import DEFAULT_MODEL_REVISION, pinned_hf_base_url
 
 
 def load_or_fetch_kg_sentences(
@@ -16,6 +16,7 @@ def load_or_fetch_kg_sentences(
     *,
     allow_download: bool = False,
     timeout_seconds: int = 30,
+    model_revision: str = DEFAULT_MODEL_REVISION,
 ) -> dict[str, str]:
     """Load google/cellgemma-e4b kg_sentences.json (~30.8 MB) only when explicitly permitted."""
     if cache_path.exists() and cache_path.stat().st_size > 0:
@@ -27,7 +28,8 @@ def load_or_fetch_kg_sentences(
 
     cache_path.parent.mkdir(parents=True, exist_ok=True)
     part = cache_path.with_suffix(".json.part")
-    with requests.get(f"{HF_BASE_URL}/kg_sentences.json", stream=True, timeout=timeout_seconds) as resp:
+    url = f"{pinned_hf_base_url(model_revision)}/kg_sentences.json"
+    with requests.get(url, stream=True, timeout=timeout_seconds) as resp:
         resp.raise_for_status()
         with part.open("wb") as out:
             for chunk in resp.iter_content(chunk_size=1024 * 512):

@@ -39,7 +39,18 @@ def resolve_cloud_storage_paths(
 
     if persistent_root is not None:
         base = persistent_root
-        ephemeral_model_cache = base / "models"
+        # Never place 15.46 GB shards inside /kaggle/working (19.5 GiB cap) or Colab Drive (15 GB cap).
+        if platform_name == "kaggle_notebook":
+            if Path("/kaggle/tmp").exists():
+                ephemeral_model_cache = Path("/kaggle/tmp/hf_models_cache")
+            elif Path("/tmp").exists():
+                ephemeral_model_cache = Path("/tmp/hf_models_cache")
+            else:
+                ephemeral_model_cache = base / "models"
+        elif platform_name == "google_colab" and Path("/content").exists():
+            ephemeral_model_cache = Path("/content/hf_models_cache")
+        else:
+            ephemeral_model_cache = base / "models"
     elif platform_name == "google_colab":
         drive_root = Path(storage_cfg.get("colab_drive_root", "/content/drive/MyDrive/antigenControlMap/phase4"))
         base = drive_root if Path("/content/drive/MyDrive").exists() else Path(storage_cfg.get("colab_temp_root", "/content/antigenControlMap/phase4"))

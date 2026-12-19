@@ -10,7 +10,16 @@ from typing import Any
 import requests
 
 MODEL_ID = "google/cellgemma-e4b"
-HF_BASE_URL = f"https://huggingface.co/{MODEL_ID}/resolve/main"
+DEFAULT_MODEL_REVISION = "6212145e0131d3744171739ea5232afc6aaa7c76"
+
+
+def pinned_hf_base_url(revision: str = DEFAULT_MODEL_REVISION) -> str:
+    """Return pinned Hugging Face resolve URL for google/cellgemma-e4b."""
+    rev = revision.strip() or DEFAULT_MODEL_REVISION
+    return f"https://huggingface.co/{MODEL_ID}/resolve/{rev}"
+
+
+HF_BASE_URL = pinned_hf_base_url(DEFAULT_MODEL_REVISION)
 HF_API_URL = f"https://huggingface.co/api/models/{MODEL_ID}"
 
 
@@ -181,10 +190,14 @@ def validate_decoder_name(name: str) -> DecoderSpec:
     return VERIFIED_DECODERS[key]
 
 
-def verify_live_hf_decoders(timeout_seconds: int = 15) -> dict[str, Any]:
-    """Query Hugging Face tree API (no weight download) to verify live decoder folders."""
+def verify_live_hf_decoders(
+    timeout_seconds: int = 15,
+    *,
+    model_revision: str = DEFAULT_MODEL_REVISION,
+) -> dict[str, Any]:
+    """Query Hugging Face tree API (no weight download) to verify live decoder folders at pinned revision."""
     try:
-        resp = requests.get(f"{HF_API_URL}/tree/main/decoders", timeout=timeout_seconds)
+        resp = requests.get(f"{HF_API_URL}/tree/{model_revision}/decoders", timeout=timeout_seconds)
         resp.raise_for_status()
         live_names = sorted(p["path"].split("/", 1)[-1] for p in resp.json() if p.get("path", "").startswith("decoders/"))
         return {
@@ -208,6 +221,7 @@ def fetch_lightweight_decoder_metadata(
     *,
     cache_dir: Path,
     timeout_seconds: int = 20,
+    model_revision: str = DEFAULT_MODEL_REVISION,
 ) -> dict[str, Any]:
     """Download tiny decoders/<name>/config.json and mean_delta_global.json only (no safetensors)."""
     spec = validate_decoder_name(decoder_name)
@@ -216,10 +230,11 @@ def fetch_lightweight_decoder_metadata(
 
     cfg_p = out_dir / "config.json"
     delta_p = out_dir / "mean_delta_global.json"
+    base_url = pinned_hf_base_url(model_revision)
 
     for fname, dest in (("config.json", cfg_p), ("mean_delta_global.json", delta_p)):
         if not dest.exists() or dest.stat().st_size == 0:
-            url = f"{HF_BASE_URL}/decoders/{spec.name}/{fname}"
+            url = f"{base_url}/decoders/{spec.name}/{fname}"
             resp = requests.get(url, timeout=timeout_seconds)
             resp.raise_for_status()
             dest.write_text(resp.text, encoding="utf-8")

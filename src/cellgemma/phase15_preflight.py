@@ -27,14 +27,60 @@ from src.cloud.cloud_storage import resolve_cloud_storage_paths
 
 PILOT_PERTURBATION_IDS: tuple[str, ...] = ("CRISPR_KD_ZNF143_jurkat", "DRUG_Panobinostat_tahoe")
 PILOT_ANTIGENS_7: tuple[str, ...] = ("CD19", "CD22", "MS4A1", "CD79A", "CD72", "CD276", "GPNMB")
-ALLOWED_INGEST_STATUSES: frozenset[str] = frozenset({"executed", "failed", "skipped", "unsupported", "NOT EXECUTED", "UNSUPPORTED"})
+ALLOWED_INGEST_STATUSES: frozenset[str] = frozenset({
+    "executed",
+    "failed",
+    "failed_runtime",
+    "skipped",
+    "skipped_missing_input",
+    "skipped_model_incompatible",
+    "skipped_hardware",
+    "unsupported",
+    "not_executed",
+    "NOT EXECUTED",
+    "UNSUPPORTED",
+})
 ALLOWED_PRED_CATEGORIES: frozenset[str] = frozenset({
     "genuine_stage1_residual_prediction",
     "mean_global_fallback_only",
     "not_executed",
     "unsupported",
     "failed",
+    "failed_inference",
+    "skipped_missing_input",
+    "skipped_model_incompatible",
+    "skipped_hardware",
 })
+
+
+def normalize_phase15_prediction_schema(df: pd.DataFrame) -> pd.DataFrame:
+    """Align inference_engine output columns to the Phase 15 ingestion schema without fabricating values."""
+    out = df.copy()
+    alias_pairs = (
+        ("stage1_emitted_in_target", "stage1_emitted_target"),
+        ("b_all_context_match", "b_all_decoder_match"),
+        ("gpu_vram_peak_gb", "gpu_vram_peak_gib"),
+        ("executed_at_utc", "prediction_timestamp_utc"),
+        ("decoder_context", "decoder_training_context"),
+    )
+    for src_col, dst_col in alias_pairs:
+        if src_col in out.columns and dst_col not in out.columns:
+            out[dst_col] = out[src_col]
+
+    if "mean_global_fallback_used" not in out.columns and "prediction_category" in out.columns:
+        fb_vals: list[bool | None] = []
+        exec_col = out["execution_status"].astype(str) if "execution_status" in out.columns else pd.Series([""] * len(out))
+        for st, cat in zip(exec_col, out["prediction_category"].astype(str)):
+            if st == "executed":
+                fb_vals.append(cat == "mean_global_fallback_only")
+            else:
+                fb_vals.append(None)
+        out["mean_global_fallback_used"] = fb_vals
+
+    if "random_seed" not in out.columns:
+        out["random_seed"] = pd.NA
+
+    return out
 
 
 def _utc_now() -> str:
@@ -306,6 +352,8 @@ def ingest_phase15_cloud_bundle(
 
     if raw_df is None or raw_df.empty:
         raise ValueError("Imported Phase 15 predictions CSV is empty.")
+
+    raw_df = normalize_phase15_prediction_schema(raw_df)
 
     req_cols = {
         "perturbation_id", "target_antigen", "decoder", "model_revision",

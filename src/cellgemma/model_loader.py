@@ -10,6 +10,7 @@ from typing import Any
 
 import torch
 from torch import nn
+from torch.nn import functional as F
 
 from config.settings import AppSettings, get_settings
 from src.cellgemma.decoder_registry import MODEL_ID, validate_decoder_name
@@ -61,14 +62,24 @@ def load_expression_decoder(
     allow_download: bool = False,
     model_revision: str = PINNED_CELLGEMMA_REVISION,
 ) -> LoadedDecoderBundle:
-    """Load named ExpressionDecoder (<= ~1 MB weights + mean_delta_global.json)."""
+    """Load named ExpressionDecoder (<= ~1 MB weights + mean_delta_global.json) without double decoders/ nesting."""
     spec = validate_decoder_name(decoder_name)
     if cache_dir is not None:
-        local_dir = Path(cache_dir) / spec.name
+        base_dir = Path(cache_dir)
+        # Avoid double decoders/decoders/<name> nesting whether caller passes .../models/decoders or .../models.
+        if base_dir.name == "decoders":
+            dl_root = base_dir.parent
+            local_dir = base_dir / spec.name
+        else:
+            dl_root = base_dir
+            nested_dir = base_dir / "decoders" / spec.name
+            flat_dir = base_dir / spec.name
+            local_dir = flat_dir if (flat_dir / "config.json").exists() else nested_dir
         cfg_p = local_dir / "config.json"
         w_p = local_dir / "model.safetensors"
         d_p = local_dir / "mean_delta_global.json"
     else:
+        dl_root = None
         cfg_p = w_p = d_p = Path("__missing__")
 
     if not (cfg_p.exists() and w_p.exists() and d_p.exists()):
@@ -78,12 +89,13 @@ def load_expression_decoder(
             )
         from huggingface_hub import hf_hub_download  # type: ignore[import-not-found]
 
+        dl_dir_arg = str(dl_root) if dl_root is not None else None
         cfg_p = Path(
             hf_hub_download(
                 MODEL_ID,
                 f"decoders/{spec.name}/config.json",
                 revision=model_revision,
-                local_dir=str(cache_dir) if cache_dir else None,
+                local_dir=dl_dir_arg,
             )
         )
         w_p = Path(
@@ -91,7 +103,7 @@ def load_expression_decoder(
                 MODEL_ID,
                 f"decoders/{spec.name}/model.safetensors",
                 revision=model_revision,
-                local_dir=str(cache_dir) if cache_dir else None,
+                local_dir=dl_dir_arg,
             )
         )
         d_p = Path(
@@ -99,7 +111,7 @@ def load_expression_decoder(
                 MODEL_ID,
                 f"decoders/{spec.name}/mean_delta_global.json",
                 revision=model_revision,
-                local_dir=str(cache_dir) if cache_dir else None,
+                local_dir=dl_dir_arg,
             )
         )
 
@@ -145,6 +157,124 @@ def download_cellgemma_snapshot_to_ephemeral_cache(
     }
 
 
+def resolve_model_input_device(model: Any) -> torch.device:
+    """Resolve input embedding device safely for single-GPU and multi-GPU device_map='auto' sharding."""
+    get_emb = getattr(model, "get_input_embeddings", None)
+    if callable(get_emb):
+        try:
+            emb = get_emb()
+            if emb is not None and hasattr(emb, "weight") and emb.weight is not None:
+                return emb.weight.device
+        except Exception:
+            pass
+    try:
+        return next(model.parameters()).device
+    except Exception:
+        dev = getattr(model, "device", None)
+        return dev if isinstance(dev, torch.device) else torch.device("cpu")
+
+
+def apply_turing_fp32_overflow_workaround(model: Any) -> dict[str, Any]:
+    """Apply a hardware-specific workaround for Turing (SM < 8.0) 4-bit NF4 FP16 overflow.
+
+    IMPORTANT: This is a hardware-specific numerical workaround observed on Tesla T4
+    (commit 0a82c40: unpatched 4bit_nf4_fp16 produced 1,975,680/1,975,680 NaN logits in
+    Gemma4TextMLP/per_layer_projection). It is NOT a general model correction.
+    """
+    import types
+
+    backbone = getattr(model, "model", None)
+    layers = getattr(backbone, "layers", None) if backbone is not None else None
+    if layers is None or len(layers) == 0:
+        raise RuntimeError(
+            "Cannot apply Turing FP32 overflow workaround: model.model.layers is missing or empty."
+        )
+
+    def _fp32_safe_mlp_forward(self: Any, x: torch.Tensor) -> torch.Tensor:
+        gate = self.act_fn(self.gate_proj(x)).float()
+        up = self.up_proj(x).float()
+        product = gate * up
+        if hasattr(self.down_proj, "compute_dtype"):
+            old_dtype = self.down_proj.compute_dtype
+            try:
+                self.down_proj.compute_dtype = torch.float32
+                return self.down_proj(product)
+            finally:
+                self.down_proj.compute_dtype = old_dtype
+        w = getattr(self.down_proj, "weight", None)
+        if w is not None:
+            product = product.to(device=w.device, dtype=w.dtype)
+        return self.down_proj(product)
+
+    mlp_count = 0
+    proj_count = 0
+    for layer in layers:
+        mlp = getattr(layer, "mlp", None)
+        if mlp is not None and hasattr(mlp, "gate_proj") and hasattr(mlp, "up_proj") and hasattr(mlp, "down_proj"):
+            mlp.forward = types.MethodType(_fp32_safe_mlp_forward, mlp)
+            mlp_count += 1
+        plp = getattr(layer, "per_layer_projection", None)
+        if plp is not None and hasattr(plp, "compute_dtype"):
+            plp.compute_dtype = torch.float32
+            proj_count += 1
+
+    lm_head = getattr(model, "lm_head", None)
+    lm_head_patched = False
+    if lm_head is not None and hasattr(lm_head, "weight"):
+        def _safe_lm_head_forward(self: Any, hidden_states: torch.Tensor) -> torch.Tensor:
+            hs = hidden_states.to(device=self.weight.device, dtype=self.weight.dtype)
+            return F.linear(hs, self.weight, getattr(self, "bias", None))
+
+        lm_head.forward = types.MethodType(_safe_lm_head_forward, lm_head)
+        lm_head_patched = True
+
+    if mlp_count == 0 or not lm_head_patched:
+        raise RuntimeError(
+            f"Incomplete Turing FP32 workaround (mlp_layers_patched={mlp_count}, lm_head_cast_applied={lm_head_patched})."
+        )
+
+    return {
+        "applied": True,
+        "workaround_type": "hardware_specific_turing_fp16_overflow_workaround",
+        "is_general_model_correction": False,
+        "mlp_layers_patched": mlp_count,
+        "per_layer_projections_patched": proj_count,
+        "lm_head_cast_applied": lm_head_patched,
+    }
+
+
+def verify_model_logits_finite(
+    model: Any,
+    tokenizer: Any,
+    *,
+    prompt: str = "Test",
+) -> dict[str, Any]:
+    """Run one minimal inference_mode forward pass and abort loudly if any logit is NaN or Inf."""
+    dev = resolve_model_input_device(model)
+    inputs = tokenizer(prompt, return_tensors="pt", add_special_tokens=False)
+    inputs = {k: (v.to(dev) if hasattr(v, "to") else v) for k, v in inputs.items()}
+    with torch.inference_mode():
+        outputs = model(**inputs, use_cache=False)
+    logits = outputs.logits if hasattr(outputs, "logits") else outputs[0]
+    nan_count = int(torch.isnan(logits).sum().item())
+    inf_count = int(torch.isinf(logits).sum().item())
+    all_finite = bool(torch.isfinite(logits).all().item())
+    info = {
+        "checked": True,
+        "output_shape": [int(d) for d in logits.shape],
+        "output_dtype": str(logits.dtype),
+        "nan_count": nan_count,
+        "inf_count": inf_count,
+        "all_finite": all_finite,
+    }
+    if not all_finite:
+        raise RuntimeError(
+            f"Model logits failed finiteness check (nan_count={nan_count}, inf_count={inf_count}, "
+            f"dtype={logits.dtype}, shape={info['output_shape']}). Aborting inference."
+        )
+    return info
+
+
 def load_cellgemma_stage1_model(
     *,
     settings: AppSettings | None = None,
@@ -155,6 +285,8 @@ def load_cellgemma_stage1_model(
     error_log_path: Path | None = None,
     prevent_repeat_failure_retry: bool = True,
     explicit_snapshot_download: bool = False,
+    apply_t4_fp32_workaround: bool | None = None,
+    verify_finite_logits: bool = True,
 ) -> tuple[Any, Any, dict[str, Any]]:
     """Lazily load google/cellgemma-e4b ONLY when hardware, transformers>=5.18, and permission checks pass."""
     if not allow_download:
@@ -176,9 +308,22 @@ def load_cellgemma_stage1_model(
     use_native_bf16 = bool(hw.get("cuda_bf16_supported", False))
     compute_dtype = torch.bfloat16 if use_native_bf16 else torch.float16
     use_4bit = bool(prefer_4bit and feas["quantized_4bit_supported"]) or (not feas["bf16_supported"] and feas["quantized_4bit_supported"])
+    cc_str = hw.get("cuda_compute_capability")
+    try:
+        cc_float = float(cc_str) if cc_str else 0.0
+    except (TypeError, ValueError):
+        cc_float = 0.0
+    should_apply_fp32_workaround = (
+        bool(apply_t4_fp32_workaround)
+        if apply_t4_fp32_workaround is not None
+        else bool(use_4bit and compute_dtype == torch.float16 and 0.0 < cc_float < 8.0)
+    )
     gpu_count = int(hw.get("gpu_count") or 0)
     dev_map: Any = {"": 0} if gpu_count == 1 else "auto"
-    cfg_fingerprint = f"{MODEL_ID}@{model_revision}|4bit={use_4bit}|dtype={compute_dtype}|gpus={gpu_count}|host={hw.get('gpu_name')}"
+    cfg_fingerprint = (
+        f"{MODEL_ID}@{model_revision}|4bit={use_4bit}|dtype={compute_dtype}|"
+        f"fp32_wa={should_apply_fp32_workaround}|gpus={gpu_count}|host={hw.get('gpu_name')}"
+    )
 
     if prevent_repeat_failure_retry and error_log_path is not None and error_log_path.exists():
         try:
@@ -218,8 +363,15 @@ def load_cellgemma_stage1_model(
     from transformers import AutoModelForCausalLM, AutoTokenizer  # type: ignore[import-not-found]
 
     t0 = time.perf_counter()
+    t_load_start = t0
     model = None
     tokenizer = None
+    fp32_wa_info: dict[str, Any] = {
+        "applied": False,
+        "workaround_type": "hardware_specific_turing_fp16_overflow_workaround",
+        "is_general_model_correction": False,
+    }
+    finite_check_info: dict[str, Any] = {"checked": False}
     try:
         cache_kw: dict[str, Any] = {"cache_dir": str(models_cache_dir)} if models_cache_dir else {}
         if explicit_snapshot_download:
@@ -263,6 +415,11 @@ def load_cellgemma_stage1_model(
                 **cache_kw,
             ).eval()
             precision = "bfloat16" if compute_dtype == torch.bfloat16 else "float16"
+
+        if should_apply_fp32_workaround:
+            fp32_wa_info = apply_turing_fp32_overflow_workaround(model)
+        if verify_finite_logits:
+            finite_check_info = verify_model_logits_finite(model, tokenizer)
     except Exception as exc:
         if error_log_path is not None:
             error_log_path.parent.mkdir(parents=True, exist_ok=True)
@@ -272,6 +429,7 @@ def load_cellgemma_stage1_model(
                 "error_type": type(exc).__name__,
                 "error_message": str(exc),
                 "traceback": traceback.format_exc(),
+                "fp32_workaround": fp32_wa_info,
                 "hardware": {
                     "gpu_name": hw.get("gpu_name"),
                     "total_gpu_vram_gb": hw.get("total_gpu_vram_gb"),
@@ -315,6 +473,8 @@ def load_cellgemma_stage1_model(
         "gpu_reserved_gb": gpu_reserved_gb,
         "transformers_version": hw["packages"].get("transformers"),
         "torch_version": hw["packages"].get("torch"),
+        "fp32_workaround": fp32_wa_info,
+        "finite_logits_check": finite_check_info,
     }
     return model, tokenizer, load_info
 

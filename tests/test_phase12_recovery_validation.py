@@ -131,11 +131,14 @@ def test_free_vram_telemetry_and_split_download_vs_load_timing(tmp_path: Path, m
     rt = audit_runtime_resources(save_report=False)
     assert rt["free_gpu_vram_gb"] == pytest.approx(14.5, abs=0.05)
 
+    # Bare _FakeModel stub tests VRAM/timing telemetry only (no transformer layers or tokenizer logits).
     _, _, info = ml_mod.load_cellgemma_stage1_model(
         settings=_isolated_settings(tmp_path),
         allow_download=True,
         models_cache_dir=tmp_path / "models",
         explicit_snapshot_download=True,
+        apply_t4_fp32_workaround=False,
+        verify_finite_logits=False,
     )
     assert info["download_duration_seconds"] == pytest.approx(1.25)
     assert info["model_load_duration_seconds"] >= 0.0
