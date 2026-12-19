@@ -1,0 +1,33 @@
+{
+  "captured_at_utc": "2026-12-19T06:48:59Z",
+  "os": "Windows-11-10.0.26300-SP0",
+  "python_version": "3.12.10",
+  "cpu_count": 12,
+  "system_ram_total_gb": 15.64,
+  "system_ram_available_gb": 3.12,
+  "disk_free_gb": 182.62,
+  "packages": {
+    "torch": "2.14.1+cpu",
+    "transformers": null,
+    "accelerate": null,
+    "safetensors": null,
+    "huggingface_hub": null,
+    "bitsandbytes": null,
+    "pandas": "3.0.5",
+    "scipy": "1.18.1"
+  },
+  "nvidia_smi": {
+    "detected": true,
+    "gpu_count": 1,
+    "gpus": [
+      {
+        "name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+        "total_vram_gib": 6.0,
+        "free_vram_gib": 5.86,
+        "driver_version": "610.91",
+        "compute_cap": "8.6"
+      }
+    ]
+  },
+  "git_head": "007bce36c8b755dac3b7da9d50c4d047324e0034"
+}

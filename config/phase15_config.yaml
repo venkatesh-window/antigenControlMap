@@ -1,0 +1,74 @@
+phase_id: phase_15
+title: "Phase 15: CellGemma Inference Execution, Compatibility Audit & Scientific Validation"
+budget_inr: 0
+starting_commit: 007bce36c8b755dac3b7da9d50c4d047324e0034
+model_id: google/cellgemma-e4b
+pinned_model_revision: 6212145e0131d3744171739ea5232afc6aaa7c76
+min_transformers_version: "5.18.0"
+official_top_k: 1000
+random_seeds:
+  - 42
+  - 123
+  - 2026
+monte_carlo_draws: 10000
+
+panel_genes:
+  antigens:
+    - CD19
+    - CD22
+    - MS4A1
+    - CD79A
+    - CD72
+    - CD276
+    - GPNMB
+  regulators:
+    - PAX5
+    - EBF1
+    - BTK
+    - ZNF143
+    - PRDX1
+    - IKZF1
+    - NUDT21
+    - SRSF3
+    - SPPL3
+    - CUL1
+    - CD81
+    - SYK
+    - EZH2
+    - TCF3
+    - RHOA
+
+pilots:
+  pilot_a_genetic:
+    perturbation_id: CRISPR_KD_ZNF143_jurkat
+    perturbation_type: crispr_genetic
+    perturbation_target: ZNF143
+    decoder: jurkat
+    baseline_id: GSE153670_PreCART19_BM_RAW
+    context_match: OUT_OF_CONTEXT_T_ALL_VS_B_ALL
+    label_warning: "Jurkat T-ALL decoder != B-ALL biological validation"
+  pilot_b_drug:
+    perturbation_id: DRUG_Panobinostat_tahoe
+    perturbation_type: small_molecule
+    perturbation_target: PANOBINOSTAT
+    chembl_id: CHEMBL483254
+    decoder: tahoe
+    baseline_id: GSE153670_PreCART19_BM_RAW
+    context_match: OUT_OF_CONTEXT_SOLID_VS_B_ALL
+    label_warning: "Tahoe-100M solid-tumor decoder (0 B-ALL lines) != B-ALL biological validation"
+
+memory_thresholds:
+  bf16_min_vram_gib: 22.0
+  nf4_static_gib: 9.071
+  nf4_peak_est_gib: 12.2
+  nf4_min_free_vram_gib: 13.5
+  min_free_disk_gb: 22.0
+  min_system_ram_gb: 11.5
+  min_compute_capability: 7.0
+
+pretraining_overlap_exclusions:
+  - TAHOE_100M
+  - FIGSHARE_29498366
+  - GSE92742
+  - GSE139944
+  - GSE133344

@@ -1,0 +1,62 @@
+{
+  "preflight_at_utc": "2026-12-19T06:48:59Z",
+  "platform": "local_cpu_or_workstation",
+  "ephemeral_cache_dir": "C:\\Users\\gsven\\antigenControlMap\\models",
+  "weights_downloaded": false,
+  "model_id": "google/cellgemma-e4b",
+  "pinned_revision": "6212145e0131d3744171739ea5232afc6aaa7c76",
+  "preflight_feasible": false,
+  "feasibility_verdict": "BLOCKED_LOCAL_CPU_TORCH_AND_LOW_VRAM_GPU",
+  "b_all_decoder_exists": false,
+  "blockers": [
+    "PyTorch CUDA unavailable (torch=2.14.1+cpu).",
+    "Physical GPU NVIDIA GeForce RTX 3050 6GB Laptop GPU has only 6.0 GiB VRAM (free=5.86 GiB; compute_cap=8.6), below 9.071 GiB static / ~12.2 GiB peak 4-bit NF4 requirement.",
+    "transformers package is not installed (requires >=5.18.0 for gemma4_text).",
+    "Required ML package 'accelerate' is not installed.",
+    "Required ML package 'bitsandbytes' is not installed.",
+    "Required ML package 'safetensors' is not installed.",
+    "Required ML package 'huggingface_hub' is not installed."
+  ],
+  "nvidia_smi": {
+    "detected": true,
+    "gpu_count": 1,
+    "gpus": [
+      {
+        "name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+        "total_vram_gib": 6.0,
+        "free_vram_gib": 5.86,
+        "driver_version": "610.91",
+        "compute_cap": "8.6"
+      }
+    ]
+  },
+  "torch_cuda_available": false,
+  "gpu_model": null,
+  "gpu_count": 0,
+  "total_vram_gib": null,
+  "free_vram_gib": null,
+  "cuda_compute_capability": null,
+  "native_bf16": false,
+  "system_ram_gb": 15.64,
+  "ephemeral_disk_free_gb": 182.62,
+  "bnb_tiny_nf4_sanity_passed": false,
+  "bnb_tiny_nf4_sanity_note": "Skipped (no CUDA GPU).",
+  "estimated_memory_gib": {
+    "bf16_weights": 14.399,
+    "unquantized_ple_and_embed": 6.999,
+    "nf4_static": 9.071,
+    "nf4_est_peak_with_kv": 12.2,
+    "bf16_est_peak_with_kv": 21.5
+  },
+  "packages": {
+    "torch": "2.14.1+cpu",
+    "transformers": null,
+    "accelerate": null,
+    "safetensors": null,
+    "huggingface_hub": null,
+    "bitsandbytes": null,
+    "pandas": "3.0.5",
+    "scipy": "1.18.1"
+  },
+  "git_head": "007bce36c8b755dac3b7da9d50c4d047324e0034"
+}

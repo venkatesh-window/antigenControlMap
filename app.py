@@ -116,6 +116,9 @@ def main() -> None:
             st.Page("dashboard/pages/phase14_cellgemma_and_ranking_page.py", title="P14 CellGemma, Regulators & Two-Route"),
             st.Page("dashboard/pages/phase14_safety_validation_exports_page.py", title="P14 Safety, AntigenBench & Exports"),
         ],
+        "Phase 15: CellGemma Execution & Validation": [
+            st.Page("dashboard/pages/phase15_execution_and_validation_page.py", title="P15 Compatibility, Preflight & Validation"),
+        ],
     }
     nav = st.navigation(pages)
     nav.run()

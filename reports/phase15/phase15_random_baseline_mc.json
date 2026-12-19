@@ -1,0 +1,137 @@
+{
+  "generated_at_utc": "2026-12-19T06:50:01Z",
+  "route1_cellgemma_status": "NOT EXECUTED",
+  "route1_empirical_ball_sig_cd19_rescue_count": 0,
+  "route2_tier_counts": {
+    "REGULATOR_ROUTE_ONLY_HYPOTHESIS": 44,
+    "INSUFFICIENT_EVIDENCE": 41
+  },
+  "mc_drugs_grade_c_85": {
+    "n_items": 85,
+    "k_targets": 3,
+    "n_draws_per_seed": 10000,
+    "total_draws": 30000,
+    "observed_top5_hits": 2,
+    "observed_top10_hits": 2,
+    "random_mean_top5_hits": 0.1736,
+    "random_top5_ci95": [
+      0.0,
+      1.0
+    ],
+    "random_mean_top10_hits": 0.3497,
+    "random_top10_ci95": [
+      0.0,
+      2.0
+    ],
+    "empirical_p_top5_ge_obs": 0.009,
+    "empirical_p_top10_ge_obs": 0.0364,
+    "expected_hypergeom_top5": 0.1765,
+    "expected_hypergeom_top10": 0.3529,
+    "per_seed": {
+      "seed_42": {
+        "mean_top5_hits": 0.1701,
+        "mean_top10_hits": 0.3461,
+        "p_top5_ge_obs": 0.008,
+        "p_top10_ge_obs": 0.0351
+      },
+      "seed_123": {
+        "mean_top5_hits": 0.1734,
+        "mean_top10_hits": 0.35,
+        "p_top5_ge_obs": 0.0084,
+        "p_top10_ge_obs": 0.0349
+      },
+      "seed_2026": {
+        "mean_top5_hits": 0.1772,
+        "mean_top10_hits": 0.3531,
+        "p_top5_ge_obs": 0.0105,
+        "p_top10_ge_obs": 0.0393
+      }
+    }
+  },
+  "mc_regulators_all5_21": {
+    "n_items": 21,
+    "k_targets": 5,
+    "n_draws_per_seed": 10000,
+    "total_draws": 30000,
+    "observed_top5_hits": 2,
+    "observed_top10_hits": 3,
+    "random_mean_top5_hits": 1.1861,
+    "random_top5_ci95": [
+      0.0,
+      3.0
+    ],
+    "random_mean_top10_hits": 2.3858,
+    "random_top10_ci95": [
+      1.0,
+      4.0
+    ],
+    "empirical_p_top5_ge_obs": 0.3364,
+    "empirical_p_top10_ge_obs": 0.4522,
+    "expected_hypergeom_top5": 1.1905,
+    "expected_hypergeom_top10": 2.381,
+    "per_seed": {
+      "seed_42": {
+        "mean_top5_hits": 1.1802,
+        "mean_top10_hits": 2.388,
+        "p_top5_ge_obs": 0.3333,
+        "p_top10_ge_obs": 0.4563
+      },
+      "seed_123": {
+        "mean_top5_hits": 1.1829,
+        "mean_top10_hits": 2.3732,
+        "p_top5_ge_obs": 0.3347,
+        "p_top10_ge_obs": 0.448
+      },
+      "seed_2026": {
+        "mean_top5_hits": 1.1953,
+        "mean_top10_hits": 2.3962,
+        "p_top5_ge_obs": 0.3413,
+        "p_top10_ge_obs": 0.4524
+      }
+    }
+  },
+  "mc_regulators_grade_a_2_21": {
+    "n_items": 21,
+    "k_targets": 2,
+    "n_draws_per_seed": 10000,
+    "total_draws": 30000,
+    "observed_top5_hits": 1,
+    "observed_top10_hits": 1,
+    "random_mean_top5_hits": 0.4717,
+    "random_top5_ci95": [
+      0.0,
+      2.0
+    ],
+    "random_mean_top10_hits": 0.9505,
+    "random_top10_ci95": [
+      0.0,
+      2.0
+    ],
+    "empirical_p_top5_ge_obs": 0.4239,
+    "empirical_p_top10_ge_obs": 0.7376,
+    "expected_hypergeom_top5": 0.4762,
+    "expected_hypergeom_top10": 0.9524,
+    "per_seed": {
+      "seed_42": {
+        "mean_top5_hits": 0.4704,
+        "mean_top10_hits": 0.9514,
+        "p_top5_ge_obs": 0.4221,
+        "p_top10_ge_obs": 0.7371
+      },
+      "seed_123": {
+        "mean_top5_hits": 0.4697,
+        "mean_top10_hits": 0.9457,
+        "p_top5_ge_obs": 0.4224,
+        "p_top10_ge_obs": 0.7351
+      },
+      "seed_2026": {
+        "mean_top5_hits": 0.4751,
+        "mean_top10_hits": 0.9545,
+        "p_top5_ge_obs": 0.4271,
+        "p_top10_ge_obs": 0.7405
+      }
+    }
+  },
+  "important_caveat": "Drug benchmark hits (IBRUTINIB, PEVONEDISTAT, INGENOL MEBUTATE) are Grade-C mechanistic hypotheses \u2014 NOT validated CD19-restoring drugs. Their elevated Route 2 ranks reflect ChEMBL MoA annotation completeness (circularity risk demonstrated by ablate_chembl_moa_differentiation!).",
+  "antigenbench_records": 6
+}

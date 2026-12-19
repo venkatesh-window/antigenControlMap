@@ -1,0 +1,14 @@
+decoder,perturbation_modality,assay_type,training_context,is_b_all_matched,registry_n_genes,empirical_json_cached,empirical_n_genes,input_dim,hidden_dims,safetensors_bytes,safetensors_tensor_count,missing_panel_antigens,missing_panel_regulators,compatibility_note
+tahoe,small_molecule,single_cell_pseudobulk,Tahoe-100M cancer cell lines (0 B-ALL lines),False,19720,True,19720.0,12,"[32, 32, 32]",12100,18.0,none,none,Primary small-molecule scRNA decoder; out-of-context for B-ALL.
+emeraldbay,small_molecule,single_cell_pseudobulk,EmeraldBay cancer pharmacology cell lines,False,19860,False,,12,"[32, 32, 32]",12100,,not_cached,not_cached,Out-of-context pan-cancer pharmacology decoder.
+sciplex,small_molecule,single_cell_pseudobulk,"SciPlex 3 (A549, K562, MCF7)",False,18947,True,18947.0,12,"[32, 32, 32]",12100,18.0,none,none,"Covers K562 (CML), A549, MCF7; not B-ALL."
+l1000,small_molecule,bulk_l1000,LINCS L1000 bulk cancer panel,False,11923,True,11923.0,12,"[32, 32, 32]",12100,18.0,CD276,"EBF1,SPPL3",Bulk assay; missing CD276 and SPPL3; never mix with scRNA decoders.
+jurkat,crispr_genetic,single_cell_perturb_seq,Jurkat (T-ALL leukemic cell line),False,18238,True,18238.0,12,"[32, 32, 32]",12100,18.0,none,none,"Closest acute lymphoid leukemia CRISPRi decoder, but T-cell lineage (T-ALL != B-ALL)."
+k562,crispr_genetic,single_cell_perturb_seq,K562 (Chronic Myelogenous Leukemia),False,18238,True,18238.0,12,"[32, 32, 32]",12100,18.0,none,none,Myeloid/erythroid CML Perturb-seq decoder; out-of-context for B-ALL.
+hepg2,crispr_genetic,single_cell_perturb_seq,HepG2 (Hepatocellular carcinoma),False,18238,False,,12,"[32, 32, 32]",12100,,not_cached,not_cached,Epithelial hepatoma context; out-of-context for B-ALL.
+rpe1,crispr_genetic,single_cell_perturb_seq,RPE1 (Retinal pigment epithelium),False,18238,False,,12,"[32, 32, 32]",12100,,not_cached,not_cached,Non-malignant epithelial context; out-of-context for B-ALL.
+norman,crispr_activation,single_cell_perturb_seq,K562 combinatorial CRISPRa,False,18149,False,,12,"[32, 32, 32]",12100,,not_cached,not_cached,CML CRISPRa context; out-of-context for B-ALL.
+vcc,crispr_knockdown,single_cell_perturb_seq,Human embryonic stem cells (Virtual Cell Challenge),False,18080,False,,12,"[32, 32, 32]",12100,,not_cached,not_cached,Developmental hESC context; out-of-context for B-ALL.
+parse,cytokine,single_cell_cytokine,Parse 10M primary human PBMCs (includes normal B cells),False,18330,False,,12,"[32, 32, 32]",12100,,not_cached,not_cached,"Healthy PBMC donors; contains normal B cells, not B-ALL tumor blasts."
+dong,cytokine,single_cell_cytokine,Dong PBMC cytokine stimulation cohorts,False,14985,False,,12,"[32, 32, 32]",12100,,not_cached,not_cached,Healthy PBMC stimulation; not B-ALL.
+tisch,clinical_tme,single_cell_clinical,TISCH2 patient tumor microenvironment single-cell cohorts,False,18542,False,,12,"[32, 32, 32]",12100,,not_cached,not_cached,Heterogeneous TME cohorts; not dedicated B-ALL relapse cohort.

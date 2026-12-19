@@ -1,0 +1,18 @@
+gene_symbol,role,rna_evidence,total_protein_evidence,surface_protein_evidence,wet_lab_rescue_evidence,gtex_v8_non_lymphoid_ge10_tpm,gtex_v8_max_non_lymphoid_tpm,gtex_v8_top_tissue,hpa_non_lymphoid_ge10_ntpm
+CD19,antigen,"PUBLIC-DATASET SUPPORTED (GSE153670, GSE153697, GSE191007, GSE176418, GSE225754)",PROTEIN SUPPORTED (CCLE lysate; total != surface),"SURFACE-PROTEIN SUPPORTED (MENDELEY_X6KKJP7XYV AbSeq, GSE302493 AbSeq, PXD016800; collapse -2.38 to -2.93 CLR in 3 pairs)",NOT EXECUTED (no drug rescue assay),2,29.364,Small_Intestine_Terminal_Ileum,
+CD22,antigen,PUBLIC-DATASET SUPPORTED (all B-ALL RNA cohorts),PROTEIN SUPPORTED (CCLE lysate),PARTIAL (GSE302493 AbSeq + PXD016800; ABSENT from MENDELEY_X6KKJP7XYV AbSeq panel),NOT EXECUTED,10,201.146,Ovary,
+MS4A1,antigen,PUBLIC-DATASET SUPPORTED (all B-ALL RNA cohorts),PROTEIN SUPPORTED (CCLE lysate),SURFACE-PROTEIN SUPPORTED (MENDELEY_X6KKJP7XYV AbSeq baseline + PXD016800; rho=0.62-0.66 in BM17492),NOT EXECUTED,1,46.032,Small_Intestine_Terminal_Ileum,
+CD79A,antigen,PUBLIC-DATASET SUPPORTED,PROTEIN SUPPORTED (CCLE lysate),PARTIAL (PXD016800 baseline only; absent from Mendeley AbSeq),NOT EXECUTED,3,81.736,Small_Intestine_Terminal_Ileum,
+CD72,antigen,PUBLIC-DATASET SUPPORTED,INSUFFICIENT EVIDENCE,PARTIAL (PXD016800 baseline only),NOT EXECUTED,0,7.745,Small_Intestine_Terminal_Ileum,
+CD276,antigen_control,PUBLIC-DATASET SUPPORTED (solid/KMT2A-r Decitabine +1.30 LFC flag),INSUFFICIENT EVIDENCE,PARTIAL (PXD016800 baseline; checkpoint induction watch),NOT EXECUTED,33,63.184,Cells_Cultured_fibroblasts,
+GPNMB,antigen_control,PUBLIC-DATASET SUPPORTED (minimal in GSE153697/176418),INSUFFICIENT EVIDENCE,NOT IN B-ALL ABSEQ PANELS,NOT EXECUTED,36,316.157,Cervix_Ectocervix,
+PAX5,regulator,PUBLIC-DATASET SUPPORTED (rank #1; GSE225754 shIKZF1 +0.2851),INSUFFICIENT EVIDENCE (nuclear TF),N/A (intracellular nuclear TF),NOT EXECUTED,0,4.087,Small_Intestine_Terminal_Ileum,0.0
+EBF1,regulator,PUBLIC-DATASET SUPPORTED (rank #2),INSUFFICIENT EVIDENCE (nuclear TF),N/A (intracellular nuclear TF),NOT EXECUTED,21,61.128,Adipose_Subcutaneous,6.0
+BTK,regulator,PUBLIC-DATASET SUPPORTED (rank #3; GSE169152 excluded corrupted),PROTEIN SUPPORTED (CCLE lysate),N/A (intracellular kinase),NOT EXECUTED,1,17.428,Lung,2.0
+ZNF143,regulator,"PUBLIC-DATASET SUPPORTED (GSE191007 KO CD19 -1.6928 LFC, n=3)",PROTEIN SUPPORTED (PMID:36138187 publication),N/A (nuclear TF; downstream CD19 surface lit-only),NOT EXECUTED,25,22.551,Testis,10.0
+PRDX1,regulator,COMPUTATIONALLY PREDICTED (correlate; GTEx 51/51 ubiquitous flag!),INSUFFICIENT EVIDENCE,N/A (intracellular peroxiredoxin),NOT EXECUTED,51,790.598,Esophagus_Mucosa,
+IKZF1,regulator,PUBLIC-DATASET SUPPORTED (GSE225755 ATAC+RNA; Mendeley CITE-seq pairs),PROTEIN SUPPORTED (published Domizi 2025),N/A (nuclear TF),NOT EXECUTED,2,11.056,Small_Intestine_Terminal_Ileum,4.0
+CD81,regulator,PUBLIC-DATASET SUPPORTED (DepMap r=0.5950),PROTEIN SUPPORTED (CCLE lysate),SURFACE-PROTEIN SUPPORTED (chaperone; GSE302493 AbSeq + PXD016800),NOT EXECUTED,51,1119.46,Uterus,46.0
+NUDT21,regulator,PUBLIC-DATASET SUPPORTED (GSE191007 KO CD19 +0.6919 LFC; pan-essential),PROTEIN SUPPORTED (PMID:36138187 publication),N/A (intracellular RNA 3'-end factor),NOT EXECUTED,51,72.178,Brain_Cerebellar_Hemisphere,46.0
+SRSF3,regulator,PUBLIC-DATASET SUPPORTED (pan-essential Chronos -2.57),INSUFFICIENT EVIDENCE,N/A (nuclear splicing factor),NOT EXECUTED,51,169.268,Ovary,46.0
+SPPL3,regulator,PUBLIC-DATASET SUPPORTED (GSE225754 FDR=0.0187),INSUFFICIENT EVIDENCE,N/A (ER/Golgi protease; modulates CD19 glycosylation),NOT EXECUTED,47,84.05,Skin_Sun_Exposed_Lower_leg,46.0

@@ -1,0 +1,205 @@
+{
+  "audited_at_utc": "2026-12-19T06:48:53Z",
+  "model_id": "google/cellgemma-e4b",
+  "pinned_revision": "6212145e0131d3744171739ea5232afc6aaa7c76",
+  "min_transformers_version": "5.18.0",
+  "live_repo": {
+    "reachable": true,
+    "main_sha": "6212145e0131d3744171739ea5232afc6aaa7c76",
+    "matches_pinned_revision": true,
+    "gated": false,
+    "private": false,
+    "license": "apache-2.0",
+    "total_repo_files": 51,
+    "decoders_live": [
+      "dong",
+      "emeraldbay",
+      "hepg2",
+      "jurkat",
+      "k562",
+      "l1000",
+      "norman",
+      "parse",
+      "rpe1",
+      "sciplex",
+      "tahoe",
+      "tisch",
+      "vcc"
+    ],
+    "decoder_count": 13,
+    "b_all_decoder_available": false,
+    "shard_bytes": {
+      "model-00001-of-00003.safetensors": 4953075430,
+      "model-00002-of-00003.safetensors": 6069289112,
+      "model-00003-of-00003.safetensors": 4438775486
+    },
+    "tokenizer_json_bytes": 40629537,
+    "kg_sentences_json_bytes": 30786275,
+    "controls_sample_json_bytes": 65185883
+  },
+  "verified_config": {
+    "architectures": [
+      "Gemma4ForCausalLM"
+    ],
+    "model_type": "gemma4_text",
+    "dtype": "bfloat16",
+    "num_hidden_layers": 42,
+    "hidden_size": 2560,
+    "hidden_size_per_layer_input": 256,
+    "vocab_size": 282240,
+    "vocab_size_per_layer_input": 282240,
+    "tie_word_embeddings": true,
+    "sliding_window": 512,
+    "num_attention_heads": 8,
+    "num_key_value_heads": 2,
+    "num_kv_shared_layers": 18,
+    "max_position_embeddings": 131072,
+    "model_card_context_limit": 16384,
+    "quantization_config_in_repo": null
+  },
+  "stage1_spec": {
+    "prompt_wrapper": "<bos><|turn>user\\n{prompt}<turn|>\\n<|turn>model\\n",
+    "add_special_tokens": false,
+    "top_k": 1000,
+    "do_sample": true,
+    "temperature": 0.7,
+    "max_new_tokens": 8192,
+    "tokenizer_class": "GemmaTokenizer",
+    "min_transformers_version": "5.18.0.dev0"
+  },
+  "stage2_spec": {
+    "class_name": "ExpressionDecoder",
+    "input_dim": 12,
+    "hidden_dims": [
+      32,
+      32,
+      32
+    ],
+    "mean_delta_file": "mean_delta_global.json",
+    "baseline_transform": "max(0, control + mean_delta_global)"
+  },
+  "safetensors_memory_breakdown": {
+    "total_bytes": 15461062740,
+    "unquantized_gib": 6.999,
+    "quantizable_linear_raw_gib": 7.4,
+    "estimated_4bit_nf4_static_gib": 9.071
+  },
+  "memory_scenarios": [
+    {
+      "mode": "Native BF16 (no quant)",
+      "static_gib": 14.399,
+      "est_peak_kv_gib": 21.5,
+      "local_rtx3050_6gb": false,
+      "colab_t4_15gb": false,
+      "kaggle_p100_16gb": false,
+      "kaggle_t4x2_30gb": true
+    },
+    {
+      "mode": "4-bit NF4 + FP16 unquant PLE/Embed",
+      "static_gib": 9.071,
+      "est_peak_kv_gib": 12.2,
+      "local_rtx3050_6gb": false,
+      "colab_t4_15gb": true,
+      "kaggle_p100_16gb": false,
+      "kaggle_t4x2_30gb": true
+    }
+  ],
+  "tokenizer_audit": {
+    "available": true,
+    "path": "C:\\Users\\gsven\\antigenControlMap\\data\\raw\\reference\\cellgemma\\tokenizer.json",
+    "model_type": "BPE",
+    "vocab_size": 282240,
+    "added_tokens_count": 20279,
+    "special_tokens_present": {
+      "<bos>": true,
+      "<eos>": true,
+      "<pad>": true,
+      "<|turn>": true,
+      "<turn|>": true,
+      "<|turn>user": false,
+      "<|turn>model": false
+    },
+    "all_22_genes_checked": 22,
+    "exact_gene_token_hits": 22,
+    "note": "Raw tokenizer.json vocab membership check only; subword BPE/Unigram encoding of multi-char gene symbols still splits names absent from single-token entries. Exact token IDs should be verified via AutoTokenizer in cloud."
+  },
+  "kg_sentences_audit": {
+    "available": true,
+    "path": "C:\\Users\\gsven\\antigenControlMap\\data\\raw\\reference\\cellgemma\\kg_sentences.json",
+    "total_gene_entries": 19881,
+    "panel_genes_present": 22,
+    "panel_genes_missing": []
+  },
+  "baseline_visibility": {
+    "available": true,
+    "baseline_id": "GSE153670_PreCART19_BM_RAW",
+    "n_genes": 19238,
+    "official_top_k": 1000,
+    "decoders": {
+      "jurkat": {
+        "shared_nonzero_genes": 14291,
+        "cd19_rank": 325,
+        "cd19_in_top_1000": true,
+        "panel_ranks": {
+          "CD19": 325,
+          "CD22": 467,
+          "MS4A1": 1945,
+          "CD79A": 587,
+          "CD72": 2285,
+          "CD276": 13050,
+          "GPNMB": 10991,
+          "PAX5": 440,
+          "EBF1": 1146,
+          "BTK": 677,
+          "ZNF143": 6844,
+          "PRDX1": 275,
+          "IKZF1": 240,
+          "NUDT21": 1150,
+          "SRSF3": 307,
+          "SPPL3": 4868,
+          "CUL1": 2448,
+          "CD81": 688,
+          "SYK": 545,
+          "EZH2": 2421,
+          "TCF3": 137,
+          "RHOA": 122
+        },
+        "panel_in_top_1000_count": 12
+      },
+      "tahoe": {
+        "shared_nonzero_genes": 15198,
+        "cd19_rank": 356,
+        "cd19_in_top_1000": true,
+        "panel_ranks": {
+          "CD19": 356,
+          "CD22": 505,
+          "MS4A1": 2074,
+          "CD79A": 640,
+          "CD72": 2431,
+          "CD276": 13864,
+          "GPNMB": 11645,
+          "PAX5": 474,
+          "EBF1": 1238,
+          "BTK": 735,
+          "ZNF143": 7248,
+          "PRDX1": 305,
+          "IKZF1": 268,
+          "NUDT21": 1242,
+          "SRSF3": 338,
+          "SPPL3": 5168,
+          "CUL1": 2606,
+          "CD81": 748,
+          "SYK": 590,
+          "EZH2": 2579,
+          "TCF3": 154,
+          "RHOA": 138
+        },
+        "panel_in_top_1000_count": 12
+      }
+    }
+  },
+  "b_all_decoder_exists": false,
+  "decoder_csv": "C:\\Users\\gsven\\antigenControlMap\\reports\\phase15\\phase15_decoder_tensor_audit.csv",
+  "gene_compatibility_csv": "C:\\Users\\gsven\\antigenControlMap\\reports\\phase15\\phase15_gene_token_compatibility.csv",
+  "query_errors": []
+}

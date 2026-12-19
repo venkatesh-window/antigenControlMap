@@ -1,0 +1,63 @@
+{
+  "audited_at_utc": "2026-12-19T06:50:11Z",
+  "ena_prjna643723_gse153697_raw_fastq": {
+    "reachable": true,
+    "bioproject": "PRJNA643723",
+    "geo_accession": "GSE153697",
+    "run_count": 2,
+    "runs": [
+      {
+        "run_accession": "SRR12135757",
+        "experiment_title": "NextSeq 500 sequencing: GSM4649254: B-ALL tumoral clones, HTO_library Homo sapiens RNA-Seq",
+        "library_strategy": "RNA-Seq",
+        "fastq_bytes_total": 1390690548,
+        "fastq_gb_decimal": 1.39,
+        "fastq_ftp_count": 2
+      },
+      {
+        "run_accession": "SRR12135758",
+        "experiment_title": "NextSeq 500 sequencing: GSM4649255: B-ALL tumoral clones, mRNA_library Homo sapiens RNA-Seq",
+        "library_strategy": "RNA-Seq",
+        "fastq_bytes_total": 28447848209,
+        "fastq_gb_decimal": 28.45,
+        "fastq_ftp_count": 2
+      }
+    ],
+    "total_compressed_fastq_gb": 29.84,
+    "intron_retention_status": "NOT_RUN_LOCAL_STORAGE_AND_HPC_REQUIRED",
+    "reason": "Raw FASTQs publicly accessible on ENA (29.84 GB compressed), but splice-aware BAM realignment (STAR/CellRanger + rMATS/IRFinder) requires ~35 GB hg38 index + ~80-120 GB temporary scratch, deferred to collaborator HPC / dedicated compute."
+  },
+  "cytobank_access_recheck": [
+    {
+      "dataset_id": "CYTOBANK_121064",
+      "url": "https://community.cytobank.org/cytobank/experiments/121064",
+      "http_status": 302,
+      "redirect_location": "https://community.cytobank.org/cytobank/login",
+      "status": "BLOCKED"
+    },
+    {
+      "dataset_id": "CYTOBANK_121078",
+      "url": "https://community.cytobank.org/cytobank/experiments/121078",
+      "http_status": 302,
+      "redirect_location": "https://community.cytobank.org/cytobank/login",
+      "status": "BLOCKED"
+    },
+    {
+      "dataset_id": "CYTOBANK_121091",
+      "url": "https://community.cytobank.org/cytobank/experiments/121091",
+      "http_status": 302,
+      "redirect_location": "https://community.cytobank.org/cytobank/login",
+      "status": "BLOCKED"
+    }
+  ],
+  "key_unresolved_data_gaps": [
+    "No B-ALL CellGemma ExpressionDecoder exists (0/13 live decoders).",
+    "MENDELEY_X6KKJP7XYV lacks a CD22 AbSeq surface epitope (n=3 matched pre/relapse pairs).",
+    "GSE176418 processed scATAC matrix lacks uninfected T-cell controls (0/245).",
+    "GSE153697 gene-count matrix lacks intron/junction counts; raw ENA FASTQs verified at 29.84 GB compressed (requires HPC alignment).",
+    "CYTOBANK_121064/121078/121091 remain HTTP 302 login-gated; DRUGBANK_PUBLIC requires academic registration.",
+    "GSE169152 remains quarantined (98.8% corrupted decimals).",
+    "PRDX1 (#5 regulator) is expressed in 51/51 healthy GTEx v8 non-lymphoid tissues >=10 TPM (max 790.598 TPM, Esophagus_Mucosa).",
+    "Zero prospective wet-lab surface-rescue or CAR-T killing assays executed (WL-01 to WL-05)."
+  ]
+}

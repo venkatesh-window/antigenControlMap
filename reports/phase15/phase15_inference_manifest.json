@@ -1,0 +1,26 @@
+{
+  "generated_at_utc": "2026-12-19T06:48:59Z",
+  "model_id": "google/cellgemma-e4b",
+  "model_revision": "6212145e0131d3744171739ea5232afc6aaa7c76",
+  "execution_status": "NOT EXECUTED",
+  "outcome_code": "BLOCKED_LOCAL_CPU_TORCH_AND_LOW_VRAM_GPU",
+  "weights_downloaded": false,
+  "model_loaded": false,
+  "b_all_decoder_exists": false,
+  "pilots_planned": 2,
+  "pilots_executed": 0,
+  "prediction_rows": 14,
+  "non_null_predictions": 0,
+  "genuine_stage1_residual_rows": 0,
+  "mean_global_fallback_rows": 0,
+  "cloud_execution_note": "Local agent environment cannot access user Google Colab or Kaggle accounts. Run notebooks/phase15_colab_cellgemma_pilot.ipynb or notebooks/phase15_kaggle_cellgemma_pilot.ipynb on a free T4 GPU, then import the ZIP via `python -m src.cellgemma.phase15_preflight --ingest-bundle <zip>`.",
+  "blockers": [
+    "PyTorch CUDA unavailable (torch=2.14.1+cpu).",
+    "Physical GPU NVIDIA GeForce RTX 3050 6GB Laptop GPU has only 6.0 GiB VRAM (free=5.86 GiB; compute_cap=8.6), below 9.071 GiB static / ~12.2 GiB peak 4-bit NF4 requirement.",
+    "transformers package is not installed (requires >=5.18.0 for gemma4_text).",
+    "Required ML package 'accelerate' is not installed.",
+    "Required ML package 'bitsandbytes' is not installed.",
+    "Required ML package 'safetensors' is not installed.",
+    "Required ML package 'huggingface_hub' is not installed."
+  ]
+}

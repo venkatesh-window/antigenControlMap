@@ -1,0 +1,15 @@
+entity,ablation,spearman_rho_vs_full,bench_top5_hits,bench_top10_hits,ibru_rank,pevo_rank,ingenol_rank,top3_compounds
+drug_route2_85,full_route2_baseline,1.0,2/3,2/3,3.0,4.0,11.0,TIRABRUTINIB; Tirabrutinib (hydrochloride); IBRUTINIB
+drug_route2_85,ablate_chembl_moa_differentiation,0.9102,0/3,0/3,23.0,32.0,32.0,TIRABRUTINIB; Tirabrutinib (hydrochloride); REMIBRUTINIB
+drug_route2_85,ablate_normal_tissue_safety,0.9724,2/3,3/3,2.0,1.0,10.0,PEVONEDISTAT; TIRABRUTINIB; Tirabrutinib (hydrochloride)
+drug_route2_85,ablate_secondary_antigen_penalty,0.9987,2/3,2/3,3.0,4.0,11.0,TIRABRUTINIB; Tirabrutinib (hydrochloride); IBRUTINIB
+drug_route2_85,ablate_empirical_exp_bonus,1.0,2/3,2/3,3.0,4.0,11.0,TIRABRUTINIB; Tirabrutinib (hydrochloride); IBRUTINIB
+drug_route2_85,equal_weights_reg_safety,0.9746,1/3,1/3,3.0,23.0,31.0,TIRABRUTINIB; Tirabrutinib (hydrochloride); IBRUTINIB
+drug_route2_85,safety_heavy_weights,0.9519,0/3,0/3,18.0,28.0,35.0,TIRABRUTINIB; Tirabrutinib (hydrochloride); REMIBRUTINIB
+regulator_6pillar_21,full_6pillar,1.0,2/5 (GradeA 1/2),3/5,,,,PAX5; EBF1; BTK
+regulator_6pillar_21,drop_p1_mechanism,0.9818,2/5 (GradeA 1/2),3/5,,,,PAX5; EBF1; BTK
+regulator_6pillar_21,drop_p2_regulator,0.9038,1/5 (GradeA 0/2),2/5,,,,PAX5; EBF1; BTK
+regulator_6pillar_21,drop_p3_protein,0.9727,2/5 (GradeA 1/2),3/5,,,,PAX5; EBF1; BTK
+regulator_6pillar_21,drop_p4_safety,0.8818,2/5 (GradeA 1/2),4/5,,,,ZNF143; PAX5; EBF1
+regulator_6pillar_21,drop_p5_escape,0.9779,2/5 (GradeA 1/2),3/5,,,,PAX5; EBF1; BTK
+regulator_6pillar_21,drop_p6_validation,0.8896,2/5 (GradeA 1/2),3/5,,,,PAX5; EBF1; BTK

@@ -1,0 +1,34 @@
+{
+  "generated_at_utc": "2026-12-19T06:49:54Z",
+  "cellgemma_predictions_source": "C:\\Users\\gsven\\antigenControlMap\\reports\\phase15\\phase15_pilot_predictions.csv",
+  "cellgemma_executed_rows": 0,
+  "cellgemma_validation_status": "NOT EXECUTED",
+  "independent_ball_contrasts_benchmarked": 9,
+  "pretraining_overlap_datasets_excluded": [
+    "FIGSHARE_29498366",
+    "GSE133344",
+    "GSE139944",
+    "GSE92742",
+    "TAHOE_100M"
+  ],
+  "repeated_seed_stability": {
+    "status": "NOT EXECUTED",
+    "seed_count": 0,
+    "mean_pairwise_spearman": NaN,
+    "mean_abs_diff": NaN
+  },
+  "mendeley_surface_vs_rna_check": {
+    "available": true,
+    "paired_patients": 3,
+    "cd19_rna_delta_range": [
+      -0.1293,
+      0.0305
+    ],
+    "cd19_abseq_delta_range": [
+      -2.9292,
+      -2.3822
+    ],
+    "note": "Demonstrates why RNA-only model validation cannot establish surface CD19 restoration."
+  },
+  "surface_restoration_proven": false
+}
