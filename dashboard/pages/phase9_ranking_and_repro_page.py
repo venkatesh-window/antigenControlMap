@@ -41,8 +41,13 @@ def main() -> None:
         st.markdown(rep_md)
 
     gate, _ = load_phase9_json("phase9_pilot_gate.json")
-    with st.expander("Phase 9 Complete Manifest & Limitations JSON"):
-        st.json({"manifest_limitations": manifest.get("limitations"), "pilot_gate": gate})
+    ball_gate, _ = load_phase9_json("phase9_ball_eligibility_gate.json")
+    with st.expander("Phase 9 Complete Manifest, Separate Gates & Limitations JSON"):
+        st.json({
+            "manifest_limitations": manifest.get("limitations"),
+            "technical_pilot_gate": gate,
+            "ball_eligibility_gate": ball_gate or manifest.get("ball_eligibility_gate"),
+        })
 
 
 if __name__ == "__main__":

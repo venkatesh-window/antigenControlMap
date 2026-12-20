@@ -18,6 +18,7 @@ import pytest
 from config.settings import AppSettings, get_settings
 from src.cellgemma.inference_engine import (
     _classify_ingested_rows,
+    evaluate_phase9_ball_prediction_eligibility_gate,
     evaluate_phase9_pilot_go_no_go_gate,
     run_phase9_cellgemma_inference,
 )
@@ -152,8 +153,13 @@ def test_pilot_go_no_go_gate_rules() -> None:
         {
             "perturbation_id": "CRISPR_KD_ZNF143_jurkat",
             "target_antigen": "CD19",
+            "decoder": "jurkat",
+            "b_all_context_match": False,
+            "is_out_of_context_for_ball": True,
             "execution_status": "executed",
             "prediction_category": "genuine_stage1_residual_prediction",
+            "stage1_emitted_in_target": True,
+            "mean_global_fallback_used": False,
             "predicted_expression": 1.35,
             "predicted_log2_fc": -0.45,
             "stage1_parsed_deg_count": 14,
@@ -163,8 +169,13 @@ def test_pilot_go_no_go_gate_rules() -> None:
         {
             "perturbation_id": "DRUG_Panobinostat_tahoe",
             "target_antigen": "CD19",
+            "decoder": "tahoe",
+            "b_all_context_match": False,
+            "is_out_of_context_for_ball": True,
             "execution_status": "executed",
             "prediction_category": "mean_global_fallback_only",
+            "stage1_emitted_in_target": False,
+            "mean_global_fallback_used": True,
             "predicted_expression": 1.05,
             "predicted_log2_fc": 0.12,
             "stage1_parsed_deg_count": 9,
@@ -172,6 +183,7 @@ def test_pilot_go_no_go_gate_rules() -> None:
             "cd19_in_source_prompt": True,
         },
     ]
+    # A. Technical gate passes with technical-only label (never implies B-ALL scientific validity)
     gate_pass = evaluate_phase9_pilot_go_no_go_gate(
         pilot_rows=good_rows,
         hw_report=hw_ok,
@@ -179,8 +191,23 @@ def test_pilot_go_no_go_gate_rules() -> None:
         model_loaded=True,
     )
     assert gate_pass["passed"] is True
-    assert gate_pass["decision"] == "GO_EXPAND_TO_REMAINING_11"
+    assert gate_pass["decision"] == "GO_TECHNICAL_PILOT_ONLY"
+    assert gate_pass["gate_scope"] == "TECHNICAL_EXECUTION_ONLY"
+    assert gate_pass["b_all_scientific_validity_established"] is False
 
+    # B. Exact same Jurkat/Tahoe exploratory rows fail the separate B-ALL eligibility gate
+    ball_fail_ooc = evaluate_phase9_ball_prediction_eligibility_gate(pilot_rows=good_rows, target_antigen="CD19")
+    assert ball_fail_ooc["passed"] is False
+    assert ball_fail_ooc["decision"] == "NOT_ELIGIBLE_FOR_BALL_PREDICTION"
+    assert ball_fail_ooc["experimental_validation_proven"] is False
+    assert ball_fail_ooc["antigen_restoration_proven"] is False
+    assert "2_b_all_context_match_true" in ball_fail_ooc["failed_criteria"]
+    assert "3_not_out_of_context_for_ball" in ball_fail_ooc["failed_criteria"]
+    assert "4_genuine_stage1_residual_category" in ball_fail_ooc["failed_criteria"]
+    assert "6_stage1_emitted_in_target_true" in ball_fail_ooc["failed_criteria"]
+    assert "8_no_fallback_only_as_residual" in ball_fail_ooc["failed_criteria"]
+
+    # G. NaN and Inf fail both technical and B-ALL gates
     bad_nan_rows = [dict(good_rows[0]), {**good_rows[1], "predicted_log2_fc": float("nan")}]
     gate_fail_nan = evaluate_phase9_pilot_go_no_go_gate(
         pilot_rows=bad_nan_rows,
@@ -192,7 +219,17 @@ def test_pilot_go_no_go_gate_rules() -> None:
     assert gate_fail_nan["decision"] == "NO_GO_STOP_AT_PILOT"
     assert "4_all_predictions_finite" in gate_fail_nan["failed_criteria"]
 
-    # Missing predicted_expression column should safely fail criterion 4 rather than raising AttributeError
+    bad_inf_rows = [dict(good_rows[0]), {**good_rows[1], "predicted_expression": float("inf")}]
+    gate_fail_inf = evaluate_phase9_pilot_go_no_go_gate(
+        pilot_rows=bad_inf_rows,
+        hw_report=hw_ok,
+        load_info={"dtype": "float16"},
+        model_loaded=True,
+    )
+    assert gate_fail_inf["passed"] is False
+    assert "4_all_predictions_finite" in gate_fail_inf["failed_criteria"]
+
+    # H. Missing columns do not raise exceptions and never produce a false pass
     missing_col_rows = [{k: v for k, v in r.items() if k != "predicted_expression"} for r in good_rows]
     gate_missing_col = evaluate_phase9_pilot_go_no_go_gate(
         pilot_rows=missing_col_rows,
@@ -203,6 +240,26 @@ def test_pilot_go_no_go_gate_rules() -> None:
     assert gate_missing_col["passed"] is False
     assert "4_all_predictions_finite" in gate_missing_col["failed_criteria"]
 
+    gate_missing_status = evaluate_phase9_pilot_go_no_go_gate(
+        pilot_rows=[{"target_antigen": "CD19"}],
+        hw_report=hw_ok,
+        load_info={"dtype": "float16"},
+        model_loaded=True,
+    )
+    assert gate_missing_status["passed"] is False
+    assert gate_missing_status["decision"] == "NO_GO_STOP_AT_PILOT"
+
+    # I. Existing duplicate-record and VRAM checks continue to work
+    dup_rows = [dict(good_rows[0]), dict(good_rows[0]), dict(good_rows[1])]
+    gate_dup = evaluate_phase9_pilot_go_no_go_gate(
+        pilot_rows=dup_rows,
+        hw_report=hw_ok,
+        load_info={"dtype": "float16"},
+        model_loaded=True,
+    )
+    assert gate_dup["passed"] is False
+    assert "6_no_duplicate_or_fabricated_records" in gate_dup["failed_criteria"]
+
     bad_vram_rows = [dict(good_rows[0]), {**good_rows[1], "gpu_vram_peak_gb": 15.1}]
     gate_fail_vram = evaluate_phase9_pilot_go_no_go_gate(
         pilot_rows=bad_vram_rows,
@@ -212,6 +269,86 @@ def test_pilot_go_no_go_gate_rules() -> None:
     )
     assert gate_fail_vram["passed"] is False
     assert "7_vram_within_free_tier_limit" in gate_fail_vram["failed_criteria"]
+
+
+def test_ball_prediction_eligibility_gate_fail_closed_matrix() -> None:
+    valid_ball_row = {
+        "perturbation_id": "HYPOTHETICAL_BALL_PILOT",
+        "target_antigen": "CD19",
+        "execution_status": "executed",
+        "b_all_context_match": True,
+        "is_out_of_context_for_ball": False,
+        "prediction_category": "genuine_stage1_residual_prediction",
+        "prediction_mode": "stage1_residual_deg",
+        "stage1_emitted_in_target": True,
+        "mean_global_fallback_used": False,
+        "predicted_expression": 2.4,
+        "predicted_log2_fc": 0.35,
+        "cd19_in_source_prompt": True,
+    }
+    ok = evaluate_phase9_ball_prediction_eligibility_gate(pilot_rows=[valid_ball_row], target_antigen="CD19")
+    assert ok["passed"] is True
+    assert ok["decision"] == "ELIGIBLE_FOR_BALL_CONTEXT_REVIEW"
+    # Even when eligible, biological validation and antigen restoration remain False
+    assert ok["experimental_validation_proven"] is False
+    assert ok["antigen_restoration_proven"] is False
+
+    # C. Missing b_all_context_match fails closed
+    no_ctx = {k: v for k, v in valid_ball_row.items() if k != "b_all_context_match"}
+    r_c = evaluate_phase9_ball_prediction_eligibility_gate(pilot_rows=[no_ctx], target_antigen="CD19")
+    assert r_c["passed"] is False
+    assert "2_b_all_context_match_true" in r_c["failed_criteria"]
+
+    # D. is_out_of_context_for_ball=True fails closed
+    r_d = evaluate_phase9_ball_prediction_eligibility_gate(
+        pilot_rows=[{**valid_ball_row, "is_out_of_context_for_ball": True}], target_antigen="CD19"
+    )
+    assert r_d["passed"] is False
+    assert "3_not_out_of_context_for_ball" in r_d["failed_criteria"]
+
+    # E. mean_global_fallback_only fails closed (and sneaky fallback_used=True mislabeled as genuine fails too)
+    r_e1 = evaluate_phase9_ball_prediction_eligibility_gate(
+        pilot_rows=[{**valid_ball_row, "prediction_category": "mean_global_fallback_only"}], target_antigen="CD19"
+    )
+    assert r_e1["passed"] is False
+    assert "4_genuine_stage1_residual_category" in r_e1["failed_criteria"]
+    assert "8_no_fallback_only_as_residual" in r_e1["failed_criteria"]
+
+    r_e2 = evaluate_phase9_ball_prediction_eligibility_gate(
+        pilot_rows=[{**valid_ball_row, "mean_global_fallback_used": True}], target_antigen="CD19"
+    )
+    assert r_e2["passed"] is False
+    assert "8_no_fallback_only_as_residual" in r_e2["failed_criteria"]
+
+    # F. stage1_emitted_in_target != True fails closed
+    r_f = evaluate_phase9_ball_prediction_eligibility_gate(
+        pilot_rows=[{**valid_ball_row, "stage1_emitted_in_target": False}], target_antigen="CD19"
+    )
+    assert r_f["passed"] is False
+    assert "6_stage1_emitted_in_target_true" in r_f["failed_criteria"]
+
+    # G. NaN and Inf fail closed
+    for bad_val in (float("nan"), float("inf"), float("-inf")):
+        r_g = evaluate_phase9_ball_prediction_eligibility_gate(
+            pilot_rows=[{**valid_ball_row, "predicted_log2_fc": bad_val}], target_antigen="CD19"
+        )
+        assert r_g["passed"] is False
+        assert "5_predictions_finite" in r_g["failed_criteria"]
+
+    # H. Empty rows and missing columns never raise exceptions and never false-pass
+    r_empty = evaluate_phase9_ball_prediction_eligibility_gate(pilot_rows=[], target_antigen="CD19")
+    assert r_empty["passed"] is False
+    assert r_empty["decision"] == "NOT_ELIGIBLE_FOR_BALL_PREDICTION"
+
+    r_cols = evaluate_phase9_ball_prediction_eligibility_gate(pilot_rows=[{"foo": "bar"}], target_antigen="CD19")
+    assert r_cols["passed"] is False
+    assert len(r_cols["failed_criteria"]) == 8
+
+    # Missing visibility column fails closed
+    no_vis = {k: v for k, v in valid_ball_row.items() if k != "cd19_in_source_prompt"}
+    r_vis = evaluate_phase9_ball_prediction_eligibility_gate(pilot_rows=[no_vis], target_antigen="CD19")
+    assert r_vis["passed"] is False
+    assert "7_target_visibility_recorded" in r_vis["failed_criteria"]
 
 
 def test_offline_phase9_inference_preserves_nan_and_blocks_download(tmp_path: Path) -> None:

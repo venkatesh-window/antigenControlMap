@@ -122,10 +122,12 @@ def render_phase9_status_banner() -> dict[str, Any] | None:
     fallback_n = int(manifest.get("mean_global_fallback_rows", 0))
 
     if cloud_status == "executed_in_cloud" and exec_n > 0:
+        ball_eligible = bool(manifest.get("ball_prediction_eligible", False))
         st.success(
             f"{format_phase9_status_pill(cloud_status)} | Executed {exec_n}/{planned_n} perturbations | "
             f"Genuine Stage 1 residual rows: {genuine_n} | Mean-global fallback rows: {fallback_n} | "
-            f"Pilot gate passed: {pilot_passed}. Note: jurkat (T-ALL) and tahoe (solid tumors) remain out-of-context for B-ALL, "
+            f"Technical pilot gate passed: {pilot_passed} | B-ALL prediction eligible: {ball_eligible}. "
+            f"Note: jurkat (T-ALL) and tahoe (solid tumors) remain out-of-context for B-ALL, "
             f"and wet-lab validation remains {format_phase9_status_pill('not_executed')}."
         )
     else:

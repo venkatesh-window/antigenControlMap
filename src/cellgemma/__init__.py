@@ -10,6 +10,7 @@ from src.cellgemma.decoder_registry import (
     validate_decoder_name,
 )
 from src.cellgemma.inference_engine import (
+    evaluate_phase9_ball_prediction_eligibility_gate,
     evaluate_phase9_pilot_go_no_go_gate,
     run_cellgemma_perturbation_suite,
     run_phase5_cellgemma_inference,
@@ -33,6 +34,7 @@ __all__ = [
     "MODEL_ID",
     "VERIFIED_DECODERS",
     "build_phase5_decoder_compatibility",
+    "evaluate_phase9_ball_prediction_eligibility_gate",
     "evaluate_phase9_pilot_go_no_go_gate",
     "fetch_lightweight_decoder_metadata",
     "inspect_pinned_upstream_cellgemma",

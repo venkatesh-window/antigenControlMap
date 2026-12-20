@@ -22,8 +22,8 @@ def main() -> None:
 
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("Cloud Execution", str(manifest.get("cloud_execution_status", "deferred")))
-    c2.metric("Pilot GO/NO-GO Gate", "PASS" if manifest.get("pilot_passed") else "NO-GO")
-    c3.metric("Perturbations Executed", f"{manifest.get('executed_perturbations', 0)}/{manifest.get('planned_perturbations', 13)}")
+    c2.metric("Technical Pilot Gate", "TECH PASS" if manifest.get("pilot_passed") else "NO-GO")
+    c3.metric("B-ALL Eligibility Gate", "ELIGIBLE" if manifest.get("ball_prediction_eligible") else "NOT ELIGIBLE")
     c4.metric("Genuine Residual / Fallback", f"{manifest.get('genuine_residual_prediction_rows', 0)} / {manifest.get('mean_global_fallback_rows', 0)}")
 
     st.subheader("7-Status Component Registry")
@@ -77,13 +77,13 @@ def main() -> None:
         if cg_man.get("load_info"):
             st.json(cg_man["load_info"])
 
-    st.subheader("7-Criterion Pilot GO/NO-GO Gate")
+    st.subheader("7-Criterion Technical Pilot Gate (Execution Only)")
     gate, _ = load_phase9_json("phase9_pilot_gate.json")
     if gate:
         if gate.get("passed"):
-            st.success(f"Gate Decision: `{gate.get('decision')}` ({gate.get('status')})")
+            st.success(f"Technical Gate Decision: `{gate.get('decision')}` ({gate.get('status')}) — technical execution only; not B-ALL scientific validity.")
         else:
-            st.error(f"Gate Decision: `{gate.get('decision')}` ({gate.get('status')}) — {gate.get('reason')}")
+            st.error(f"Technical Gate Decision: `{gate.get('decision')}` ({gate.get('status')}) — {gate.get('reason')}")
         crit = gate.get("criteria") or {}
         st.dataframe(
             pd.DataFrame(
@@ -92,6 +92,29 @@ def main() -> None:
             use_container_width=True,
             hide_index=True,
         )
+
+    st.subheader("Separate B-ALL Prediction Eligibility Gate (Fail-Closed)")
+    ball_gate, _ = load_phase9_json("phase9_ball_eligibility_gate.json")
+    if not ball_gate:
+        ball_gate = manifest.get("ball_eligibility_gate")
+    if ball_gate:
+        if ball_gate.get("passed"):
+            st.info(
+                f"B-ALL Eligibility Decision: `{ball_gate.get('decision')}` — decoder-context eligibility only; "
+                "does NOT prove antigen restoration or therapeutic efficacy."
+            )
+        else:
+            st.warning(f"B-ALL Eligibility Decision: `{ball_gate.get('decision')}` — {ball_gate.get('reason')}")
+        b_crit = ball_gate.get("criteria") or {}
+        st.dataframe(
+            pd.DataFrame(
+                [{"Criterion": k, "Passed": bool(v), "Indicator": "PASS" if v else "NOT ELIGIBLE"} for k, v in b_crit.items()]
+            ),
+            use_container_width=True,
+            hide_index=True,
+        )
+    else:
+        st.warning("B-ALL Eligibility Decision: `NOT_ELIGIBLE_FOR_BALL_PREDICTION` (gate record unavailable; failing closed).")
 
     pred_df, _ = load_phase9_csv("phase9_cellgemma_predictions.csv")
     if pred_df is not None and not pred_df.empty:

@@ -536,7 +536,12 @@ def run_phase12_pipeline(
         "cellgemma_model_load": "executed_in_cloud" if cg_res["model_loaded"] else "not_executed",
         "cellgemma_live_cloud_inference": decision["cloud_execution_status"],
         "genuine_stage1_residual_predictions": "executed_in_cloud" if decision["genuine_residual_rows"] > 0 else "not_executed",
-        "independent_ball_prediction_validation": "independently_validated" if decision["genuine_residual_rows"] > 0 else "not_executed",
+        "ball_prediction_eligibility": (
+            "eligible_for_review"
+            if bool(cg_res.get("ball_prediction_eligible", False))
+            else "not_executed"
+        ),
+        "independent_ball_prediction_validation": "not_executed",
         "surface_cd19_and_wetlab_validation": "not_executed",
     }
 
@@ -551,6 +556,8 @@ def run_phase12_pipeline(
         "preflight": preflight,
         "model_loading_report": model_loading_report,
         "pilot_gate": cg_res["pilot_gate"],
+        "ball_prediction_eligible": bool(cg_res.get("ball_prediction_eligible", False)),
+        "ball_eligibility_gate": cg_res.get("ball_eligibility_gate"),
         "decision": decision,
         "validation_checks": val_res["checks"],
         "status_classification": status_classification,
@@ -578,7 +585,8 @@ def run_phase12_pipeline(
         f"- **Download / Load Timings (s):** `download={load_info.get('download_duration_seconds')}` | `load={load_info.get('model_load_duration_seconds')}`",
         f"- **Pilot A (`CRISPR_KD_ZNF143_jurkat`, out-of-context T-ALL):** `CD19={pA_st}` (Source rank `#{pA['cd19_source_rank'].iloc[0] if not pA.empty else '?'}`)",
         f"- **Pilot B (`DRUG_Panobinostat_tahoe`, out-of-context solid tumor):** `CD19={pB_st}` (Source rank `#{pB['cd19_source_rank'].iloc[0] if not pB.empty else '?'}`)",
-        f"- **7-Criterion Pilot GO/NO-GO Gate:** `{cg_res['pilot_gate'].get('decision')}` (`passed={cg_res['pilot_gate'].get('passed')}`)",
+        f"- **7-Criterion Technical Pilot Gate (execution only; not B-ALL validity):** `{cg_res['pilot_gate'].get('decision')}` (`passed={cg_res['pilot_gate'].get('passed')}`)",
+        f"- **B-ALL Prediction Eligibility Gate:** `{(cg_res.get('ball_eligibility_gate') or {}).get('decision', 'NOT_ELIGIBLE_FOR_BALL_PREDICTION')}` (`eligible={bool(cg_res.get('ball_prediction_eligible', False))}`)",
         f"- **Executed Perturbations:** `{decision['executed_perturbations']} / 13` (`genuine_residual={decision['genuine_residual_rows']}`, `mean_global_fallback={decision['mean_global_fallback_rows']}`)",
         f"- **Final Phase 12 Decision:** `{decision['outcome_code']}`",
         f"- **Decision Evidence:** {decision['reason']}",

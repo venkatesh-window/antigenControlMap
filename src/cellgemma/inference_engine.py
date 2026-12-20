@@ -2718,7 +2718,12 @@ def evaluate_phase9_pilot_go_no_go_gate(
     load_info: dict[str, Any],
     model_loaded: bool,
 ) -> dict[str, Any]:
-    """Evaluate all 7 mandatory GO/NO-GO criteria after Pilot A (ZNF143 jurkat) + Pilot B (Panobinostat tahoe)."""
+    """Evaluate all 7 technical execution criteria after Pilot A (ZNF143 jurkat) + Pilot B (Panobinostat tahoe).
+
+    IMPORTANT: Passing this gate confirms technical execution only (`GO_TECHNICAL_PILOT_ONLY`).
+    It does NOT establish B-ALL context validity, CD19 restoration, or therapeutic efficacy.
+    Use `evaluate_phase9_ball_prediction_eligibility_gate()` separately for B-ALL context eligibility.
+    """
     df = pd.DataFrame(pilot_rows) if pilot_rows else pd.DataFrame()
     effective_vram = hw_report.get("total_gpu_vram_gb") or hw_report.get("gpu_vram_gb")
 
@@ -2732,10 +2737,21 @@ def evaluate_phase9_pilot_go_no_go_gate(
             "6_no_duplicate_or_fabricated_records": False,
             "7_vram_within_free_tier_limit": False,
         }
-        return {"passed": False, "decision": "NO_GO", "criteria": criteria, "reason": "No pilot rows available."}
+        return {
+            "passed": False,
+            "decision": "NO_GO_STOP_AT_PILOT",
+            "gate_scope": "TECHNICAL_EXECUTION_ONLY",
+            "b_all_scientific_validity_established": False,
+            "criteria": criteria,
+            "failed_criteria": list(criteria.keys()),
+            "reason": "No pilot rows available.",
+        }
 
-    exec_df = df[df["execution_status"] == "executed"]
-    pids_ok = set(exec_df["perturbation_id"].unique())
+    if "execution_status" in df.columns:
+        exec_df = df[df["execution_status"] == "executed"]
+    else:
+        exec_df = df.iloc[0:0]
+    pids_ok = set(exec_df["perturbation_id"].unique()) if (not exec_df.empty and "perturbation_id" in exec_df.columns) else set()
     both_pilots_done = set(PHASE7_PILOT_IDS).issubset(pids_ok)
 
     ex_vals = (
@@ -2764,7 +2780,10 @@ def evaluate_phase9_pilot_go_no_go_gate(
         and "prediction_category" in df.columns
         and df["prediction_category"].notna().all()
     )
-    no_dups = bool(df.duplicated(subset=["perturbation_id", "target_antigen"]).sum() == 0)
+    if "perturbation_id" in df.columns and "target_antigen" in df.columns:
+        no_dups = bool(df.duplicated(subset=["perturbation_id", "target_antigen"]).sum() == 0)
+    else:
+        no_dups = False
 
     peak_vals = (
         pd.to_numeric(exec_df["gpu_vram_peak_gb"], errors="coerce").dropna()
@@ -2790,12 +2809,161 @@ def evaluate_phase9_pilot_go_no_go_gate(
     failed = [k for k, v in criteria.items() if not v]
     return {
         "passed": passed,
-        "decision": "GO_EXPAND_TO_REMAINING_11" if passed else "NO_GO_STOP_AT_PILOT",
+        "decision": "GO_TECHNICAL_PILOT_ONLY" if passed else "NO_GO_STOP_AT_PILOT",
+        "gate_scope": "TECHNICAL_EXECUTION_ONLY",
+        "b_all_scientific_validity_established": False,
         "criteria": criteria,
         "failed_criteria": failed,
         "peak_vram_gb": peak_max,
         "effective_vram_gb": effective_vram,
-        "reason": "All 7 pilot criteria verified." if passed else f"Pilot gate blocked: {', '.join(failed)}",
+        "reason": (
+            "All 7 technical pilot criteria verified (technical execution only; NOT B-ALL scientific validity)."
+            if passed
+            else f"Technical pilot gate blocked: {', '.join(failed)}"
+        ),
+    }
+
+
+def _strict_bool_value(val: Any) -> bool | None:
+    """Return True/False only for genuine Python/NumPy booleans; missing or ambiguous values return None."""
+    if isinstance(val, (bool, np.bool_)):
+        return bool(val)
+    return None
+
+
+def evaluate_phase9_ball_prediction_eligibility_gate(
+    *,
+    pilot_rows: list[dict[str, Any]],
+    target_antigen: str = "CD19",
+) -> dict[str, Any]:
+    """Fail-closed eligibility gate verifying whether rows qualify as B-ALL-context residual predictions.
+
+    IMPORTANT: Even passing this gate establishes decoder-context prediction eligibility ONLY.
+    It does NOT establish experimental biological validation, surface CD19 restoration, or CAR-T efficacy.
+    """
+    target_sym = str(target_antigen or "CD19").strip().upper()
+    empty_criteria = {
+        "1_executed_target_rows_present": False,
+        "2_b_all_context_match_true": False,
+        "3_not_out_of_context_for_ball": False,
+        "4_genuine_stage1_residual_category": False,
+        "5_predictions_finite": False,
+        "6_stage1_emitted_in_target_true": False,
+        "7_target_visibility_recorded": False,
+        "8_no_fallback_only_as_residual": False,
+    }
+    df = pd.DataFrame(pilot_rows) if pilot_rows else pd.DataFrame()
+    if df.empty:
+        return {
+            "passed": False,
+            "decision": "NOT_ELIGIBLE_FOR_BALL_PREDICTION",
+            "gate_scope": "BALL_CONTEXT_PREDICTION_ELIGIBILITY_ONLY",
+            "target_antigen": target_sym,
+            "experimental_validation_proven": False,
+            "antigen_restoration_proven": False,
+            "evaluated_row_count": 0,
+            "criteria": empty_criteria,
+            "failed_criteria": list(empty_criteria.keys()),
+            "reason": "No pilot rows available; B-ALL eligibility gate fails closed.",
+        }
+
+    if "execution_status" in df.columns and "target_antigen" in df.columns:
+        target_mask = df["target_antigen"].astype(str).str.upper() == target_sym
+        exec_df = df[target_mask & (df["execution_status"].astype(str) == "executed")]
+    else:
+        exec_df = df.iloc[0:0]
+
+    has_exec_rows = not exec_df.empty
+
+    if has_exec_rows and "b_all_context_match" in exec_df.columns:
+        b_all_ok = all(_strict_bool_value(v) is True for v in exec_df["b_all_context_match"].tolist())
+    else:
+        b_all_ok = False
+
+    if has_exec_rows and "is_out_of_context_for_ball" in exec_df.columns:
+        not_ooc_ok = all(_strict_bool_value(v) is False for v in exec_df["is_out_of_context_for_ball"].tolist())
+    else:
+        not_ooc_ok = False
+
+    if has_exec_rows and "prediction_category" in exec_df.columns:
+        genuine_cat_ok = all(
+            str(v) == "genuine_stage1_residual_prediction" for v in exec_df["prediction_category"].tolist()
+        )
+    else:
+        genuine_cat_ok = False
+
+    if has_exec_rows and "predicted_expression" in exec_df.columns and "predicted_log2_fc" in exec_df.columns:
+        ex_v = pd.to_numeric(exec_df["predicted_expression"], errors="coerce")
+        lfc_v = pd.to_numeric(exec_df["predicted_log2_fc"], errors="coerce")
+        finite_ok = bool(
+            ex_v.notna().all()
+            and lfc_v.notna().all()
+            and np.all(np.isfinite(ex_v.to_numpy(dtype=float)))
+            and np.all(np.isfinite(lfc_v.to_numpy(dtype=float)))
+        )
+    else:
+        finite_ok = False
+
+    if has_exec_rows and "stage1_emitted_in_target" in exec_df.columns:
+        emitted_ok = all(_strict_bool_value(v) is True for v in exec_df["stage1_emitted_in_target"].tolist())
+    else:
+        emitted_ok = False
+
+    vis_col = None
+    if target_sym == "CD19" and "cd19_in_source_prompt" in exec_df.columns:
+        vis_col = "cd19_in_source_prompt"
+    elif "antigen_in_source_prompt" in exec_df.columns:
+        vis_col = "antigen_in_source_prompt"
+    if has_exec_rows and vis_col is not None:
+        vis_ok = all(_strict_bool_value(v) is not None for v in exec_df[vis_col].tolist())
+    else:
+        vis_ok = False
+
+    if has_exec_rows and "prediction_category" in exec_df.columns:
+        fb_clean = True
+        fb_modes = {"mean_global_fallback", "mean_global_fallback_no_residual"}
+        for _, row in exec_df.iterrows():
+            cat = str(row.get("prediction_category", ""))
+            if cat != "genuine_stage1_residual_prediction":
+                fb_clean = False
+                break
+            if "prediction_mode" in exec_df.columns and str(row.get("prediction_mode", "")).strip().lower() in fb_modes:
+                fb_clean = False
+                break
+            if "mean_global_fallback_used" in exec_df.columns and _strict_bool_value(row.get("mean_global_fallback_used")) is True:
+                fb_clean = False
+                break
+    else:
+        fb_clean = False
+
+    criteria = {
+        "1_executed_target_rows_present": has_exec_rows,
+        "2_b_all_context_match_true": b_all_ok,
+        "3_not_out_of_context_for_ball": not_ooc_ok,
+        "4_genuine_stage1_residual_category": genuine_cat_ok,
+        "5_predictions_finite": finite_ok,
+        "6_stage1_emitted_in_target_true": emitted_ok,
+        "7_target_visibility_recorded": vis_ok,
+        "8_no_fallback_only_as_residual": fb_clean,
+    }
+    passed = all(criteria.values())
+    failed = [k for k, v in criteria.items() if not v]
+    return {
+        "passed": passed,
+        "decision": "ELIGIBLE_FOR_BALL_CONTEXT_REVIEW" if passed else "NOT_ELIGIBLE_FOR_BALL_PREDICTION",
+        "gate_scope": "BALL_CONTEXT_PREDICTION_ELIGIBILITY_ONLY",
+        "target_antigen": target_sym,
+        "experimental_validation_proven": False,
+        "antigen_restoration_proven": False,
+        "evaluated_row_count": int(len(exec_df)),
+        "criteria": criteria,
+        "failed_criteria": failed,
+        "reason": (
+            f"All 8 B-ALL prediction eligibility criteria passed for {target_sym} "
+            "(decoder-context eligibility only; does NOT prove antigen restoration or therapeutic efficacy)."
+            if passed
+            else f"B-ALL prediction eligibility gate blocked for {target_sym}: {', '.join(failed)}"
+        ),
     }
 
 
@@ -3158,6 +3326,10 @@ def run_phase9_cellgemma_inference(
             load_info={"ingested_from": str(ingest_predictions_csv)},
             model_loaded=bool((pilot_sub["execution_status"] == "executed").any()),
         )
+        ball_gate = evaluate_phase9_ball_prediction_eligibility_gate(
+            pilot_rows=pilot_sub.to_dict(orient="records"),
+            target_antigen="CD19",
+        )
         pred_csv = p9_dir / "phase9_cellgemma_predictions.csv"
         ing_df.to_csv(pred_csv, index=False)
         em_df = _build_stage1_emission_summary_df(ing_df)
@@ -3165,6 +3337,8 @@ def run_phase9_cellgemma_inference(
         em_df.to_csv(em_csv, index=False)
         gate_json = p9_dir / "phase9_pilot_gate.json"
         gate_json.write_text(json.dumps(gate, indent=2) + "\n", encoding="utf-8")
+        ball_gate_json = p9_dir / "phase9_ball_eligibility_gate.json"
+        ball_gate_json.write_text(json.dumps(ball_gate, indent=2) + "\n", encoding="utf-8")
         exec_pids = int(ing_df[ing_df["execution_status"] == "executed"]["perturbation_id"].nunique())
         res_cnt = int((ing_df["prediction_category"] == "genuine_stage1_residual_prediction").sum())
         fb_cnt = int((ing_df["prediction_category"] == "mean_global_fallback_only").sum())
@@ -3178,7 +3352,10 @@ def run_phase9_cellgemma_inference(
             "cellgemma_inference_executed": bool(exec_pids > 0),
             "cloud_execution_status": cloud_st,
             "pilot_passed": bool(gate["passed"]),
+            "technical_pilot_passed": bool(gate["passed"]),
             "pilot_gate": gate,
+            "ball_prediction_eligible": bool(ball_gate["passed"]),
+            "ball_eligibility_gate": ball_gate,
             "executed_perturbations": exec_pids,
             "planned_perturbations": len(tasks),
             "genuine_residual_prediction_rows": res_cnt,
@@ -3202,7 +3379,11 @@ def run_phase9_cellgemma_inference(
             "weights_downloaded": bool(exec_pids > 0),
             "model_loaded": bool(exec_pids > 0),
             "pilot_passed": bool(gate["passed"]),
+            "technical_pilot_passed": bool(gate["passed"]),
             "pilot_gate": gate,
+            "ball_prediction_eligible": bool(ball_gate["passed"]),
+            "ball_eligibility_gate": ball_gate,
+            "ball_eligibility_gate_json": str(ball_gate_json),
             "executed_perturbations": exec_pids,
             "planned_perturbations": len(tasks),
             "genuine_residual_prediction_rows": res_cnt,
@@ -3406,12 +3587,16 @@ def run_phase9_cellgemma_inference(
                     if ok:
                         executed_count += 1
                         inference_executed = True
-                status_reason = f"Pilot GO Gate PASSED (7/7 criteria); executed {executed_count}/{len(tasks)} tasks."
+                status_reason = (
+                    f"Technical pilot gate PASSED (GO_TECHNICAL_PILOT_ONLY, 7/7 technical criteria; "
+                    f"NOT B-ALL scientific validity); executed {executed_count}/{len(tasks)} tasks."
+                )
             else:
                 stop_msg = (
-                    "allow_pilot_only=True; halted cleanly after 7-criterion Pilot GO Gate passed."
+                    "allow_pilot_only=True; halted cleanly after technical pilot gate passed "
+                    "(GO_TECHNICAL_PILOT_ONLY; B-ALL eligibility evaluated separately)."
                     if (go_gate["passed"] and allow_pilot_only)
-                    else f"Pilot NO-GO Gate blocked expansion: {go_gate['reason']}"
+                    else f"Technical pilot gate NO-GO blocked expansion: {go_gate['reason']}"
                 )
                 status_reason = stop_msg
                 for rt in rest_tasks:
@@ -3456,6 +3641,13 @@ def run_phase9_cellgemma_inference(
     gate_json = p9_dir / "phase9_pilot_gate.json"
     gate_json.write_text(json.dumps(go_gate, indent=2) + "\n", encoding="utf-8")
 
+    ball_gate = evaluate_phase9_ball_prediction_eligibility_gate(
+        pilot_rows=[r for r in rows if r["perturbation_id"] in PHASE7_PILOT_IDS],
+        target_antigen="CD19",
+    )
+    ball_gate_json = p9_dir / "phase9_ball_eligibility_gate.json"
+    ball_gate_json.write_text(json.dumps(ball_gate, indent=2) + "\n", encoding="utf-8")
+
     res_cnt = int((pred_df["prediction_category"] == "genuine_stage1_residual_prediction").sum())
     fb_cnt = int((pred_df["prediction_category"] == "mean_global_fallback_only").sum())
     cloud_st = "executed_in_cloud" if inference_executed else "deferred"
@@ -3468,7 +3660,10 @@ def run_phase9_cellgemma_inference(
         "cellgemma_inference_executed": inference_executed,
         "cloud_execution_status": cloud_st,
         "pilot_passed": bool(go_gate.get("passed", False)),
+        "technical_pilot_passed": bool(go_gate.get("passed", False)),
         "pilot_gate": go_gate,
+        "ball_prediction_eligible": bool(ball_gate.get("passed", False)),
+        "ball_eligibility_gate": ball_gate,
         "executed_perturbations": executed_count,
         "planned_perturbations": len(tasks),
         "genuine_residual_prediction_rows": res_cnt,
@@ -3496,7 +3691,11 @@ def run_phase9_cellgemma_inference(
         "weights_downloaded": bool(load_info),
         "model_loaded": model_loaded,
         "pilot_passed": bool(go_gate.get("passed", False)),
+        "technical_pilot_passed": bool(go_gate.get("passed", False)),
         "pilot_gate": go_gate,
+        "ball_prediction_eligible": bool(ball_gate.get("passed", False)),
+        "ball_eligibility_gate": ball_gate,
+        "ball_eligibility_gate_json": str(ball_gate_json),
         "executed_perturbations": executed_count,
         "planned_perturbations": len(tasks),
         "genuine_residual_prediction_rows": res_cnt,
