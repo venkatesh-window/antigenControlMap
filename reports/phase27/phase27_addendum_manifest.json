@@ -51,8 +51,8 @@
     },
     {
       "path": "notebooks/phase27_kaggle_cellgemma_end_to_end.ipynb",
-      "bytes": 31591,
-      "sha256": "566dac7773cbbca11e5796ca0b72267038aae64198d122b3688dc558cc87a1f6"
+      "bytes": 34882,
+      "sha256": "10c1f5bf46ba93eea81f845b4c4f2274eb7ffc3dc74b67b450211a9873638c09"
     },
     {
       "path": "src/pipeline/phase27/stage_f_deliverables.py",

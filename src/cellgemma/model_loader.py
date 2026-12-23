@@ -163,15 +163,32 @@ def resolve_model_input_device(model: Any) -> torch.device:
     if callable(get_emb):
         try:
             emb = get_emb()
-            if emb is not None and hasattr(emb, "weight") and emb.weight is not None:
-                return emb.weight.device
+            weight = getattr(emb, "weight", None)
+            if weight is not None and getattr(weight, "device", None) is not None:
+                if weight.device.type != "meta":
+                    return weight.device
         except Exception:
             pass
+    hf_map = getattr(model, "hf_device_map", None)
+    if isinstance(hf_map, dict):
+        for key in ("model.embed_tokens", "embed_tokens", "model.language_model.embed_tokens"):
+            if key in hf_map:
+                raw_dev = hf_map[key]
+                lbl = f"cuda:{raw_dev}" if isinstance(raw_dev, int) else str(raw_dev).strip().lower()
+                if lbl.isdigit():
+                    lbl = f"cuda:{int(lbl)}"
+                if lbl not in {"meta", "disk"}:
+                    return torch.device(lbl)
     try:
-        return next(model.parameters()).device
+        for param in model.parameters():
+            if getattr(param, "device", None) is not None and param.device.type != "meta":
+                return param.device
     except Exception:
-        dev = getattr(model, "device", None)
-        return dev if isinstance(dev, torch.device) else torch.device("cpu")
+        pass
+    dev = getattr(model, "device", None)
+    if isinstance(dev, torch.device) and dev.type != "meta":
+        return dev
+    return torch.device("cpu")
 
 
 def apply_turing_fp32_overflow_workaround(model: Any) -> dict[str, Any]:
@@ -248,31 +265,34 @@ def verify_model_logits_finite(
     tokenizer: Any,
     *,
     prompt: str = "Test",
+    logits_to_keep: int = 8,
 ) -> dict[str, Any]:
-    """Run one minimal inference_mode forward pass and abort loudly if any logit is NaN or Inf."""
+    """Run one bounded-memory inference_mode forward pass and abort loudly if any logit is NaN or Inf."""
+    from src.validation.phase26_stage1_prep import (
+        release_gpu_temporaries,
+        validate_finite_logits_bounded,
+    )
+
     dev = resolve_model_input_device(model)
-    inputs = tokenizer(prompt, return_tensors="pt", add_special_tokens=False)
-    inputs = {k: (v.to(dev) if hasattr(v, "to") else v) for k, v in inputs.items()}
-    with torch.inference_mode():
-        outputs = model(**inputs, use_cache=False)
-    logits = outputs.logits if hasattr(outputs, "logits") else outputs[0]
-    nan_count = int(torch.isnan(logits).sum().item())
-    inf_count = int(torch.isinf(logits).sum().item())
-    all_finite = bool(torch.isfinite(logits).all().item())
-    info = {
-        "checked": True,
-        "output_shape": [int(d) for d in logits.shape],
-        "output_dtype": str(logits.dtype),
-        "nan_count": nan_count,
-        "inf_count": inf_count,
-        "all_finite": all_finite,
-    }
-    if not all_finite:
-        raise RuntimeError(
-            f"Model logits failed finiteness check (nan_count={nan_count}, inf_count={inf_count}, "
-            f"dtype={logits.dtype}, shape={info['output_shape']}). Aborting inference."
-        )
-    return info
+    inputs = None
+    try:
+        raw_inputs = tokenizer(prompt, return_tensors="pt", add_special_tokens=False)
+        inputs = {k: (v.to(dev) if hasattr(v, "to") else v) for k, v in raw_inputs.items()}
+        try:
+            info = validate_finite_logits_bounded(
+                model,
+                inputs,
+                logits_to_keep=logits_to_keep,
+                target_label="load_smoke_check",
+            )
+            return info
+        except RuntimeError as exc:
+            if "Non-finite logits detected" in str(exc):
+                raise RuntimeError(f"Model logits failed finiteness check ({exc}). Aborting inference.") from exc
+            raise
+    finally:
+        del inputs
+        release_gpu_temporaries(torch_mod=torch)
 
 
 def load_cellgemma_stage1_model(
@@ -319,10 +339,38 @@ def load_cellgemma_stage1_model(
         else bool(use_4bit and compute_dtype == torch.float16 and 0.0 < cc_float < 8.0)
     )
     gpu_count = int(hw.get("gpu_count") or 0)
-    dev_map: Any = {"": 0} if gpu_count == 1 else "auto"
+    from src.validation.phase26_stage1_prep import (
+        ESTIMATED_4BIT_STATIC_WEIGHTS_GIB,
+        ESTIMATED_LARGEST_SINGLE_MODULE_GIB,
+        build_multi_gpu_memory_plan,
+        inspect_model_device_placement,
+        query_cuda_devices,
+    )
+
+    memory_plan: dict[str, Any] | None = None
+    participating_gpu_ids: list[int] = []
+    max_memory: dict[int | str, str] = {}
+    if torch.cuda.is_available() and gpu_count > 0:
+        cuda_devices = query_cuda_devices(torch)
+        est_static = ESTIMATED_4BIT_STATIC_WEIGHTS_GIB if use_4bit else 15.5
+        memory_plan = build_multi_gpu_memory_plan(
+            cuda_devices,
+            ram_free_gib=hw.get("system_ram_available_gb"),
+            estimated_static_weights_gib=est_static,
+            estimated_largest_module_gib=ESTIMATED_LARGEST_SINGLE_MODULE_GIB,
+        )
+        if not memory_plan["eligible"]:
+            raise RuntimeError(
+                f"Multi-GPU placement preflight blocked CellGemma model loading: {memory_plan['blockers']}"
+            )
+        participating_gpu_ids = list(memory_plan["participating_gpu_ids"])
+        max_memory = dict(memory_plan["max_memory"])
+        dev_map: Any = "auto"
+    else:
+        dev_map = {"": 0} if gpu_count == 1 else "auto"
     cfg_fingerprint = (
         f"{MODEL_ID}@{model_revision}|4bit={use_4bit}|dtype={compute_dtype}|"
-        f"fp32_wa={should_apply_fp32_workaround}|gpus={gpu_count}|host={hw.get('gpu_name')}"
+        f"fp32_wa={should_apply_fp32_workaround}|gpus={gpu_count}|part={participating_gpu_ids}|host={hw.get('gpu_name')}"
     )
 
     if prevent_repeat_failure_retry and error_log_path is not None and error_log_path.exists():
@@ -395,6 +443,11 @@ def load_cellgemma_stage1_model(
                 bnb_4bit_compute_dtype=compute_dtype,
                 bnb_4bit_use_double_quant=True,
             )
+            mm_kw: dict[str, Any] = (
+                {"max_memory": max_memory}
+                if (dev_map == "auto" and max_memory and hw["packages"].get("accelerate") is not None)
+                else {}
+            )
             model = AutoModelForCausalLM.from_pretrained(
                 MODEL_ID,
                 revision=model_revision,
@@ -402,20 +455,36 @@ def load_cellgemma_stage1_model(
                 dtype=compute_dtype,
                 low_cpu_mem_usage=True,
                 quantization_config=bnb_cfg,
+                **mm_kw,
                 **cache_kw,
             ).eval()
             precision = f"4bit_nf4_{'bf16' if compute_dtype == torch.bfloat16 else 'fp16'}"
         else:
+            mm_kw = (
+                {"max_memory": max_memory}
+                if (dev_map == "auto" and max_memory and hw["packages"].get("accelerate") is not None)
+                else {}
+            )
             model = AutoModelForCausalLM.from_pretrained(
                 MODEL_ID,
                 revision=model_revision,
                 device_map=dev_map,
                 dtype=compute_dtype,
                 low_cpu_mem_usage=True,
+                **mm_kw,
                 **cache_kw,
             ).eval()
             precision = "bfloat16" if compute_dtype == torch.bfloat16 else "float16"
 
+        device_placement = inspect_model_device_placement(
+            model,
+            participating_gpu_ids=participating_gpu_ids,
+            torch_mod=torch,
+        )
+        if use_4bit and device_placement["offloaded_to_cpu_or_disk"]:
+            raise RuntimeError(
+                f"4-bit NF4 model offloaded module(s) to CPU/disk: {device_placement['offloaded_to_cpu_or_disk'][:10]}"
+            )
         if should_apply_fp32_workaround:
             fp32_wa_info = apply_turing_fp32_overflow_workaround(model)
         if verify_finite_logits:
@@ -458,6 +527,10 @@ def load_cellgemma_stage1_model(
         "model_revision": model_revision,
         "precision": precision,
         "device_map": dev_map,
+        "max_memory_requested": max_memory,
+        "memory_plan": memory_plan,
+        "device_placement": device_placement,
+        "multi_gpu_sharding_active": device_placement["multi_gpu_sharding_active"],
         "download_duration_seconds": dl_secs,
         "model_load_duration_seconds": model_load_secs,
         "load_duration_seconds": load_secs,

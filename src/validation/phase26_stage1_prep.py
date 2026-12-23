@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import csv
 import ctypes
+import gc
 import hashlib
 import json
 import math
@@ -69,6 +70,15 @@ PRIORITY_PANEL_17: tuple[str, ...] = (
 
 OFFICIAL_TOP_K = 1000
 MIN_FREE_VRAM_GIB = 13.5
+GPU_ACTIVATION_HEADROOM_GIB = 2.0
+CPU_RAM_HEADROOM_GIB = 4.0
+MIN_USABLE_GPU_VRAM_GIB = 1.0
+# Grounded in verified google/cellgemma-e4b 4-bit NF4 footprint (phase7_quantization_audit / phase26_provenance.json):
+# total static weights = 9.071 GiB (6.999 GiB unquantized embed_tokens + PLE + 2.072 GiB 4-bit linear weights);
+# largest single indivisible unquantized module (embed_tokens_per_layer) = 5.652 GiB.
+ESTIMATED_4BIT_STATIC_WEIGHTS_GIB = 9.1
+ESTIMATED_LARGEST_SINGLE_MODULE_GIB = 5.7
+DIAGNOSTIC_LOGITS_TO_KEEP = 8
 MIN_FREE_DISK_GIB = 18.0
 DEFAULT_SMOKE_TARGET = "JAK1"
 
@@ -430,15 +440,489 @@ def _windows_ram_gib() -> tuple[float | None, float | None]:
         return None, None
 
 
+def _format_mib(gib: float) -> str:
+    """Format a non-negative GiB budget as an unambiguous Accelerate MiB string."""
+    mib = max(0, int(math.floor(float(gib) * 1024.0)))
+    return f"{mib}MiB"
+
+
+def _normalize_device_label(raw_dev: Any) -> str:
+    """Normalize Accelerate hf_device_map values to canonical labels ('cuda:N', 'cpu', 'disk')."""
+    if isinstance(raw_dev, int):
+        return f"cuda:{raw_dev}"
+    text = str(raw_dev).strip().lower()
+    if text.isdigit():
+        return f"cuda:{int(text)}"
+    return text
+
+
+def query_cuda_devices(torch_mod: Any | None = None) -> list[dict[str, Any]]:
+    """Query free/total VRAM, name, and compute capability for every visible CUDA GPU."""
+    if torch_mod is None:
+        import torch as torch_mod  # type: ignore[no-redef]
+    if not bool(torch_mod.cuda.is_available()):
+        return []
+    count = int(torch_mod.cuda.device_count())
+    devices: list[dict[str, Any]] = []
+    for idx in range(count):
+        name = str(torch_mod.cuda.get_device_name(idx))
+        cap = torch_mod.cuda.get_device_capability(idx)
+        cc_str = f"{cap[0]}.{cap[1]}"
+        free_b, total_b = torch_mod.cuda.mem_get_info(idx)
+        devices.append(
+            {
+                "index": idx,
+                "name": name,
+                "compute_capability": cc_str,
+                "free_vram_gib": round(float(free_b) / 1024**3, 2),
+                "total_vram_gib": round(float(total_b) / 1024**3, 2),
+            }
+        )
+    return devices
+
+
+def build_multi_gpu_memory_plan(
+    gpu_devices: list[dict[str, Any]],
+    *,
+    ram_free_gib: float | None = None,
+    min_free_vram_gib: float = MIN_FREE_VRAM_GIB,
+    gpu_activation_headroom_gib: float = GPU_ACTIVATION_HEADROOM_GIB,
+    cpu_ram_headroom_gib: float = CPU_RAM_HEADROOM_GIB,
+    min_usable_gpu_gib: float = MIN_USABLE_GPU_VRAM_GIB,
+    estimated_static_weights_gib: float = ESTIMATED_4BIT_STATIC_WEIGHTS_GIB,
+    estimated_largest_module_gib: float = ESTIMATED_LARGEST_SINGLE_MODULE_GIB,
+    balance_multi_gpu: bool = True,
+) -> dict[str, Any]:
+    """Compute safe aggregate eligibility and per-device Accelerate max_memory budgets.
+
+    Preserves the 13.5 GiB aggregate free VRAM threshold while enforcing:
+      1. Per-GPU activation headroom reservation (never allocates all free VRAM to weights).
+      2. Aggregate usable weight budget >= estimated static model footprint.
+      3. Max single-GPU usable capacity >= largest indivisible unquantized module (PLE table).
+      4. CPU RAM headroom reservation (never allows unbounded CPU offload).
+    """
+    blockers: list[str] = []
+    warnings: list[str] = []
+
+    if not gpu_devices:
+        return {
+            "eligible": False,
+            "device_map": None,
+            "max_memory": {},
+            "gpu_count": 0,
+            "gpu_names": [],
+            "per_gpu_devices": [],
+            "participating_gpu_ids": [],
+            "excluded_gpu_ids": [],
+            "anchor_gpu_id": None,
+            "aggregate_free_vram_gib": None,
+            "aggregate_total_vram_gib": None,
+            "raw_usable_aggregate_after_headroom_gib": None,
+            "usable_aggregate_vram_gib": None,
+            "max_single_gpu_usable_gib": None,
+            "gpu_activation_headroom_gib": float(gpu_activation_headroom_gib),
+            "cpu_ram_headroom_gib": float(cpu_ram_headroom_gib),
+            "cpu_budget_gib": (
+                round(max(0.0, float(ram_free_gib) - float(cpu_ram_headroom_gib)), 2)
+                if ram_free_gib is not None
+                else None
+            ),
+            "min_free_vram_gib_threshold": float(min_free_vram_gib),
+            "estimated_static_weights_gib": float(estimated_static_weights_gib),
+            "estimated_largest_module_gib": float(estimated_largest_module_gib),
+            "blockers": ["NO_CUDA_GPU_AVAILABLE"],
+            "warnings": [],
+        }
+
+    aggregate_free = round(sum(float(d["free_vram_gib"]) for d in gpu_devices), 2)
+    aggregate_total = round(sum(float(d["total_vram_gib"]) for d in gpu_devices), 2)
+
+    usable_by_id: dict[int, float] = {}
+    participating_ids: list[int] = []
+    excluded_ids: list[int] = []
+    for d in gpu_devices:
+        idx = int(d["index"])
+        free_g = float(d["free_vram_gib"])
+        usable_g = round(max(0.0, free_g - float(gpu_activation_headroom_gib)), 2)
+        usable_by_id[idx] = usable_g
+        if usable_g >= float(min_usable_gpu_gib):
+            participating_ids.append(idx)
+        else:
+            excluded_ids.append(idx)
+
+    raw_usable_all = round(sum(usable_by_id.values()), 2)
+    usable_participating = round(sum(usable_by_id[i] for i in participating_ids), 2)
+    max_single_usable = round(max((usable_by_id[i] for i in participating_ids), default=0.0), 2)
+
+    if aggregate_free < float(min_free_vram_gib):
+        blockers.append(
+            f"INSUFFICIENT_VRAM ({aggregate_free} GiB aggregate free across {len(gpu_devices)} GPU(s) "
+            f"< {min_free_vram_gib} GiB required)"
+        )
+    if usable_participating < float(estimated_static_weights_gib):
+        blockers.append(
+            f"INSUFFICIENT_USABLE_VRAM_AFTER_HEADROOM ({usable_participating} GiB usable across "
+            f"GPU(s) {participating_ids} after {gpu_activation_headroom_gib} GiB/GPU headroom "
+            f"< {estimated_static_weights_gib} GiB static weights)"
+        )
+    if max_single_usable < float(estimated_largest_module_gib):
+        blockers.append(
+            f"INSUFFICIENT_PER_GPU_PLACEMENT_CAPACITY (max single GPU usable {max_single_usable} GiB "
+            f"< {estimated_largest_module_gib} GiB largest unquantized module)"
+        )
+
+    # Check compute capability across participating GPUs (modern 4-bit BnB requires SM >= 7.0).
+    if participating_ids:
+        bad_cc = []
+        for d in gpu_devices:
+            if int(d["index"]) in participating_ids:
+                try:
+                    cc_val = float(d["compute_capability"])
+                except (TypeError, ValueError):
+                    cc_val = 0.0
+                if 0.0 < cc_val < 7.0:
+                    bad_cc.append(f"GPU {d['index']} SM {d['compute_capability']}")
+        if bad_cc:
+            blockers.append(
+                f"UNSUPPORTED_GPU_COMPUTE_CAPABILITY ({', '.join(bad_cc)}; 4-bit BitsAndBytes requires SM >= 7.0)"
+            )
+
+    if excluded_ids:
+        warnings.append(
+            f"Excluded congested GPU(s) {excluded_ids} from max_memory (< {min_usable_gpu_gib} GiB usable "
+            f"after {gpu_activation_headroom_gib} GiB activation headroom); assigned 0MiB."
+        )
+
+    cpu_budget_gib: float | None = None
+    if ram_free_gib is not None:
+        cpu_budget_gib = round(max(0.0, float(ram_free_gib) - float(cpu_ram_headroom_gib)), 2)
+        if cpu_budget_gib < 2.0:
+            warnings.append(
+                f"LOW_CPU_RAM_HEADROOM ({ram_free_gib} GiB free RAM; {cpu_ram_headroom_gib} GiB reserved "
+                f"leaves {cpu_budget_gib} GiB CPU budget; 4-bit CPU offload is disallowed)."
+            )
+
+    # Pick anchor GPU with largest usable headroom (tie-break highest index so GPU 1 anchors clean T4 x2).
+    anchor_gpu_id: int | None = None
+    max_memory: dict[int | str, str] = {}
+    planned_gib_by_id: dict[int, float] = {}
+    for d in gpu_devices:
+        idx = int(d["index"])
+        if idx not in participating_ids:
+            planned_gib_by_id[idx] = 0.0
+            max_memory[idx] = "0MiB"
+
+    if participating_ids:
+        anchor_gpu_id = max(participating_ids, key=lambda idx: (usable_by_id[idx], idx))
+        if len(participating_ids) >= 2 and balance_multi_gpu:
+            # Cap non-anchor participating GPUs so Accelerate shards across GPUs instead of greedily
+            # filling GPU 0 with 100% of the 9.07 GiB model when two healthy GPUs are present.
+            fair_cap = round(
+                max(
+                    float(min_usable_gpu_gib),
+                    float(estimated_static_weights_gib) / float(len(participating_ids)) + 1.5,
+                ),
+                2,
+            )
+            for idx in participating_ids:
+                if idx == anchor_gpu_id:
+                    alloc_g = usable_by_id[idx]
+                else:
+                    alloc_g = round(min(usable_by_id[idx], fair_cap), 2)
+                planned_gib_by_id[idx] = alloc_g
+                max_memory[idx] = _format_mib(alloc_g)
+        else:
+            for idx in participating_ids:
+                alloc_g = usable_by_id[idx]
+                planned_gib_by_id[idx] = alloc_g
+                max_memory[idx] = _format_mib(alloc_g)
+
+    if cpu_budget_gib is not None:
+        max_memory["cpu"] = _format_mib(cpu_budget_gib)
+
+    enriched_devices = []
+    for d in gpu_devices:
+        idx = int(d["index"])
+        enriched_devices.append(
+            {
+                **d,
+                "usable_after_headroom_gib": usable_by_id[idx],
+                "max_memory_budget_gib": planned_gib_by_id[idx],
+                "max_memory_str": max_memory[idx],
+                "participates_in_sharding": idx in participating_ids,
+            }
+        )
+
+    return {
+        "eligible": len(blockers) == 0,
+        "device_map": "auto",
+        "max_memory": max_memory,
+        "gpu_count": len(gpu_devices),
+        "gpu_names": [str(d["name"]) for d in gpu_devices],
+        "per_gpu_devices": enriched_devices,
+        "participating_gpu_ids": participating_ids,
+        "excluded_gpu_ids": excluded_ids,
+        "anchor_gpu_id": anchor_gpu_id,
+        "aggregate_free_vram_gib": aggregate_free,
+        "aggregate_total_vram_gib": aggregate_total,
+        "raw_usable_aggregate_after_headroom_gib": raw_usable_all,
+        "usable_aggregate_vram_gib": usable_participating,
+        "max_single_gpu_usable_gib": max_single_usable,
+        "gpu_activation_headroom_gib": float(gpu_activation_headroom_gib),
+        "cpu_ram_headroom_gib": float(cpu_ram_headroom_gib),
+        "cpu_budget_gib": cpu_budget_gib,
+        "min_free_vram_gib_threshold": float(min_free_vram_gib),
+        "estimated_static_weights_gib": float(estimated_static_weights_gib),
+        "estimated_largest_module_gib": float(estimated_largest_module_gib),
+        "blockers": blockers,
+        "warnings": warnings,
+    }
+
+
+def resolve_sharded_input_device(model: Any) -> Any:
+    """Resolve input embedding device safely for single-GPU and device_map='auto' sharded models."""
+    import torch
+
+    get_emb = getattr(model, "get_input_embeddings", None)
+    if callable(get_emb):
+        try:
+            emb = get_emb()
+            weight = getattr(emb, "weight", None)
+            if weight is not None and getattr(weight, "device", None) is not None:
+                if weight.device.type != "meta":
+                    return weight.device
+        except Exception:
+            pass
+
+    hf_map = getattr(model, "hf_device_map", None)
+    if isinstance(hf_map, dict):
+        for key in ("model.embed_tokens", "embed_tokens", "model.language_model.embed_tokens"):
+            if key in hf_map:
+                lbl = _normalize_device_label(hf_map[key])
+                if lbl not in {"meta", "disk"}:
+                    return torch.device(lbl)
+
+    params_fn = getattr(model, "parameters", None)
+    if callable(params_fn):
+        try:
+            for p in params_fn():
+                if getattr(p, "device", None) is not None and p.device.type != "meta":
+                    return p.device
+        except Exception:
+            pass
+
+    dev = getattr(model, "device", None)
+    if isinstance(dev, torch.device) and dev.type != "meta":
+        return dev
+    return torch.device("cpu")
+
+
+def inspect_model_device_placement(
+    model: Any,
+    *,
+    participating_gpu_ids: list[int] | None = None,
+    torch_mod: Any | None = None,
+) -> dict[str, Any]:
+    """Inspect model.hf_device_map and live per-GPU VRAM allocation after loading."""
+    if torch_mod is None:
+        import torch as torch_mod  # type: ignore[no-redef]
+
+    hf_map = getattr(model, "hf_device_map", None)
+    module_counts: dict[str, int] = {}
+    offloaded: list[str] = []
+    cuda_ids_from_map: set[int] = set()
+    hf_map_present = isinstance(hf_map, dict) and len(hf_map) > 0
+
+    if hf_map_present:
+        for mod_name, raw_dev in hf_map.items():
+            lbl = _normalize_device_label(raw_dev)
+            module_counts[lbl] = module_counts.get(lbl, 0) + 1
+            if lbl.startswith("cuda:"):
+                try:
+                    cuda_ids_from_map.add(int(lbl.split(":", 1)[1]))
+                except ValueError:
+                    pass
+            elif lbl in {"cpu", "disk"} or "cpu" in lbl or "disk" in lbl:
+                offloaded.append(str(mod_name))
+    else:
+        params_fn = getattr(model, "parameters", None)
+        if callable(params_fn):
+            try:
+                for p in params_fn():
+                    dev = getattr(p, "device", None)
+                    if dev is None:
+                        continue
+                    lbl = str(dev)
+                    module_counts[lbl] = module_counts.get(lbl, 0) + 1
+                    if dev.type == "cuda" and dev.index is not None:
+                        cuda_ids_from_map.add(int(dev.index))
+            except Exception:
+                pass
+
+    per_gpu_mem: list[dict[str, Any]] = []
+    agg_alloc = 0.0
+    agg_reserved = 0.0
+    agg_free = 0.0
+    cuda_ok = bool(torch_mod.cuda.is_available())
+    n_gpus = int(torch_mod.cuda.device_count()) if cuda_ok else 0
+    for idx in range(n_gpus):
+        alloc_g = round(float(torch_mod.cuda.memory_allocated(idx)) / 1024**3, 2)
+        resv_fn = getattr(torch_mod.cuda, "memory_reserved", None)
+        resv_g = round(float(resv_fn(idx)) / 1024**3, 2) if callable(resv_fn) else None
+        peak_fn = getattr(torch_mod.cuda, "max_memory_allocated", None)
+        peak_g = round(float(peak_fn(idx)) / 1024**3, 2) if callable(peak_fn) else None
+        free_g: float | None = None
+        total_g: float | None = None
+        try:
+            fb, tb = torch_mod.cuda.mem_get_info(idx)
+            free_g = round(float(fb) / 1024**3, 2)
+            total_g = round(float(tb) / 1024**3, 2)
+            agg_free += free_g
+        except Exception:
+            pass
+        agg_alloc += alloc_g
+        if resv_g is not None:
+            agg_reserved += resv_g
+        per_gpu_mem.append(
+            {
+                "index": idx,
+                "allocated_vram_gib": alloc_g,
+                "reserved_vram_gib": resv_g,
+                "peak_allocated_vram_gib": peak_g,
+                "free_vram_gib": free_g,
+                "total_vram_gib": total_g,
+            }
+        )
+
+    cuda_devices_used = sorted(cuda_ids_from_map)
+    multi_gpu_active = len(cuda_devices_used) >= 2
+    used_all_part = (
+        set(participating_gpu_ids).issubset(set(cuda_devices_used))
+        if participating_gpu_ids
+        else None
+    )
+    warnings: list[str] = []
+    if participating_gpu_ids and len(participating_gpu_ids) >= 2 and not multi_gpu_active:
+        warnings.append(
+            f"Expected multi-GPU sharding across {participating_gpu_ids}, but hf_device_map placed modules "
+            f"only on CUDA device(s) {cuda_devices_used}."
+        )
+    if offloaded:
+        warnings.append(
+            f"{len(offloaded)} module(s) offloaded to CPU/disk: {offloaded[:5]}"
+        )
+
+    return {
+        "hf_device_map_present": hf_map_present,
+        "module_count_by_device": module_counts,
+        "cuda_devices_used": cuda_devices_used,
+        "multi_gpu_sharding_active": multi_gpu_active,
+        "participating_gpu_ids_expected": list(participating_gpu_ids) if participating_gpu_ids else [],
+        "used_all_participating_gpus": used_all_part,
+        "offloaded_to_cpu_or_disk": offloaded,
+        "per_gpu_memory_gib": per_gpu_mem,
+        "aggregate_allocated_vram_gib": round(agg_alloc, 2) if n_gpus > 0 else None,
+        "aggregate_reserved_vram_gib": round(agg_reserved, 2) if n_gpus > 0 else None,
+        "aggregate_free_vram_gib": round(agg_free, 2) if n_gpus > 0 else None,
+        "warnings": warnings,
+    }
+
+
+def validate_finite_logits_bounded(
+    model: Any,
+    inputs: dict[str, Any],
+    *,
+    logits_to_keep: int = DIAGNOSTIC_LOGITS_TO_KEEP,
+    target_label: str = "",
+) -> dict[str, Any]:
+    """Check trailing prompt logits for NaN/Inf without allocating full-sequence vocab logits.
+
+    Uses Gemma4ForCausalLM's native `logits_to_keep` when supported so hidden states are sliced
+    prior to `lm_head`. Falls back to slicing the final `logits_to_keep` positions and dropping
+    the full tensor immediately if a wrapped/mocked model does not accept `logits_to_keep`.
+    """
+    import torch
+
+    k = max(1, int(logits_to_keep))
+    fwd = None
+    logits = None
+    tail = None
+    nan_mask = None
+    inf_mask = None
+    check_mode = "logits_to_keep"
+    try:
+        with torch.inference_mode():
+            try:
+                fwd = model(**inputs, use_cache=False, logits_to_keep=k)
+                logits = fwd.logits if hasattr(fwd, "logits") else fwd[0]
+            except TypeError as exc:
+                if "logits_to_keep" not in str(exc):
+                    raise
+                check_mode = "last_k_slice_fallback"
+                fwd = model(**inputs, use_cache=False)
+                logits = fwd.logits if hasattr(fwd, "logits") else fwd[0]
+            if getattr(logits, "ndim", 0) == 3 and logits.shape[1] > k:
+                tail = logits[:, -k:, :]
+            else:
+                tail = logits
+            nan_mask = torch.isnan(tail)
+            inf_mask = torch.isinf(tail)
+            nan_count = int(nan_mask.sum().item())
+            inf_count = int(inf_mask.sum().item())
+            shape_list = [int(d) for d in tail.shape]
+            dtype_str = str(tail.dtype)
+            numel = int(tail.numel())
+        if nan_count > 0 or inf_count > 0:
+            ctx = f" on {target_label}" if target_label else ""
+            raise RuntimeError(
+                f"Non-finite logits detected{ctx}: nan={nan_count}, inf={inf_count}, "
+                f"mode={check_mode}, shape={shape_list}, dtype={dtype_str}"
+            )
+        return {
+            "checked": True,
+            "logits_check_mode": check_mode,
+            "logits_to_keep": k,
+            "output_shape": shape_list,
+            "output_dtype": dtype_str,
+            "elements_checked": numel,
+            "nan_count": nan_count,
+            "inf_count": inf_count,
+            "all_finite": True,
+        }
+    finally:
+        del nan_mask, inf_mask, tail, logits, fwd
+
+
+def release_gpu_temporaries(*objs: Any, torch_mod: Any | None = None) -> None:
+    """Release temporary diagnostic references and trigger Python/CUDA cache reclamation."""
+    for _ in objs:
+        pass
+    del objs
+    gc.collect()
+    if torch_mod is None:
+        try:
+            import torch as torch_mod  # type: ignore[no-redef]
+        except Exception:
+            return
+    try:
+        if bool(torch_mod.cuda.is_available()):
+            torch_mod.cuda.empty_cache()
+    except Exception:
+        pass
+
+
 def inspect_runtime_preflight(
     models_cache_dir: Path | None = None,
     *,
     min_free_vram_gib: float = MIN_FREE_VRAM_GIB,
+    gpu_activation_headroom_gib: float = GPU_ACTIVATION_HEADROOM_GIB,
+    cpu_ram_headroom_gib: float = CPU_RAM_HEADROOM_GIB,
     min_free_disk_gib: float = MIN_FREE_DISK_GIB,
     allow_working_dir_cache: bool = False,
 ) -> dict[str, Any]:
-    """Check hardware and packages strictly before any model download."""
+    """Check every CUDA GPU, RAM, disk, and packages strictly before any model download."""
     blockers: list[str] = []
+    warnings: list[str] = []
     pkg_versions: dict[str, str | None] = {}
     for pkg in ("torch", "transformers", "bitsandbytes", "accelerate", "safetensors", "huggingface_hub"):
         try:
@@ -447,29 +931,43 @@ def inspect_runtime_preflight(
         except Exception:
             pkg_versions[pkg] = None
 
+    ram_free_gib, ram_total_gib = _windows_ram_gib()
     cuda_available = False
-    gpu_name = None
+    gpu_devices: list[dict[str, Any]] = []
+    gpu_name: str | None = None
+    gpu_names: list[str] = []
     gpu_count = 0
-    free_vram_gib = None
-    total_vram_gib = None
-    compute_capability = None
+    free_vram_gib: float | None = None
+    total_vram_gib: float | None = None
+    gpu0_free_vram_gib: float | None = None
+    gpu0_total_vram_gib: float | None = None
+    compute_capability: str | None = None
+    memory_plan: dict[str, Any] | None = None
 
     try:
         import torch
 
         cuda_available = bool(torch.cuda.is_available())
         if cuda_available:
-            gpu_count = int(torch.cuda.device_count())
-            gpu_name = str(torch.cuda.get_device_name(0))
-            cap = torch.cuda.get_device_capability(0)
-            compute_capability = f"{cap[0]}.{cap[1]}"
-            free_b, total_b = torch.cuda.mem_get_info(0)
-            free_vram_gib = round(free_b / 1024**3, 2)
-            total_vram_gib = round(total_b / 1024**3, 2)
-            if free_vram_gib < min_free_vram_gib:
-                blockers.append(
-                    f"INSUFFICIENT_VRAM ({free_vram_gib} GiB free < {min_free_vram_gib} GiB required)"
-                )
+            gpu_devices = query_cuda_devices(torch)
+            gpu_count = len(gpu_devices)
+            gpu_names = [d["name"] for d in gpu_devices]
+            if gpu_devices:
+                gpu_name = gpu_names[0] if gpu_count == 1 else f"{gpu_names[0]} x{gpu_count}"
+                compute_capability = gpu_devices[0]["compute_capability"]
+                gpu0_free_vram_gib = gpu_devices[0]["free_vram_gib"]
+                gpu0_total_vram_gib = gpu_devices[0]["total_vram_gib"]
+            memory_plan = build_multi_gpu_memory_plan(
+                gpu_devices,
+                ram_free_gib=ram_free_gib,
+                min_free_vram_gib=min_free_vram_gib,
+                gpu_activation_headroom_gib=gpu_activation_headroom_gib,
+                cpu_ram_headroom_gib=cpu_ram_headroom_gib,
+            )
+            free_vram_gib = memory_plan["aggregate_free_vram_gib"]
+            total_vram_gib = memory_plan["aggregate_total_vram_gib"]
+            blockers.extend(memory_plan["blockers"])
+            warnings.extend(memory_plan["warnings"])
         else:
             blockers.append("NO_CUDA_GPU_AVAILABLE")
     except Exception as exc:
@@ -490,7 +988,6 @@ def inspect_runtime_preflight(
     if pkg_versions.get("safetensors") is None:
         blockers.append("MISSING_SAFETENSORS")
 
-    ram_free_gib, ram_total_gib = _windows_ram_gib()
     disk_target = models_cache_dir if models_cache_dir is not None else ROOT
     check_path = disk_target if disk_target.exists() else disk_target.parent
     disk = shutil.disk_usage(check_path if check_path.exists() else ROOT)
@@ -514,16 +1011,38 @@ def inspect_runtime_preflight(
         "cuda_available": cuda_available,
         "gpu_count": gpu_count,
         "gpu_name": gpu_name,
+        "gpu_names": gpu_names,
         "compute_capability": compute_capability,
+        "per_gpu_devices": memory_plan["per_gpu_devices"] if memory_plan is not None else [],
+        "gpu0_free_vram_gib": gpu0_free_vram_gib,
+        "gpu0_total_vram_gib": gpu0_total_vram_gib,
+        "aggregate_free_vram_gib": free_vram_gib,
+        "aggregate_total_vram_gib": total_vram_gib,
         "free_vram_gib": free_vram_gib,
         "total_vram_gib": total_vram_gib,
+        "raw_usable_aggregate_after_headroom_gib": (
+            memory_plan["raw_usable_aggregate_after_headroom_gib"] if memory_plan is not None else None
+        ),
+        "usable_aggregate_vram_gib": (
+            memory_plan["usable_aggregate_vram_gib"] if memory_plan is not None else None
+        ),
+        "max_single_gpu_usable_gib": (
+            memory_plan["max_single_gpu_usable_gib"] if memory_plan is not None else None
+        ),
+        "gpu_activation_headroom_gib": float(gpu_activation_headroom_gib),
+        "cpu_ram_headroom_gib": float(cpu_ram_headroom_gib),
+        "min_free_vram_gib_threshold": float(min_free_vram_gib),
+        "estimated_4bit_static_weights_gib": ESTIMATED_4BIT_STATIC_WEIGHTS_GIB,
+        "min_single_gpu_placement_gib": ESTIMATED_LARGEST_SINGLE_MODULE_GIB,
         "ram_free_gib": ram_free_gib,
         "ram_total_gib": ram_total_gib,
         "disk_check_path": str(check_path),
         "disk_free_gib": disk_free_gib,
         "disk_total_gib": disk_total_gib,
+        "memory_plan": memory_plan,
         "eligible_for_stage1_4bit": len(blockers) == 0,
         "blockers": blockers,
+        "warnings": warnings,
     }
 
 
@@ -542,13 +1061,18 @@ def _apply_t4_sm75_fp32_compat_patch(model: Any) -> dict[str, Any]:
         gate = self.act_fn(self.gate_proj(x)).float()
         up = self.up_proj(x).float()
         product = gate * up
-        old_dtype = self.down_proj.compute_dtype
-        try:
-            self.down_proj.compute_dtype = torch.float32
-            output = self.down_proj(product)
-        finally:
-            self.down_proj.compute_dtype = old_dtype
-        return output
+        if hasattr(self.down_proj, "compute_dtype"):
+            old_dtype = self.down_proj.compute_dtype
+            try:
+                self.down_proj.compute_dtype = torch.float32
+                output = self.down_proj(product)
+            finally:
+                self.down_proj.compute_dtype = old_dtype
+            return output
+        w = getattr(self.down_proj, "weight", None)
+        if w is not None:
+            product = product.to(device=w.device, dtype=w.dtype)
+        return self.down_proj(product)
 
     mlp_count = 0
     ple_count = 0
@@ -560,8 +1084,8 @@ def _apply_t4_sm75_fp32_compat_patch(model: Any) -> dict[str, Any]:
             ple_count += 1
 
     def safe_lm_head_forward(self: Any, hidden_states: Any) -> Any:
-        hidden_states = hidden_states.to(self.weight.dtype)
-        return F.linear(hidden_states, self.weight, self.bias)
+        hidden_states = hidden_states.to(device=self.weight.device, dtype=self.weight.dtype)
+        return F.linear(hidden_states, self.weight, getattr(self, "bias", None))
 
     model.lm_head.forward = types.MethodType(safe_lm_head_forward, model.lm_head)
     return {
@@ -570,6 +1094,7 @@ def _apply_t4_sm75_fp32_compat_patch(model: Any) -> dict[str, Any]:
         "fp32_mlp_layers_patched": mlp_count,
         "fp32_per_layer_projections_patched": ple_count,
         "lm_head_dtype_cast_patched": True,
+        "lm_head_cross_device_cast_patched": True,
     }
 
 
@@ -644,11 +1169,27 @@ def run_stage1_gpu_test(
         nalm6_gene_vocab = set()
 
     t0 = time.time()
-    pre_free, _ = torch.cuda.mem_get_info(0)
+    memory_plan = preflight.get("memory_plan") or {}
+    participating_gpu_ids = list(memory_plan.get("participating_gpu_ids") or [])
+    max_memory = dict(memory_plan.get("max_memory") or {})
+    pre_load_devices = query_cuda_devices(torch)
+    pre_free_agg = round(sum(float(d["free_vram_gib"]) for d in pre_load_devices), 2)
+
+    # Select FP16 on Turing SM 7.5 (preserving hardware-specific T4 workaround) and BF16 on Ampere+.
+    part_ccs: list[float] = []
+    for d in pre_load_devices:
+        if not participating_gpu_ids or int(d["index"]) in participating_gpu_ids:
+            try:
+                part_ccs.append(float(d["compute_capability"]))
+            except (TypeError, ValueError):
+                pass
+    needs_turing_fp16_workaround = any(0.0 < cc < 8.0 for cc in part_ccs)
+    compute_dtype = torch.float16 if needs_turing_fp16_workaround or not part_ccs else torch.bfloat16
+
     bnb_cfg = BitsAndBytesConfig(
         load_in_4bit=True,
         bnb_4bit_quant_type="nf4",
-        bnb_4bit_compute_dtype=torch.float16,
+        bnb_4bit_compute_dtype=compute_dtype,
         bnb_4bit_use_double_quant=True,
     )
     tokenizer = AutoTokenizer.from_pretrained(
@@ -664,97 +1205,154 @@ def run_stage1_gpu_test(
             if not str(tok_obj.content).startswith("<")
         }
     gene_vocab = nalm6_gene_vocab
-    model = Gemma4ForCausalLM.from_pretrained(
-        MODEL_ID,
-        revision=DEFAULT_MODEL_REVISION,
-        cache_dir=str(models_cache_dir),
-        quantization_config=bnb_cfg,
-        device_map={"": 0},
-    ).eval()
+    load_kwargs: dict[str, Any] = {
+        "revision": DEFAULT_MODEL_REVISION,
+        "cache_dir": str(models_cache_dir),
+        "quantization_config": bnb_cfg,
+        "dtype": compute_dtype,
+        "low_cpu_mem_usage": True,
+        "device_map": "auto",
+    }
+    if max_memory:
+        load_kwargs["max_memory"] = max_memory
+
+    model = Gemma4ForCausalLM.from_pretrained(MODEL_ID, **load_kwargs).eval()
     load_sec = round(time.time() - t0, 2)
-    post_free, _ = torch.cuda.mem_get_info(0)
+    device_placement = inspect_model_device_placement(
+        model,
+        participating_gpu_ids=participating_gpu_ids,
+        torch_mod=torch,
+    )
+    if device_placement["offloaded_to_cpu_or_disk"]:
+        off_list = device_placement["offloaded_to_cpu_or_disk"][:10]
+        del model
+        release_gpu_temporaries(torch_mod=torch)
+        raise RuntimeError(
+            f"4-bit NF4 model offloaded module(s) to CPU/disk ({off_list}); aborting rather than running invalid offload."
+        )
+    post_free_agg = device_placement["aggregate_free_vram_gib"]
 
     patch_info: dict[str, Any] = {"patch_applied": False}
-    if preflight.get("compute_capability") == "7.5":
+    if needs_turing_fp16_workaround:
         patch_info = _apply_t4_sm75_fp32_compat_patch(model)
 
+    input_device = resolve_sharded_input_device(model)
     torch.manual_seed(seed)
     torch.cuda.manual_seed_all(seed)
     eot_id = tokenizer.convert_tokens_to_ids("<turn|>")
     eos_ids = [tid for tid in (tokenizer.eos_token_id, eot_id) if tid is not None and tid >= 0]
 
-    def _run_one(rec: dict[str, Any], max_new_tokens: int, check_logits: bool) -> dict[str, Any]:
+    def _run_one(
+        active_model: Any,
+        rec: dict[str, Any],
+        max_new_tokens: int,
+        check_logits: bool,
+    ) -> dict[str, Any]:
         ts = time.time()
-        inputs = tokenizer(
-            rec["wrapped_prompt"],
-            return_tensors="pt",
-            add_special_tokens=False,
-        ).to(model.device)
-        nan_count = 0
-        inf_count = 0
-        if check_logits:
-            with torch.inference_mode():
-                fwd = model(**inputs, use_cache=False)
-                logits = fwd.logits
-                nan_count = int(torch.isnan(logits).sum().item())
-                inf_count = int(torch.isinf(logits).sum().item())
-                if nan_count > 0 or inf_count > 0:
-                    raise RuntimeError(
-                        f"Non-finite logits detected on {rec['library_target_symbol']}: nan={nan_count}, inf={inf_count}"
-                    )
-        with torch.inference_mode():
-            out_ids = model.generate(
-                **inputs,
-                max_new_tokens=max_new_tokens,
-                do_sample=True,
-                temperature=temperature,
-                pad_token_id=tokenizer.pad_token_id,
-                eos_token_id=eos_ids,
-            )
-        gen_only = out_ids[0, inputs["input_ids"].shape[1]:]
-        gen_text = tokenizer.decode(gen_only, skip_special_tokens=True).strip()
-        up, down = parse_official_residual_tokens(gen_text, gene_vocab)
-        peak_alloc_gib = round(torch.cuda.max_memory_allocated(0) / 1024**3, 2)
-        return {
-            "library_target_symbol": rec["library_target_symbol"],
-            "resolved_hgnc_symbol": rec["resolved_hgnc_symbol"],
-            "seed": seed,
-            "temperature": temperature,
-            "max_new_tokens": max_new_tokens,
-            "input_token_count": int(inputs["input_ids"].shape[1]),
-            "generated_token_count": int(gen_only.shape[0]),
-            "logits_nan_count": nan_count,
-            "logits_inf_count": inf_count,
-            "parsed_up_count": len(up),
-            "parsed_down_count": len(down),
-            "parsed_up_genes": up,
-            "parsed_down_genes": down,
-            "cd19_emitted": ("CD19" in up) or ("CD19" in down),
-            "raw_generated_text": gen_text,
-            "peak_allocated_vram_gib": peak_alloc_gib,
-            "elapsed_seconds": round(time.time() - ts, 2),
-            "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-            "model_id": MODEL_ID,
-            "model_revision": DEFAULT_MODEL_REVISION,
-            "b_all_decoder_matched": False,
+        inputs = None
+        out_ids = None
+        gen_only = None
+        logits_info: dict[str, Any] = {
+            "checked": False,
+            "logits_check_mode": None,
+            "logits_to_keep": None,
+            "nan_count": 0,
+            "inf_count": 0,
         }
+        try:
+            raw_inputs = tokenizer(
+                rec["wrapped_prompt"],
+                return_tensors="pt",
+                add_special_tokens=False,
+            )
+            inputs = {k: (v.to(input_device) if hasattr(v, "to") else v) for k, v in raw_inputs.items()}
+            input_tok_count = int(inputs["input_ids"].shape[1])
+            if check_logits:
+                logits_info = validate_finite_logits_bounded(
+                    active_model,
+                    inputs,
+                    logits_to_keep=DIAGNOSTIC_LOGITS_TO_KEEP,
+                    target_label=str(rec["library_target_symbol"]),
+                )
+            with torch.inference_mode():
+                out_ids = active_model.generate(
+                    **inputs,
+                    max_new_tokens=max_new_tokens,
+                    do_sample=True,
+                    temperature=temperature,
+                    pad_token_id=tokenizer.pad_token_id,
+                    eos_token_id=eos_ids,
+                )
+            gen_only = out_ids[0, input_tok_count:]
+            gen_tok_count = int(gen_only.shape[0])
+            gen_text = tokenizer.decode(gen_only, skip_special_tokens=True).strip()
+            up, down = parse_official_residual_tokens(gen_text, gene_vocab)
+            n_gpus = int(torch.cuda.device_count())
+            per_gpu_peak_gib = {}
+            per_gpu_free_gib = {}
+            peak_fn = getattr(torch.cuda, "max_memory_allocated", None)
+            for idx in range(n_gpus):
+                if callable(peak_fn):
+                    per_gpu_peak_gib[str(idx)] = round(float(peak_fn(idx)) / 1024**3, 2)
+                fb, _ = torch.cuda.mem_get_info(idx)
+                per_gpu_free_gib[str(idx)] = round(float(fb) / 1024**3, 2)
+            peak_alloc_gib = (
+                round(sum(per_gpu_peak_gib.values()), 2) if per_gpu_peak_gib else None
+            )
+            return {
+                "library_target_symbol": rec["library_target_symbol"],
+                "resolved_hgnc_symbol": rec["resolved_hgnc_symbol"],
+                "seed": seed,
+                "temperature": temperature,
+                "max_new_tokens": max_new_tokens,
+                "input_device": str(input_device),
+                "input_token_count": input_tok_count,
+                "generated_token_count": gen_tok_count,
+                "logits_checked": bool(logits_info["checked"]),
+                "logits_check_mode": logits_info.get("logits_check_mode"),
+                "logits_to_keep": logits_info.get("logits_to_keep"),
+                "logits_nan_count": int(logits_info["nan_count"]),
+                "logits_inf_count": int(logits_info["inf_count"]),
+                "parsed_up_count": len(up),
+                "parsed_down_count": len(down),
+                "parsed_up_genes": up,
+                "parsed_down_genes": down,
+                "cd19_emitted": ("CD19" in up) or ("CD19" in down),
+                "raw_generated_text": gen_text,
+                "peak_allocated_vram_gib": peak_alloc_gib,
+                "per_gpu_peak_allocated_vram_gib": per_gpu_peak_gib,
+                "per_gpu_free_vram_gib": per_gpu_free_gib,
+                "elapsed_seconds": round(time.time() - ts, 2),
+                "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+                "model_id": MODEL_ID,
+                "model_revision": DEFAULT_MODEL_REVISION,
+                "b_all_decoder_matched": False,
+                "interpretation_scope": "technical_stage1_residual_token_emission_not_biological_restoration",
+            }
+        finally:
+            del gen_only, out_ids, inputs
+            release_gpu_temporaries(torch_mod=torch)
 
     # Gate 1: single-target finite-logits + smoke generation before looping.
     executed: list[dict[str, Any]] = []
     try:
-        gate1 = _run_one(by_target[smoke_target.upper()], smoke_max_new_tokens, check_logits=True)
+        gate1 = _run_one(model, by_target[smoke_target.upper()], smoke_max_new_tokens, check_logits=True)
         executed.append(gate1)
         if run_all_17:
             for rec in records:
                 if rec["library_target_symbol"] == smoke_target.upper():
                     continue
-                executed.append(_run_one(rec, full_max_new_tokens, check_logits=False))
+                executed.append(_run_one(model, rec, full_max_new_tokens, check_logits=False))
     except Exception as exc:
         status = {
             "status": "FAILED_AT_RUNTIME",
             "stage1_gpu_executed": False,
             "weights_downloaded": True,
             "load_duration_seconds": load_sec,
+            "device_map_requested": "auto",
+            "max_memory_requested": max_memory,
+            "device_placement": device_placement,
+            "input_device": str(input_device),
             "patch_info": patch_info,
             "error": f"{type(exc).__name__}: {exc}",
             "completed_before_error": len(executed),
@@ -762,6 +1360,9 @@ def run_stage1_gpu_test(
         }
         status_path.write_text(json.dumps(status, indent=2), encoding="utf-8")
         return status
+    finally:
+        del model
+        release_gpu_temporaries(torch_mod=torch)
 
     with raw_out_path.open("w", encoding="utf-8", newline="\n") as fh:
         for row in executed:
@@ -772,14 +1373,24 @@ def run_stage1_gpu_test(
         "stage1_gpu_executed": True,
         "weights_downloaded": True,
         "load_duration_seconds": load_sec,
-        "pre_load_free_vram_gib": round(pre_free / 1024**3, 2),
-        "post_load_free_vram_gib": round(post_free / 1024**3, 2),
+        "compute_dtype": str(compute_dtype),
+        "device_map_requested": "auto",
+        "max_memory_requested": max_memory,
+        "input_device": str(input_device),
+        "pre_load_devices": pre_load_devices,
+        "pre_load_free_vram_gib": pre_free_agg,
+        "post_load_free_vram_gib": post_free_agg,
+        "device_placement": device_placement,
         "patch_info": patch_info,
         "predictions_generated": len(executed),
         "raw_outputs_path": str(raw_out_path),
         "raw_outputs_sha256": sha256_file(raw_out_path),
         "preflight": preflight,
-        "note": "Stage 1 execution tests prompt conditioning only; zero B-ALL-matched official ExpressionDecoders exist.",
+        "note": (
+            "Stage 1 execution tests prompt conditioning only; residual-token emissions are technical "
+            "model outputs, not proof of biological antigen restoration. Zero B-ALL-matched official "
+            "ExpressionDecoders exist."
+        ),
     }
     status_path.write_text(json.dumps(status, indent=2), encoding="utf-8")
     return status

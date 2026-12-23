@@ -129,8 +129,8 @@
   "outputs": [
     {
       "path": "src/validation/phase26_stage1_prep.py",
-      "bytes": 36303,
-      "sha256": "ac96d677e632b65072dae0bbaf600759bc27f1f362d7d64db64782684519e97a"
+      "bytes": 62275,
+      "sha256": "462fd402fa007711dbb1ac18243fd26ebf0d7e56436b6757bf7d844f534acdf7"
     },
     {
       "path": "data/processed/phase26/nalm6_noNK_stage1_prompts.jsonl",
@@ -167,5 +167,20 @@
       "bytes": 12757,
       "sha256": "354d8395221d04fd4f823248b5a29f183f8e4f3496cadb6a2b742e0e9ee9a404"
     }
-  ]
+  ],
+  "multi_gpu_stage1_fix": {
+    "updated_utc": "2026-12-23T08:51:33.902611+00:00",
+    "changes": [
+      "Inspect all CUDA GPUs in inspect_runtime_preflight() with per-GPU and aggregate VRAM telemetry.",
+      "Preserve 13.5 GiB aggregate free VRAM threshold; enforce 2.0 GiB/GPU activation headroom, 9.1 GiB usable static weight budget, 5.7 GiB max single-GPU module capacity, and 4.0 GiB CPU RAM headroom.",
+      "Replace device_map={'': 0} with device_map='auto' and explicit per-GPU max_memory reservations (0MiB for congested GPUs, balanced cap for clean dual-GPU).",
+      "Verify model.hf_device_map and per-GPU allocated VRAM post-load; fail loudly on 4-bit CPU/disk offload.",
+      "Resolve sharded input embedding device safely (skip meta device; inspect get_input_embeddings and hf_device_map).",
+      "Replace full-sequence logits diagnostic with bounded logits_to_keep=8 validation (fallback last-k slice) and explicit tensor cleanup.",
+      "Preserve Turing SM 7.5 FP16 workaround and extend lm_head cast to move hidden_states across devices."
+    ],
+    "gpu_execution_occurred": false,
+    "rebuilt_bundle_bytes": 12888166,
+    "rebuilt_bundle_sha256": "3ff4dff3b63fe40c7d02174357967f8e861a0140113f304eb1a76e6dd262a7ab"
+  }
 }
