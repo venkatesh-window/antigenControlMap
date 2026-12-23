@@ -1,0 +1,198 @@
+{
+  "pipeline": "phase27",
+  "generated_utc": "2026-12-21T09:08:20Z",
+  "budget_inr": 0,
+  "phases_0_to_26_modified": false,
+  "hardcoded_compound_ids_or_rankings": false,
+  "cellgemma_status": "NOT_EXECUTED",
+  "stage_statuses": {
+    "stage_a": "completed_validated",
+    "stage_b": "completed_validated",
+    "stage_c": "completed_validated",
+    "stage_d": "completed_validated",
+    "stage_e": "completed_validated"
+  },
+  "outputs_count": 36,
+  "outputs": [
+    {
+      "path": "data/processed/phase27/gse214319_sample_metadata.csv",
+      "bytes": 4809,
+      "sha256": "6e31d0bf7bd2f1754500a8398fd4adde2c4e23ba43317f92fa2abf94ed174bdc"
+    },
+    {
+      "path": "data/processed/phase27/gse214319_gene_mapping.csv",
+      "bytes": 3034408,
+      "sha256": "f3a41f91b0e6630b5584b674b4a2688e57b5bdec74ef0138ea9e3ac5c8d21d97"
+    },
+    {
+      "path": "data/processed/phase27/gse214319_raw_counts.parquet",
+      "bytes": 1573570,
+      "sha256": "8a3ae3541c120e65d7f63ed663ffeac373fdf142e06f4974a9d74249af5383e4"
+    },
+    {
+      "path": "data/processed/phase27/gse214319_tpm.parquet",
+      "bytes": 2936329,
+      "sha256": "cfcc85574bc1752d2df6f593af58da13b74a286004f0bf43867904124ad0f7e3"
+    },
+    {
+      "path": "data/processed/phase27/gse214319_fpkm.parquet",
+      "bytes": 2999007,
+      "sha256": "0a618d25258ebece2b48b2dd8ea71f5988be8b6874849bf6f703bc3aef2a6450"
+    },
+    {
+      "path": "reports/phase27/stage_a_duplicate_hgnc_symbols.csv",
+      "bytes": 217,
+      "sha256": "e2208cc7455fcc2ff055a57122a49e2ef0a31d567c574b5a1836be9cbac9b674"
+    },
+    {
+      "path": "reports/phase27/stage_a_ncbi_vs_author_vst_samples.csv",
+      "bytes": 997,
+      "sha256": "8d565ae31dda2b0563b51ff268fdaa40d2560193f6d9e7613bfec73f900afab0"
+    },
+    {
+      "path": "reports/phase27/stage_a_ncbi_vs_author_vst_antigens.csv",
+      "bytes": 1159,
+      "sha256": "245333b0082cec56255645d2b7d498458cf4dde8df801816a7057f54a4ba0774"
+    },
+    {
+      "path": "reports/phase27/stage_a_gse214319_sample_qc.csv",
+      "bytes": 4809,
+      "sha256": "6e31d0bf7bd2f1754500a8398fd4adde2c4e23ba43317f92fa2abf94ed174bdc"
+    },
+    {
+      "path": "reports/phase27/stage_b_gse214319_nalm6_deseq2_full.csv",
+      "bytes": 8184197,
+      "sha256": "59a9ada54b81c58bbcf7f2d3a62fe9cbaeb60edcffa7e9d2868cd6db506ce7a3"
+    },
+    {
+      "path": "reports/phase27/stage_b_gse214319_reh_wt_deseq2_full.csv",
+      "bytes": 8728873,
+      "sha256": "6f8fd365d992b7cd4b2e98bcfeca7a5ce47a9252022ee3647db9f459e557836c"
+    },
+    {
+      "path": "reports/phase27/stage_b_gse214319_reh_gcr_deseq2_full.csv",
+      "bytes": 9166583,
+      "sha256": "9d09d29ecbf6a3133a83db5e702c9310f5478fd8fb0ac08c11835e67962fb703"
+    },
+    {
+      "path": "reports/phase27/stage_b_gse214319_target_antigens_deseq2.csv",
+      "bytes": 7858,
+      "sha256": "e37b0457ff174980231f091d90cdf77faff4159b69d39a9171f0dfd4d1afffb9"
+    },
+    {
+      "path": "reports/phase27/stage_b_gse214319_sensitivity.csv",
+      "bytes": 912,
+      "sha256": "e2b55d0881e6ef4e110400bcb62e55c92884795b0f48ddb752e51005b88d78d2"
+    },
+    {
+      "path": "reports/phase27/stage_b_gse214319_healthy_bm_baseline_tpm.csv",
+      "bytes": 1567,
+      "sha256": "748afa0f80020cdc00fc29e703830a388c63f1771b7bfcd2c1bb839930597297"
+    },
+    {
+      "path": "reports/phase27/stage_c_nalm6_cropseq_17targets_summary.csv",
+      "bytes": 2989,
+      "sha256": "797795ed99524c0f5824e96fef7aabb59f8456dcccac259c8b1ec462d651f1ec"
+    },
+    {
+      "path": "reports/phase27/stage_c_nalm6_cropseq_5antigens.csv",
+      "bytes": 9250,
+      "sha256": "2a98afff546d4f3b85f007732947719606cb2b476fd945f3b85fb99eec6b3817"
+    },
+    {
+      "path": "reports/phase27/stage_c_pathway_enrichment_combined.csv",
+      "bytes": 322630,
+      "sha256": "d56c1cd58cd8828239658046c5bd86256cf7fbfcf9ac3533f8181764514c6a17"
+    },
+    {
+      "path": "reports/phase27/stage_c_pathway_robustness.csv",
+      "bytes": 1842,
+      "sha256": "0b661f32c558b5a9e1ce3aab4982ef39584097500b9ebbfeab783606aac5c71c"
+    },
+    {
+      "path": "reports/phase27/stage_c_pathway_cross_dataset_overlap.csv",
+      "bytes": 47852,
+      "sha256": "04c17587414b0932fe37aa53b6ddfc68c031144f6911bae51f247545e2afa93c"
+    },
+    {
+      "path": "reports/phase27/stage_c_derived_target_genes.csv",
+      "bytes": 2289,
+      "sha256": "92eee2649c5b84cb92f044ce6a412f14b991245cb967ee1f0075554b7a41c4a2"
+    },
+    {
+      "path": "reports/phase27/stage_d_chembl_targets.csv",
+      "bytes": 5743,
+      "sha256": "e7789bd91138be27891e09c7c744842d88e70184a8a68a3e760cbf3340e78874"
+    },
+    {
+      "path": "reports/phase27/stage_d_chembl_bioactivities.csv",
+      "bytes": 99631,
+      "sha256": "262519f5c5fa51aa28d81fda019fe66bf046ed3d4274326cc67635159f85d34a"
+    },
+    {
+      "path": "reports/phase27/stage_d_chembl_mechanisms.csv",
+      "bytes": 7017,
+      "sha256": "ee11a7d1070681657cae0de26a4e0213325af39460e366fa835990087ccf73e7"
+    },
+    {
+      "path": "reports/phase27/stage_d_discovered_compounds.csv",
+      "bytes": 9585,
+      "sha256": "a46d31c71a15510e3844de3e481c387f80985eb93835102fc9b469a1722fc0be"
+    },
+    {
+      "path": "reports/phase27/stage_e_compound_antigen_rankings.csv",
+      "bytes": 201645,
+      "sha256": "ebf75d328522b83e8de43b37a6b021f317a414dc4c8e0812aa1e80547a1cf3fe"
+    },
+    {
+      "path": "reports/phase27/stage_e_top10_per_antigen.csv",
+      "bytes": 26416,
+      "sha256": "63129f4f6965445ace91f88db13a6058f80e68cc54391eedc42fbaa62cb13091"
+    },
+    {
+      "path": "reports/phase27/stage_e_drug_rna_evidence_separated.csv",
+      "bytes": 8750,
+      "sha256": "d564aa0a3b7d85e2667bd2ab8eb79c70222822a6ab25e40ce3e50b787f5c80d0"
+    },
+    {
+      "path": "reports/phase27/figures/fig1_gse214319_vst_vs_ncbi_counts.png",
+      "bytes": 249665,
+      "sha256": "17a6b5dcabea1595aa85f328bc8b0fef022c1cb418a091edeeacbfe7d31d73db"
+    },
+    {
+      "path": "reports/phase27/figures/fig2_gse214319_pydeseq2_volcano_and_antigens.png",
+      "bytes": 875682,
+      "sha256": "7af9833602fb66117472b60391fbb30e73b91e8ae80a9ac507c70053e5428d3f"
+    },
+    {
+      "path": "reports/phase27/figures/fig3_nalm6_cropseq_17targets_antigens.png",
+      "bytes": 247481,
+      "sha256": "215aaa49ecf81756e00d30e7622950de578b677a252c21ea649170bda278366d"
+    },
+    {
+      "path": "reports/phase27/figures/fig4_pathway_enrichment_and_robustness.png",
+      "bytes": 316577,
+      "sha256": "bdf4132942c7dc1f3db2eb4bbc1201392b3d364a7f533f561502262ce8d7a90c"
+    },
+    {
+      "path": "reports/phase27/figures/fig5_chembl_dynamic_bioactivity.png",
+      "bytes": 232695,
+      "sha256": "d05c67a2a930ca384adeb8f80e749540f4fd2aadcf5f1275c5eb54627e2d40df"
+    },
+    {
+      "path": "reports/phase27/figures/fig6_stage_e_candidate_ranking_breakdown.png",
+      "bytes": 260814,
+      "sha256": "b941bdbfcc2a1bf97ec3444492be813fd5a763481f907083e80197118c81e56a"
+    },
+    {
+      "path": "reports/phase27/PHASE27_SCIENTIFIC_REPORT.md",
+      "bytes": 20666,
+      "sha256": "acabfbfb637a79a251099347f2e0006096046ed5f0cd59f8d45639571db323d4"
+    },
+    {
+      "path": "reports/phase27/stage_e_cellgemma_status.json",
+      "bytes": 327,
+      "sha256": "5ff7d7677caa09e74d4e37f7d5abfad9701bac382bab4313b8176c0d75690241"
+    }
+  ]
+}

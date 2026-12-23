@@ -1,0 +1,78 @@
+{
+  "phase": "phase23_synapse_download_and_verification",
+  "checked_date": "2026-12-20",
+  "status": "AUTH_REQUIRED_NOT_DOWNLOADED",
+  "synapse_project_id": "syn52600685",
+  "synapse_file_id": "syn53165493",
+  "expected_filename": "cropseq_nalm6.rds",
+  "target_local_path": "data/raw/cropseq_nalm6.rds",
+  "existing_file_present": false,
+  "existing_file_overwritten": false,
+  "synapseclient_installed": true,
+  "synapseclient_version": "4.15.0",
+  "local_credentials_present": {
+    "synapse_auth_token_env_set": false,
+    "synapse_config_file_exists": false
+  },
+  "synapse_metadata_observed": {
+    "id": "syn53165493",
+    "name": "cropseq_nalm6.rds",
+    "version_number": 1,
+    "data_file_handle_id": "131592962",
+    "restriction_level": "OPEN",
+    "access_requirements_count": 0,
+    "can_public_read": true,
+    "can_download_anonymously": false,
+    "is_certification_required": true,
+    "anonymous_download_http_status_phase22": 403
+  },
+  "download_succeeded": false,
+  "exact_file_size_bytes": null,
+  "sha256": null,
+  "synapse_md5": null,
+  "md5_match_verified": null,
+  "rds_readable_verified": false,
+  "compiled_rds_verified": false,
+  "suitable_for_limited_stage2_poc": "UNVERIFIED_PENDING_SYNAPSE_AUTH_AND_DOWNLOAD",
+  "local_rds_tools_available": {
+    "rscript_on_path": false,
+    "program_files_r_exists": false,
+    "rpy2": false,
+    "pyreadr": false,
+    "rds2py": false
+  },
+  "internal_dataset_inspection": {
+    "executed": false,
+    "total_cells": null,
+    "total_genes": null,
+    "nalm6_no_nk_cells": null,
+    "nk_coculture_cells": null,
+    "perturbation_counts": null,
+    "non_targeting_control_counts": null,
+    "barcode_to_sgrna_mapping_verified": null,
+    "no_nk_barcode_prefix_mismatch_checked": null,
+    "raw_integer_counts_present": null,
+    "b_all_lineage_markers": {
+      "CD19": null,
+      "PAX5": null,
+      "CD79A": null,
+      "VPREB1": null,
+      "DNTT": null
+    },
+    "myeloma_contamination_markers": {
+      "SDC1": null,
+      "XBP1": null,
+      "MZB1": null,
+      "PRDM1": null
+    }
+  },
+  "restrictions_confirmed": {
+    "auth_bypassed": false,
+    "credentials_requested_in_chat": false,
+    "cellgemma_trained": false,
+    "gpu_inference_run": false,
+    "decoder_registry_or_gates_modified": false,
+    "values_fabricated": false,
+    "committed_or_pushed": false
+  }
+}

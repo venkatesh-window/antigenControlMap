@@ -1,0 +1,77 @@
+{
+  "stage": "stage_c",
+  "completed_utc": "2026-12-21T08:56:52Z",
+  "validation": {
+    "valid": true,
+    "errors": [],
+    "warnings": [],
+    "n_nalm6_targets": 17,
+    "n_pathway_rows": 672,
+    "n_robustness_rows": 18
+  },
+  "phase18_external_evidence_rows_referenced": 45,
+  "n_cross_dataset_pathways_ge_2_datasets": 63,
+  "n_derived_targets_for_stage_d": 28,
+  "derived_target_symbols": [
+    "MS4A1",
+    "CD22",
+    "CD19",
+    "CD276",
+    "CD33",
+    "NUDT21",
+    "ZNF143",
+    "PAX5",
+    "SRSF3",
+    "HLA-DMA",
+    "HLA-DPA1",
+    "HLA-DPB1",
+    "HLA-DQB1",
+    "HLA-DRA",
+    "HLA-DRB1",
+    "HLA-DRB5",
+    "MYB",
+    "SPPL3",
+    "EBF1",
+    "TMEM131L",
+    "IKZF1",
+    "STAT1",
+    "CMIP",
+    "TCF3",
+    "CD79A",
+    "KLF16",
+    "CD79B",
+    "ZC3H11A"
+  ],
+  "outputs": [
+    {
+      "path": "reports/phase27/stage_c_nalm6_cropseq_17targets_summary.csv",
+      "bytes": 2989,
+      "sha256": "797795ed99524c0f5824e96fef7aabb59f8456dcccac259c8b1ec462d651f1ec"
+    },
+    {
+      "path": "reports/phase27/stage_c_nalm6_cropseq_5antigens.csv",
+      "bytes": 9250,
+      "sha256": "2a98afff546d4f3b85f007732947719606cb2b476fd945f3b85fb99eec6b3817"
+    },
+    {
+      "path": "reports/phase27/stage_c_pathway_enrichment_combined.csv",
+      "bytes": 322630,
+      "sha256": "d56c1cd58cd8828239658046c5bd86256cf7fbfcf9ac3533f8181764514c6a17"
+    },
+    {
+      "path": "reports/phase27/stage_c_pathway_robustness.csv",
+      "bytes": 1842,
+      "sha256": "0b661f32c558b5a9e1ce3aab4982ef39584097500b9ebbfeab783606aac5c71c"
+    },
+    {
+      "path": "reports/phase27/stage_c_pathway_cross_dataset_overlap.csv",
+      "bytes": 47852,
+      "sha256": "04c17587414b0932fe37aa53b6ddfc68c031144f6911bae51f247545e2afa93c"
+    },
+    {
+      "path": "reports/phase27/stage_c_derived_target_genes.csv",
+      "bytes": 2289,
+      "sha256": "92eee2649c5b84cb92f044ce6a412f14b991245cb967ee1f0075554b7a41c4a2"
+    }
+  ]
+}

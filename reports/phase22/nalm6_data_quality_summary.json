@@ -1,0 +1,156 @@
+{
+  "phase": "phase22_emtab13204_nalm6_verification",
+  "generated_at_utc": "2026-12-20T04:25:42Z",
+  "python_version": "3.12.10",
+  "os": "Windows-11-10.0.26300-SP0",
+  "final_verdict": "USABLE_AFTER_VERIFIED_REPAIR",
+  "allowed_verdicts": [
+    "USABLE_FOR_LIMITED_POC",
+    "USABLE_AFTER_VERIFIED_REPAIR",
+    "NOT_USABLE"
+  ],
+  "code_registry_or_gates_modified": false,
+  "model_trained": false,
+  "gpu_inference_run": false,
+  "auth_bypassed": false,
+  "synapse_inspection": {
+    "parent_project_id": "syn52600685",
+    "parent_project_name": "nk-bloodcancer",
+    "object_id": "syn53165493",
+    "object_name": "cropseq_nalm6.rds",
+    "parent_folder_id": "syn53163870",
+    "version_number": 1,
+    "data_file_handle_id": "131592962",
+    "created_on": "2023-12-15T09:53:48.052Z",
+    "restriction_level": "OPEN",
+    "access_requirements_count": 0,
+    "has_unmet_access_requirement": false,
+    "can_public_read": true,
+    "can_download_anonymously": false,
+    "is_certification_required": true,
+    "is_entity_open_data": false,
+    "anonymous_download_http_status": 403,
+    "anonymous_download_error": "Anonymous users have only READ access permission.",
+    "local_synapse_auth_token_set": false,
+    "local_synapse_config_exists": false,
+    "file_size_bytes": null,
+    "file_md5": null,
+    "internal_rds_inspected": false
+  },
+  "arrayexpress_emtab13204_audit": {
+    "total_files_listed_via_api": 231,
+    "sgRNA_library_file": "CROPseq_NALM6_sgRNA_library.txt",
+    "sgRNA_library_bytes": 6161,
+    "target_genes_count": 17,
+    "target_genes": [
+      "CASP8",
+      "CHD7",
+      "CMIP",
+      "FADD",
+      "HMG20A",
+      "IFNGR2",
+      "JAK1",
+      "JAK2",
+      "KIAA0922",
+      "KLF16",
+      "PRKCQ",
+      "RAPGEF6",
+      "RFXAP",
+      "SPN",
+      "SPPL3",
+      "STAT1",
+      "ZC3H11A"
+    ],
+    "targeting_sgrnas_count": 51,
+    "non_targeting_control_sgrnas_count": 6,
+    "total_sgrnas_count": 57,
+    "features_gene_count": 33538,
+    "genome_build": "GRCh38",
+    "priority_gene_coverage_count": "17/17",
+    "lanes": {
+      "CROPseq_NALM6_noNK": {
+        "status": "CORRUPTED_AND_SWAPPED_ON_ARRAYEXPRESS",
+        "barcodes_bytes": 304728,
+        "barcodes_defect": "duplicate_of_features_tsv_gz_33538_gene_lines",
+        "features_bytes": 304728,
+        "matrix_bytes": 296993411,
+        "matrix_sdrf_cross_link": "SDRF maps this matrix under CROPseq_MM1S_noNK",
+        "sgRNA_txt_status": "MISSING_HTTP_404",
+        "valid_cell_barcodes_count": null
+      },
+      "CROPseq_NALM6_NK1_1_16": {
+        "status": "COMPLETE_4_OF_4_ON_ARRAYEXPRESS",
+        "barcodes_bytes": 81223,
+        "valid_cell_barcodes_count": 16516,
+        "features_bytes": 304728,
+        "matrix_bytes": 257251667,
+        "sgRNA_txt_bytes": 74948170
+      },
+      "CROPseq_NALM6_NK1_1_4": {
+        "status": "COMPLETE_4_OF_4_ON_ARRAYEXPRESS",
+        "barcodes_bytes": 79470,
+        "valid_cell_barcodes_count": 16149,
+        "features_bytes": 304728,
+        "matrix_bytes": 209945746,
+        "sgRNA_txt_bytes": 59388794
+      }
+    },
+    "companion_mm1s_nonk_matrix_missing": true,
+    "other_nonk_lines_complete": [
+      "K562",
+      "LP1",
+      "MM1S_activ",
+      "SUDHL4"
+    ]
+  },
+  "author_pipeline_findings": {
+    "repo": "https://github.com/odufva/nk-bloodcancer",
+    "scripts_inspected": [
+      "cropseq/makeobject_nalm6.R",
+      "cropseq/deg.R",
+      "cropseq/degcounts_dotplot_fig6e_s6a.R",
+      "cropseq/sgrna_differential_abundance_figs6f.R"
+    ],
+    "nonk_included_in_author_script": true,
+    "barcode_prefix_script_note": "makeobject_nalm6.R lines 129-131 use paste0('CROPseq_NALM6_noNK', barcode) without underscore; verify exact alignment inside syn53165493",
+    "nalm6_genes_passing_author_5deg_filter": [
+      "KLF16",
+      "RFXAP",
+      "KIAA0922",
+      "CMIP",
+      "CHD7"
+    ],
+    "priority_antigen_regulators_perturbed": [
+      "SPPL3"
+    ],
+    "priority_antigen_regulators_absent_as_perturbations": [
+      "PAX5",
+      "EBF1",
+      "ZNF143",
+      "NUDT21",
+      "SRSF3",
+      "ZNF217"
+    ]
+  },
+  "cellgemma_poc_assessment": {
+    "raw_format_convertible_to_10k_log1p_hgnc": true,
+    "conversion_caveat": "Must verify RNA@counts integer slot inside syn53165493 after login",
+    "biological_replicates_per_condition": 1,
+    "guides_per_target_gene": 3,
+    "held_out_perturbation_cv_technically_possible": true,
+    "held_out_perturbation_cv_scientifically_strong": false,
+    "held_out_reason": "Only 17 NK-evasion target genes (5 with >=5 DEG in author dotplot); zero biological replicate lanes; NK co-culture confounding if noNK cannot be recovered; Stage 1 remains un-adapted to B-ALL.",
+    "authorizes_marking_b_all_decoder_matched": false
+  },
+  "internal_rds_checks_unverified_pending_login": [
+    "exact_nalm6_cell_count_post_qc_per_condition",
+    "exact_gene_count_post_min_cells_3",
+    "exact_cell_count_per_sgrna_and_nt_control",
+    "barcode_and_sgrna_prefix_match_inside_rds",
+    "presence_and_lineage_authenticity_of_noNK_monoculture_cells",
+    "presence_of_unscaled_integer_RNA_counts_slot",
+    "cropseq_nalm6_rds_file_size_and_md5"
+  ],
+  "report_md_sha256": "3b459fe4f4ef519bc85bf416d65d90c47aa8e43fd842f2e6dfe232eb3c5a521c",
+  "report_md_bytes": 14587
+}

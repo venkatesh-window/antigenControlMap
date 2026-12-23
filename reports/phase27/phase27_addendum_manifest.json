@@ -1,0 +1,69 @@
+{
+  "pipeline": "phase27_addendum",
+  "generated_utc": "2026-12-22T07:25:38Z",
+  "original_36_manifest_outputs_intact": true,
+  "hardcoded_compound_ids_used": false,
+  "cohort_drugs_resolved_chembl": 5,
+  "cohort_drugs_total": 6,
+  "cohort_bioactivity_rows": 86,
+  "antigen_evidence_rows": 174,
+  "corrected_shortlist_rows": 380,
+  "corrected_confidence_counts": {
+    "LOW": 190,
+    "INSUFFICIENT_EVIDENCE": 184,
+    "MODERATE": 6
+  },
+  "outputs": [
+    {
+      "path": "reports/phase27/phase27_cohort_chembl_evidence.csv",
+      "bytes": 2845,
+      "sha256": "647108eb1ff31532d3fa19020cb7902c1986c84ec8151d7371fdddfe81b6cacf"
+    },
+    {
+      "path": "reports/phase27/phase27_cohort_chembl_bioactivities.csv",
+      "bytes": 15648,
+      "sha256": "682b21b8cf4dfa9dc5c11fc8ec4681a6dafe84686358a23861edfb374405b1aa"
+    },
+    {
+      "path": "reports/phase27/phase27_antigen_restoration_evidence_table.csv",
+      "bytes": 63046,
+      "sha256": "86b940837e8b75dfc077e40469d8881b10ee83534be303bff7544fab058a5412"
+    },
+    {
+      "path": "reports/phase27/phase27_final_shortlist_corrected.csv",
+      "bytes": 212307,
+      "sha256": "b5ad72ec2d12bf1a721d666ecc4b48087411dae8e508e6a9ff018592b6387975"
+    },
+    {
+      "path": "reports/phase27/PHASE27_CROPSEQ_PATHWAY_REPORT.md",
+      "bytes": 9955,
+      "sha256": "98b4af32864eef481a883c9577bb6816b62ddef0c52456881d465160788910fa"
+    },
+    {
+      "path": "reports/phase27/PHASE27_EXECUTION_STATUS_REPORT.md",
+      "bytes": 9773,
+      "sha256": "de041fb5bc2db7f8b0bfc42c35ddb975a5d8be0eea41c952c9bc83a81e6f36be"
+    },
+    {
+      "path": "reports/phase27/PHASE27_AUTOMATED_TEST_REPORT.md",
+      "bytes": 2604,
+      "sha256": "7c4b731748e5c03f6999682cd2d75a5b9ac8c21e16e8312c4c519b99473d634d"
+    },
+    {
+      "path": "notebooks/phase27_kaggle_cellgemma_end_to_end.ipynb",
+      "bytes": 31591,
+      "sha256": "566dac7773cbbca11e5796ca0b72267038aae64198d122b3688dc558cc87a1f6"
+    },
+    {
+      "path": "src/pipeline/phase27/stage_f_deliverables.py",
+      "bytes": 41319,
+      "sha256": "c65a5675c79ae3007f235c573eaf05c80326e75a7414e62b1ac9fb138dec6f99"
+    },
+    {
+      "path": "tests/phase27/test_phase27_addendum.py",
+      "bytes": 7525,
+      "sha256": "c9af05aec31f3f64d83370f7425de4d7c65d5b33e73e0d95cc9fd2b9a9673afb"
+    }
+  ],
+  "pytest_result": "133 passed, 1 warning in 156.09s (0:02:36)"
+}

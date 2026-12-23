@@ -1,0 +1,16 @@
+population,platform_id,target_antigen,n_donors,mean_tpm,sd_tpm,min_tpm,max_tpm,treatment_status
+Healthy_BM_Pre-B,GPL20301,CD19,2,158.15,29.9106,137.0,179.3,untreated_reference_no_drug_contrast
+Healthy_BM_Pre-pro-B,GPL20301,CD19,2,1.245,0.0693,1.196,1.294,untreated_reference_no_drug_contrast
+Healthy_BM_Pro-B,GPL20301,CD19,2,7.686,1.2077,6.832,8.54,untreated_reference_no_drug_contrast
+Healthy_BM_Pre-B,GPL20301,CD22,2,91.0,24.4659,73.7,108.3,untreated_reference_no_drug_contrast
+Healthy_BM_Pre-pro-B,GPL20301,CD22,2,1.3778,0.7216,0.8675,1.888,untreated_reference_no_drug_contrast
+Healthy_BM_Pro-B,GPL20301,CD22,2,5.5645,0.1747,5.441,5.688,untreated_reference_no_drug_contrast
+Healthy_BM_Pre-B,GPL20301,MS4A1,2,400.3,53.3159,362.6,438.0,untreated_reference_no_drug_contrast
+Healthy_BM_Pre-pro-B,GPL20301,MS4A1,2,1.5005,0.6767,1.022,1.979,untreated_reference_no_drug_contrast
+Healthy_BM_Pro-B,GPL20301,MS4A1,2,5.8,0.5798,5.39,6.21,untreated_reference_no_drug_contrast
+Healthy_BM_Pre-B,GPL20301,CD33,2,1.9855,1.0444,1.247,2.724,untreated_reference_no_drug_contrast
+Healthy_BM_Pre-pro-B,GPL20301,CD33,2,13.815,4.4477,10.67,16.96,untreated_reference_no_drug_contrast
+Healthy_BM_Pro-B,GPL20301,CD33,2,10.117,0.3719,9.854,10.38,untreated_reference_no_drug_contrast
+Healthy_BM_Pre-B,GPL20301,CD276,2,0.0056,0.0079,0.0,0.0112,untreated_reference_no_drug_contrast
+Healthy_BM_Pre-pro-B,GPL20301,CD276,2,0.1047,0.1481,0.0,0.2094,untreated_reference_no_drug_contrast
+Healthy_BM_Pro-B,GPL20301,CD276,2,0.0033,0.0046,0.0,0.0066,untreated_reference_no_drug_contrast

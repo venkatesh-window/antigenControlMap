@@ -1,0 +1,157 @@
+{
+  "stage": "stage_a",
+  "gse_id": "GSE214319",
+  "completed_utc": "2026-12-21T08:40:06Z",
+  "validation": {
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "3 untreated healthy-donor GSMs absent from NCBI rnaseq_counts output: ['GSM6604084', 'GSM6604087', 'GSM6604090'].",
+      "1 duplicate HGNC symbols mapped across distinct Entrez IDs (preserved by Entrez ID).",
+      "1716 Entrez IDs lacked HGNC mapping in Homo_sapiens.gene_info.gz."
+    ],
+    "n_genes_raw": 39376,
+    "n_samples_in_geo_soft": 21,
+    "n_samples_matched": 18,
+    "n_b_all_cell_lines_matched": 12,
+    "missing_from_ncbi_counts": [
+      "GSM6604084",
+      "GSM6604087",
+      "GSM6604090"
+    ],
+    "sample_group_counts": {
+      "NALM6": 4,
+      "REH-GCR": 4,
+      "REH-WT": 4,
+      "Healthy_BM_Pre-B": 3,
+      "Healthy_BM_Pre-pro-B": 3,
+      "Healthy_BM_Pro-B": 3
+    },
+    "duplicate_hgnc_symbols": 1,
+    "unmapped_entrez_ids": 1716,
+    "target_antigens_present": [
+      "CD19",
+      "CD22",
+      "CD276",
+      "CD33",
+      "MS4A1"
+    ],
+    "target_antigens_missing": []
+  },
+  "author_vst_metadata": {
+    "sheet_names": [
+      "VST_data_annotated_prism",
+      "VST_data_log2foldchange"
+    ],
+    "sheet1_shape": [
+      18802,
+      19
+    ],
+    "sheet2_shape": [
+      18802,
+      14
+    ],
+    "sheet1_undocumented_gres_columns": [
+      "Gres1_veh",
+      "Gres2_veh",
+      "Gres1_dex",
+      "Gres2_dex"
+    ],
+    "sheet1_log2FoldChange_non_null": 0
+  },
+  "vst_matched_cell_line_samples": 12,
+  "vst_min_spearman_rho": 0.899279,
+  "vst_max_spearman_rho": 0.903054,
+  "vst_min_pearson_r": 0.90518,
+  "vst_antigen_same_direction_count": 13,
+  "vst_antigen_comparable_count": 15,
+  "raw_downloads": {
+    "raw_counts": {
+      "path": "data/raw/geo/phase27/GSE214319_raw_counts_GRCh38.p13_NCBI.tsv.gz",
+      "bytes": 913236,
+      "sha256": "7c48bb55d8abcf55439f350d19561248674ee002215ccf7bde1afd48016ee684",
+      "url": "https://www.ncbi.nlm.nih.gov/geo/download/?type=rnaseq_counts&acc=GSE214319&format=file&file=GSE214319_raw_counts_GRCh38.p13_NCBI.tsv.gz",
+      "from_cache": true
+    },
+    "tpm": {
+      "path": "data/raw/geo/phase27/GSE214319_norm_counts_TPM_GRCh38.p13_NCBI.tsv.gz",
+      "bytes": 1438251,
+      "sha256": "f811230e93e226ada99fac29d255b783989900ba6f24cb37edd882e9d5d44185",
+      "url": "https://www.ncbi.nlm.nih.gov/geo/download/?type=rnaseq_counts&acc=GSE214319&format=file&file=GSE214319_norm_counts_TPM_GRCh38.p13_NCBI.tsv.gz",
+      "from_cache": true
+    },
+    "fpkm": {
+      "path": "data/raw/geo/phase27/GSE214319_norm_counts_FPKM_GRCh38.p13_NCBI.tsv.gz",
+      "bytes": 1444481,
+      "sha256": "e463ea69330347dffb0eafd541a706b5b8daf92333ecfdfc0ed14f4006d6359f",
+      "url": "https://www.ncbi.nlm.nih.gov/geo/download/?type=rnaseq_counts&acc=GSE214319&format=file&file=GSE214319_norm_counts_FPKM_GRCh38.p13_NCBI.tsv.gz",
+      "from_cache": true
+    },
+    "geo_gsm_soft": {
+      "path": "data/raw/geo/phase27/GSE214319_gsm_brief.soft.txt",
+      "bytes": 49388,
+      "sha256": "f3f25b2beada4256c41369ccc4a328bc4baea5898e0b7e7c3b1703eae3574120",
+      "url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE214319&targ=gsm&form=text&view=brief",
+      "from_cache": true
+    }
+  },
+  "reference_inputs": [
+    {
+      "path": "data/raw/geo/phase18/GSE214319_VST_data_cell_lines.xlsx",
+      "bytes": 6269427,
+      "sha256": "361beb279b07130d1fb6961ca7d3260b684738e4f8a90d7cdd0e7ccc0cf6ccdb"
+    },
+    {
+      "path": "data/raw/reference/Homo_sapiens.gene_info.gz",
+      "bytes": 5185633,
+      "sha256": "bbee9de74edd84dfa0739d4b000b01c973882967b83828a2dd7d220b484cccf7"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "data/processed/phase27/gse214319_sample_metadata.csv",
+      "bytes": 4809,
+      "sha256": "6e31d0bf7bd2f1754500a8398fd4adde2c4e23ba43317f92fa2abf94ed174bdc"
+    },
+    {
+      "path": "data/processed/phase27/gse214319_gene_mapping.csv",
+      "bytes": 3034408,
+      "sha256": "f3a41f91b0e6630b5584b674b4a2688e57b5bdec74ef0138ea9e3ac5c8d21d97"
+    },
+    {
+      "path": "data/processed/phase27/gse214319_raw_counts.parquet",
+      "bytes": 1573570,
+      "sha256": "8a3ae3541c120e65d7f63ed663ffeac373fdf142e06f4974a9d74249af5383e4"
+    },
+    {
+      "path": "data/processed/phase27/gse214319_tpm.parquet",
+      "bytes": 2936329,
+      "sha256": "cfcc85574bc1752d2df6f593af58da13b74a286004f0bf43867904124ad0f7e3"
+    },
+    {
+      "path": "data/processed/phase27/gse214319_fpkm.parquet",
+      "bytes": 2999007,
+      "sha256": "0a618d25258ebece2b48b2dd8ea71f5988be8b6874849bf6f703bc3aef2a6450"
+    },
+    {
+      "path": "reports/phase27/stage_a_duplicate_hgnc_symbols.csv",
+      "bytes": 217,
+      "sha256": "e2208cc7455fcc2ff055a57122a49e2ef0a31d567c574b5a1836be9cbac9b674"
+    },
+    {
+      "path": "reports/phase27/stage_a_ncbi_vs_author_vst_samples.csv",
+      "bytes": 997,
+      "sha256": "8d565ae31dda2b0563b51ff268fdaa40d2560193f6d9e7613bfec73f900afab0"
+    },
+    {
+      "path": "reports/phase27/stage_a_ncbi_vs_author_vst_antigens.csv",
+      "bytes": 1159,
+      "sha256": "245333b0082cec56255645d2b7d498458cf4dde8df801816a7057f54a4ba0774"
+    },
+    {
+      "path": "reports/phase27/stage_a_gse214319_sample_qc.csv",
+      "bytes": 4809,
+      "sha256": "6e31d0bf7bd2f1754500a8398fd4adde2c4e23ba43317f92fa2abf94ed174bdc"
+    }
+  ]
+}

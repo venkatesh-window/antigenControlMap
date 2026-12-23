@@ -1,0 +1,41 @@
+{
+  "status": "NOT_EXECUTED_LOCAL_NO_GPU",
+  "stage1_gpu_executed": false,
+  "weights_downloaded": false,
+  "predictions_generated": 0,
+  "fake_or_fallback_outputs_emitted": false,
+  "preflight": {
+    "timestamp_utc": "2026-12-20T05:58:30.807348+00:00",
+    "model_id": "google/cellgemma-e4b",
+    "model_revision": "6212145e0131d3744171739ea5232afc6aaa7c76",
+    "python_version": "3.12.10",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "packages": {
+      "torch": "2.14.1+cpu",
+      "transformers": null,
+      "bitsandbytes": null,
+      "accelerate": null,
+      "safetensors": null,
+      "huggingface_hub": null
+    },
+    "cuda_available": false,
+    "gpu_count": 0,
+    "gpu_name": null,
+    "compute_capability": null,
+    "free_vram_gib": null,
+    "total_vram_gib": null,
+    "ram_free_gib": 3.8,
+    "ram_total_gib": 15.64,
+    "disk_check_path": "C:\\Users\\gsven\\antigenControlMap",
+    "disk_free_gib": 178.79,
+    "disk_total_gib": 475.71,
+    "eligible_for_stage1_4bit": false,
+    "blockers": [
+      "NO_CUDA_GPU_AVAILABLE",
+      "MISSING_TRANSFORMERS",
+      "MISSING_BITS_AND_BYTES",
+      "MISSING_ACCELERATE",
+      "MISSING_SAFETENSORS"
+    ]
+  }
+}

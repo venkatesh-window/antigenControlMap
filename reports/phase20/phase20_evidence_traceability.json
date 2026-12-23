@@ -1,0 +1,660 @@
+{
+  "phase": "phase20_experimental_validation_blueprint",
+  "generated_at_utc": "2026-12-20T04:07:48Z",
+  "python_version": "3.12.10",
+  "os": "Windows-11-10.0.26300-SP0",
+  "execution_status": "NOT_YET_PERFORMED",
+  "wet_lab_experiments_executed": 0,
+  "antigen_restoration_proven": false,
+  "clinical_treatment_recommendation": false,
+  "cellgemma_ball_decoder_available": false,
+  "cellgemma_ball_matched_decoders": "0/13",
+  "znf217_ko_classification": "GENETIC_PERTURBATION_NOT_A_DRUG",
+  "group_design_row_count": 20,
+  "measurement_matrix_row_count": 21,
+  "drug_arms_count": 6,
+  "genetic_arms_count": 7,
+  "verified_baseline_cell_lines": {
+    "KOPN-8": {
+      "depmap_model_id": "ACH-001106",
+      "cd19_damaging_mutation": 0.0,
+      "cd19_hotspot_mutation": null,
+      "depmap_rna_log2_tpm_plus1": {
+        "CD19": 7.854,
+        "CD22": 8.293,
+        "MS4A1": 0.84,
+        "CD33": 4.539,
+        "CD276": 0.239,
+        "PAX5": 7.362,
+        "EBF1": 5.658,
+        "ZNF217": 4.789,
+        "NUDT21": 6.781,
+        "ZNF143": 3.38,
+        "BTK": 6.284,
+        "IKZF1": 6.37,
+        "SRSF3": 9.172,
+        "SPPL3": 3.716,
+        "PRDX1": 11.187
+      },
+      "depmap_absolute_cn": {
+        "CD19": 2.0,
+        "CD22": 2.0,
+        "MS4A1": 2.0,
+        "CD33": null,
+        "CD276": 2.0,
+        "PAX5": 2.0,
+        "EBF1": 2.0,
+        "ZNF217": null,
+        "NUDT21": 2.0,
+        "ZNF143": 2.0,
+        "BTK": null,
+        "IKZF1": 2.0,
+        "SRSF3": 2.0,
+        "SPPL3": 2.0,
+        "PRDX1": null
+      },
+      "depmap_crispr_chronos": {
+        "CD19": null,
+        "CD22": null,
+        "MS4A1": null,
+        "CD33": null,
+        "CD276": null,
+        "PAX5": null,
+        "EBF1": null,
+        "ZNF217": null,
+        "NUDT21": null,
+        "ZNF143": null,
+        "BTK": null,
+        "IKZF1": null,
+        "SRSF3": null,
+        "SPPL3": null,
+        "PRDX1": null
+      },
+      "ccle_total_lysate_tmt_log2": {
+        "CD19": null,
+        "CD22": null,
+        "MS4A1": null,
+        "CD33": null,
+        "CD276": null,
+        "PAX5": null,
+        "EBF1": null,
+        "ZNF217": null,
+        "NUDT21": null,
+        "ZNF143": null,
+        "BTK": null,
+        "IKZF1": null,
+        "SRSF3": null,
+        "SPPL3": null,
+        "PRDX1": null
+      },
+      "pxd016800_surface_log2_lfq": {
+        "CD19": {
+          "status": "DETECTED",
+          "mean": 31.11,
+          "n_detected": 3
+        },
+        "CD22": {
+          "status": "DETECTED",
+          "mean": 28.51,
+          "n_detected": 3
+        },
+        "MS4A1": {
+          "status": "NON_DETECTED_IN_ALL_3_REPS",
+          "mean": null,
+          "n_detected": 0
+        },
+        "CD33": {
+          "status": "DETECTED",
+          "mean": 26.22,
+          "n_detected": 3
+        },
+        "CD276": {
+          "status": "NON_DETECTED_IN_ALL_3_REPS",
+          "mean": null,
+          "n_detected": 0
+        }
+      }
+    },
+    "NALM-6": {
+      "depmap_model_id": "ACH-000938",
+      "cd19_damaging_mutation": 0.0,
+      "cd19_hotspot_mutation": null,
+      "depmap_rna_log2_tpm_plus1": {
+        "CD19": 6.671,
+        "CD22": 5.487,
+        "MS4A1": 0.124,
+        "CD33": 2.96,
+        "CD276": 0.287,
+        "PAX5": 6.864,
+        "EBF1": 5.877,
+        "ZNF217": 5.745,
+        "NUDT21": 6.601,
+        "ZNF143": 3.97,
+        "BTK": 7.262,
+        "IKZF1": 5.109,
+        "SRSF3": 8.856,
+        "SPPL3": 3.948,
+        "PRDX1": 10.231
+      },
+      "depmap_absolute_cn": {
+        "CD19": 2.0,
+        "CD22": 2.0,
+        "MS4A1": 2.0,
+        "CD33": null,
+        "CD276": 2.0,
+        "PAX5": 2.0,
+        "EBF1": 2.0,
+        "ZNF217": null,
+        "NUDT21": 2.0,
+        "ZNF143": 2.0,
+        "BTK": null,
+        "IKZF1": 3.0,
+        "SRSF3": 2.0,
+        "SPPL3": 2.0,
+        "PRDX1": null
+      },
+      "depmap_crispr_chronos": {
+        "CD19": -0.988,
+        "CD22": -0.063,
+        "MS4A1": -0.035,
+        "CD33": 0.026,
+        "CD276": -0.253,
+        "PAX5": -0.806,
+        "EBF1": -0.734,
+        "ZNF217": -0.342,
+        "NUDT21": -1.862,
+        "ZNF143": -0.842,
+        "BTK": -0.014,
+        "IKZF1": -0.311,
+        "SRSF3": -1.348,
+        "SPPL3": 0.023,
+        "PRDX1": -0.118
+      },
+      "ccle_total_lysate_tmt_log2": {
+        "CD19": null,
+        "CD22": 2.323,
+        "MS4A1": null,
+        "CD33": null,
+        "CD276": -2.591,
+        "PAX5": 6.551,
+        "EBF1": null,
+        "ZNF217": 1.854,
+        "NUDT21": 0.14,
+        "ZNF143": 1.773,
+        "BTK": 4.063,
+        "IKZF1": 3.973,
+        "SRSF3": 1.996,
+        "SPPL3": null,
+        "PRDX1": 3.256
+      },
+      "pxd016800_surface_log2_lfq": {
+        "CD19": {
+          "status": "LINE_ABSENT_FROM_PXD016800",
+          "mean": null,
+          "n_detected": 0
+        },
+        "CD22": {
+          "status": "LINE_ABSENT_FROM_PXD016800",
+          "mean": null,
+          "n_detected": 0
+        },
+        "MS4A1": {
+          "status": "LINE_ABSENT_FROM_PXD016800",
+          "mean": null,
+          "n_detected": 0
+        },
+        "CD33": {
+          "status": "LINE_ABSENT_FROM_PXD016800",
+          "mean": null,
+          "n_detected": 0
+        },
+        "CD276": {
+          "status": "LINE_ABSENT_FROM_PXD016800",
+          "mean": null,
+          "n_detected": 0
+        }
+      }
+    },
+    "REH": {
+      "depmap_model_id": "ACH-000960",
+      "cd19_damaging_mutation": 0.0,
+      "cd19_hotspot_mutation": null,
+      "depmap_rna_log2_tpm_plus1": {
+        "CD19": 4.072,
+        "CD22": 7.417,
+        "MS4A1": 0.084,
+        "CD33": 1.614,
+        "CD276": 0.322,
+        "PAX5": 6.769,
+        "EBF1": 6.397,
+        "ZNF217": 4.644,
+        "NUDT21": 6.843,
+        "ZNF143": 4.28,
+        "BTK": 6.422,
+        "IKZF1": 6.701,
+        "SRSF3": 9.698,
+        "SPPL3": 3.764,
+        "PRDX1": 11.054
+      },
+      "depmap_absolute_cn": {
+        "CD19": 3.0,
+        "CD22": 2.0,
+        "MS4A1": 2.0,
+        "CD33": null,
+        "CD276": 2.0,
+        "PAX5": 2.0,
+        "EBF1": 2.0,
+        "ZNF217": null,
+        "NUDT21": 3.0,
+        "ZNF143": 2.0,
+        "BTK": null,
+        "IKZF1": 1.5,
+        "SRSF3": 2.0,
+        "SPPL3": 2.0,
+        "PRDX1": null
+      },
+      "depmap_crispr_chronos": {
+        "CD19": -0.134,
+        "CD22": -0.002,
+        "MS4A1": -0.003,
+        "CD33": -0.097,
+        "CD276": -0.144,
+        "PAX5": -0.979,
+        "EBF1": -1.359,
+        "ZNF217": -0.16,
+        "NUDT21": -1.801,
+        "ZNF143": -0.722,
+        "BTK": 0.013,
+        "IKZF1": -0.586,
+        "SRSF3": -2.155,
+        "SPPL3": -0.095,
+        "PRDX1": -0.024
+      },
+      "ccle_total_lysate_tmt_log2": {
+        "CD19": null,
+        "CD22": 3.694,
+        "MS4A1": null,
+        "CD33": null,
+        "CD276": -2.31,
+        "PAX5": 5.214,
+        "EBF1": 3.216,
+        "ZNF217": 0.959,
+        "NUDT21": 0.1,
+        "ZNF143": 1.253,
+        "BTK": 2.809,
+        "IKZF1": 5.366,
+        "SRSF3": 0.777,
+        "SPPL3": null,
+        "PRDX1": 1.834
+      },
+      "pxd016800_surface_log2_lfq": {
+        "CD19": {
+          "status": "DETECTED",
+          "mean": 29.73,
+          "n_detected": 3
+        },
+        "CD22": {
+          "status": "DETECTED",
+          "mean": 30.04,
+          "n_detected": 3
+        },
+        "MS4A1": {
+          "status": "NON_DETECTED_IN_ALL_3_REPS",
+          "mean": null,
+          "n_detected": 0
+        },
+        "CD33": {
+          "status": "DETECTED",
+          "mean": 23.76,
+          "n_detected": 3
+        },
+        "CD276": {
+          "status": "NON_DETECTED_IN_ALL_3_REPS",
+          "mean": null,
+          "n_detected": 0
+        }
+      }
+    },
+    "SEM": {
+      "depmap_model_id": "ACH-000782",
+      "cd19_damaging_mutation": 0.0,
+      "cd19_hotspot_mutation": null,
+      "depmap_rna_log2_tpm_plus1": {
+        "CD19": 7.781,
+        "CD22": 7.311,
+        "MS4A1": 0.903,
+        "CD33": 4.07,
+        "CD276": 0.411,
+        "PAX5": 7.56,
+        "EBF1": 5.934,
+        "ZNF217": 4.85,
+        "NUDT21": 6.416,
+        "ZNF143": 4.137,
+        "BTK": 6.538,
+        "IKZF1": 5.265,
+        "SRSF3": 9.319,
+        "SPPL3": 3.678,
+        "PRDX1": 10.897
+      },
+      "depmap_absolute_cn": {
+        "CD19": 2.0,
+        "CD22": 2.0,
+        "MS4A1": 2.0,
+        "CD33": null,
+        "CD276": 2.0,
+        "PAX5": 2.0,
+        "EBF1": 2.0,
+        "ZNF217": null,
+        "NUDT21": 2.0,
+        "ZNF143": 2.0,
+        "BTK": null,
+        "IKZF1": 1.0,
+        "SRSF3": 2.0,
+        "SPPL3": 2.0,
+        "PRDX1": null
+      },
+      "depmap_crispr_chronos": {
+        "CD19": -0.141,
+        "CD22": -0.06,
+        "MS4A1": -0.071,
+        "CD33": 0.133,
+        "CD276": -0.173,
+        "PAX5": -0.711,
+        "EBF1": -0.889,
+        "ZNF217": -0.583,
+        "NUDT21": -1.698,
+        "ZNF143": -0.717,
+        "BTK": 0.103,
+        "IKZF1": -0.428,
+        "SRSF3": -2.87,
+        "SPPL3": -0.208,
+        "PRDX1": -0.024
+      },
+      "ccle_total_lysate_tmt_log2": {
+        "CD19": 6.69,
+        "CD22": 3.339,
+        "MS4A1": null,
+        "CD33": 0.323,
+        "CD276": -2.842,
+        "PAX5": 3.76,
+        "EBF1": 2.92,
+        "ZNF217": 1.176,
+        "NUDT21": 0.176,
+        "ZNF143": 1.267,
+        "BTK": 2.929,
+        "IKZF1": 3.111,
+        "SRSF3": 0.874,
+        "SPPL3": -0.842,
+        "PRDX1": 1.348
+      },
+      "pxd016800_surface_log2_lfq": {
+        "CD19": {
+          "status": "DETECTED",
+          "mean": 32.49,
+          "n_detected": 3
+        },
+        "CD22": {
+          "status": "DETECTED",
+          "mean": 29.74,
+          "n_detected": 3
+        },
+        "MS4A1": {
+          "status": "NON_DETECTED_IN_ALL_3_REPS",
+          "mean": null,
+          "n_detected": 0
+        },
+        "CD33": {
+          "status": "DETECTED",
+          "mean": 23.49,
+          "n_detected": 3
+        },
+        "CD276": {
+          "status": "NON_DETECTED_IN_ALL_3_REPS",
+          "mean": null,
+          "n_detected": 0
+        }
+      }
+    }
+  },
+  "pxd016800_healthy_bcell_reference": {
+    "CD19": {
+      "mean_log2_lfq": 30.12,
+      "n_detected": 3
+    },
+    "CD22": {
+      "mean_log2_lfq": 29.23,
+      "n_detected": 3
+    },
+    "MS4A1": {
+      "mean_log2_lfq": 26.67,
+      "n_detected": 3
+    },
+    "CD33": {
+      "mean_log2_lfq": 22.22,
+      "n_detected": 2
+    },
+    "CD276": {
+      "mean_log2_lfq": 26.9,
+      "n_detected": 3
+    }
+  },
+  "exploratory_planning_power_gse78234_anchors": [
+    {
+      "delta_rma_log2": 2.7958,
+      "sd_diff_rma_log2": 0.3085,
+      "standardized_dz": 9.063,
+      "min_n_pairs_alpha_0_05_power_80": 3,
+      "min_n_pairs_alpha_0_01_power_80": 3,
+      "cell_line": "KOPN8",
+      "scenario": "MS4A1",
+      "source_note": "Observed GSE78234 delta (+2.7958 RMA log2)",
+      "is_planning_estimate_only": true
+    },
+    {
+      "delta_rma_log2": 0.7361,
+      "sd_diff_rma_log2": 0.1904,
+      "standardized_dz": 3.866,
+      "min_n_pairs_alpha_0_05_power_80": 3,
+      "min_n_pairs_alpha_0_01_power_80": 4,
+      "cell_line": "KOPN8",
+      "scenario": "CD22",
+      "source_note": "Observed GSE78234 delta (+0.7361 RMA log2)",
+      "is_planning_estimate_only": true
+    },
+    {
+      "delta_rma_log2": 0.5,
+      "sd_diff_rma_log2": 0.1904,
+      "standardized_dz": 2.626,
+      "min_n_pairs_alpha_0_05_power_80": 4,
+      "min_n_pairs_alpha_0_01_power_80": 6,
+      "cell_line": "KOPN8",
+      "scenario": "CD22_hypothetical_0.5_log2",
+      "source_note": "Planning target: 0.50 log2 (~1.41x) using GSE78234 KOPN8 CD22 SD",
+      "is_planning_estimate_only": true
+    },
+    {
+      "delta_rma_log2": 0.5,
+      "sd_diff_rma_log2": 0.0957,
+      "standardized_dz": 5.225,
+      "min_n_pairs_alpha_0_05_power_80": 3,
+      "min_n_pairs_alpha_0_01_power_80": 4,
+      "cell_line": "KOPN8",
+      "scenario": "CD19_hypothetical_0.5_log2",
+      "source_note": "Planning target: 0.50 log2 (~1.41x) using GSE78234 KOPN8 CD19 SD",
+      "is_planning_estimate_only": true
+    },
+    {
+      "delta_rma_log2": 0.585,
+      "sd_diff_rma_log2": 0.0957,
+      "standardized_dz": 6.113,
+      "min_n_pairs_alpha_0_05_power_80": 3,
+      "min_n_pairs_alpha_0_01_power_80": 4,
+      "cell_line": "KOPN8",
+      "scenario": "CD19_hypothetical_0.585_log2_1.5x",
+      "source_note": "Planning target: 1.5x (0.585 log2) using GSE78234 KOPN8 CD19 SD",
+      "is_planning_estimate_only": true
+    },
+    {
+      "delta_rma_log2": -0.6273,
+      "sd_diff_rma_log2": 0.1053,
+      "standardized_dz": 5.957,
+      "min_n_pairs_alpha_0_05_power_80": 3,
+      "min_n_pairs_alpha_0_01_power_80": 4,
+      "cell_line": "SEM",
+      "scenario": "CD33",
+      "source_note": "Observed GSE78234 SEM CD33 drop (-0.6273 RMA log2)",
+      "is_planning_estimate_only": true
+    },
+    {
+      "delta_rma_log2": 0.5,
+      "sd_diff_rma_log2": 0.1082,
+      "standardized_dz": 4.621,
+      "min_n_pairs_alpha_0_05_power_80": 3,
+      "min_n_pairs_alpha_0_01_power_80": 4,
+      "cell_line": "REH",
+      "scenario": "CD19_hypothetical_0.5_log2",
+      "source_note": "Planning target: 0.50 log2 (~1.41x) using GSE78234 REH CD19 SD",
+      "is_planning_estimate_only": true
+    },
+    {
+      "delta_rma_log2": 0.5,
+      "sd_diff_rma_log2": 0.129,
+      "standardized_dz": 3.876,
+      "min_n_pairs_alpha_0_05_power_80": 3,
+      "min_n_pairs_alpha_0_01_power_80": 4,
+      "cell_line": "SEM",
+      "scenario": "CD19_hypothetical_0.5_log2",
+      "source_note": "Planning target: 0.50 log2 (~1.41x) using GSE78234 SEM CD19 SD",
+      "is_planning_estimate_only": true
+    }
+  ],
+  "generic_standardized_power_table": [
+    {
+      "standardized_effect_dz": 0.8,
+      "min_n_pairs_alpha_0_05_power_80": 15,
+      "min_n_pairs_alpha_0_01_power_80": 22
+    },
+    {
+      "standardized_effect_dz": 1.0,
+      "min_n_pairs_alpha_0_05_power_80": 10,
+      "min_n_pairs_alpha_0_01_power_80": 16
+    },
+    {
+      "standardized_effect_dz": 1.5,
+      "min_n_pairs_alpha_0_05_power_80": 6,
+      "min_n_pairs_alpha_0_01_power_80": 9
+    },
+    {
+      "standardized_effect_dz": 2.0,
+      "min_n_pairs_alpha_0_05_power_80": 5,
+      "min_n_pairs_alpha_0_01_power_80": 7
+    },
+    {
+      "standardized_effect_dz": 2.5,
+      "min_n_pairs_alpha_0_05_power_80": 4,
+      "min_n_pairs_alpha_0_01_power_80": 6
+    }
+  ],
+  "phase19_confidence_distribution": {
+    "HIGH": 0,
+    "MODERATE": 6,
+    "LOW": 62,
+    "INSUFFICIENT_EVIDENCE": 27
+  },
+  "upstream_inputs": {
+    "docs/phase5_validation_protocol.md": {
+      "bytes": 1300,
+      "sha256": "3e669fd8be268e97cdff6b2c4efc63ece55f74db5df509525e7b5c83d5f6fca2"
+    },
+    "reports/phase5/phase5_hpa_expanded_evidence.csv": {
+      "bytes": 5742,
+      "sha256": "923490e90b4d373545b2a0e66e0ede77065dcf8cbb08ce411a08117101c19330"
+    },
+    "reports/phase13/phase13_six_pillar_reassessment.csv": {
+      "bytes": 14905,
+      "sha256": "240af6c40e8c44e5289035556d103a6baf98e9b7b47aa55a3b62d2b889a8ecb3"
+    },
+    "reports/phase14/gtex_v8_safety_summary.csv": {
+      "bytes": 1191,
+      "sha256": "f70707a4d490c661859c078e5860f2ce4a9cdc8d0cb89f351eaf9ab25586ee3e"
+    },
+    "reports/phase14/phase14_secondary_antigen_risk.csv": {
+      "bytes": 1927,
+      "sha256": "cf3edbd2887064e96200dbc37e789e106adcae92f2053e8adda56ace1a669a5c"
+    },
+    "reports/phase14/mendeley_pre_vs_relapse_pairs.csv": {
+      "bytes": 685,
+      "sha256": "b5ac0998c0b6b932b8113c966d9a60387b0bcca4ae071deffd523f83f281f7d1"
+    },
+    "reports/phase16/ball_dataset_compatibility_audit.md": {
+      "bytes": 19224,
+      "sha256": "ead37a72381e321228d07212aea5371cd481e29f691037b7eba31d353324f63a"
+    },
+    "reports/phase17/ball_drug_perturbation_audit.md": {
+      "bytes": 21937,
+      "sha256": "0b60933c36d1cc945880bc1027c0f1dfc6ce5fd902b6022f624a60ea29ab4a6e"
+    },
+    "reports/phase18/ball_external_evidence.csv": {
+      "bytes": 39409,
+      "sha256": "e9493c7875a1fa73352f1eefb742207ab15469dae44296925e365d7df35d8363"
+    },
+    "reports/phase19/candidate_rankings.csv": {
+      "bytes": 104513,
+      "sha256": "1a872b07f603e390a0e925805011801a6422267b4951f5c149ca7dde6251b80e"
+    },
+    "reports/phase19/candidate_evidence_matrix.csv": {
+      "bytes": 104224,
+      "sha256": "29f66bddf2a9b32d13ab481beef91606f3a12325dedebdd68c5ced74f10e9439"
+    },
+    "reports/phase19/phase19_provenance.json": {
+      "bytes": 3749,
+      "sha256": "dc366c68859a1ed9664f74055a002123a2ecd2b93fd42cafa4aa96a04c1b1e22"
+    },
+    "data/processed/expression/DEPMAP_24Q4_PUBLIC/normalized_expression.parquet": {
+      "bytes": 130222735,
+      "sha256": "b070b55e9c36db8f7973ae884685cb7215aa8a37064b70c5b58f6e6789ba5df9"
+    },
+    "data/processed/expression/DEPMAP_24Q4_PUBLIC/sample_metadata.csv": {
+      "bytes": 158349,
+      "sha256": "b052ff5fe8be6155b69bcca4871991b73cfe68d62fbcb05d4d86d977af8d240c"
+    },
+    "data/processed/genetics/DEPMAP_24Q4_CN/depmap_20gene_absolute_cn.parquet": {
+      "bytes": 38818,
+      "sha256": "e314f621fe5f3fa15851b7340de2945e8eceb1b266c9953877ee9aad193ce900"
+    },
+    "data/processed/perturbation/DEPMAP_24Q4_CRISPR/depmap_crispr_gene_effect.parquet": {
+      "bytes": 207964915,
+      "sha256": "37747f381257e40e540a4091f80d1ba3596e1b27464bfcadf729002cb75f6c96"
+    },
+    "data/processed/protein/CCLE_PROTEOMICS_2020/ccle_total_protein_normalized.parquet": {
+      "bytes": 33579505,
+      "sha256": "d487515b8690fcc328a77d0ac7ebaf34857195876fbbec64b415ddc9ff82125a"
+    },
+    "data/processed/protein/PXD016800/pxd016800_surfaceome_log2.parquet": {
+      "bytes": 705772,
+      "sha256": "afce2cdab5eb2b32232c57405659a8d5c24160b7b8e3a0fd2f1f4fd0114c8bda"
+    },
+    "data/processed/phase14/gse153697_subclone_analysis.json": {
+      "bytes": 1626,
+      "sha256": "7e65700032bf6f0ec5178a0a1492597309b1655e528f100dd2f5024ab8e4233b"
+    }
+  },
+  "phase20_outputs_sha256": {
+    "phase20_experimental_validation_blueprint.md": {
+      "bytes": 23182,
+      "sha256": "2475998748d832c8014a2f5f0394da108a00e4962fd002ca23a5635c24c042fb"
+    },
+    "experimental_group_design.csv": {
+      "bytes": 16399,
+      "sha256": "0e8bc7925f3fceb45e1530a68683a90cf3cfe4262067cffa26a1583fc44b404c"
+    },
+    "antigen_measurement_matrix.csv": {
+      "bytes": 17163,
+      "sha256": "b3d5e6a5a39049071d7e378204d957bf94453d212c2ebbd773740e1140d52483"
+    },
+    "statistical_analysis_plan.md": {
+      "bytes": 14611,
+      "sha256": "0b0678247fffbef9f2f8e70eec2d33bd1a42d9f1614037a27e6da2db45352aa6"
+    }
+  }
+}

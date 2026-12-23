@@ -1,0 +1,86 @@
+{
+  "generated_at_utc": "2026-12-20T03:52:51Z",
+  "python_version": "3.12.10",
+  "os": "Windows-11-10.0.26300-SP0",
+  "analysis_mode": "read_only_phase0_18_synthesis",
+  "total_candidates_evaluated": 19,
+  "target_antigens": [
+    "CD19",
+    "CD22",
+    "MS4A1",
+    "CD33",
+    "CD276"
+  ],
+  "total_matrix_rows": 95,
+  "confidence_counts": {
+    "HIGH": 0,
+    "MODERATE": 6,
+    "LOW": 62,
+    "INSUFFICIENT_EVIDENCE": 27
+  },
+  "score_ceiling_enforced": 0.7,
+  "high_confidence_blocked_reason": "Zero candidates have post-perturbation total-protein and surface-protein restoration support in B-ALL.",
+  "cellgemma_live_ball_status": "NOT_ELIGIBLE_FOR_BALL_PREDICTION (0/13 decoders B-ALL-matched)",
+  "upstream_inputs": {
+    "phase18_evidence": {
+      "path": "reports/phase18/ball_external_evidence.csv",
+      "bytes": 39409,
+      "sha256": "e9493c7875a1fa73352f1eefb742207ab15469dae44296925e365d7df35d8363"
+    },
+    "phase18_consistency": {
+      "path": "reports/phase18/ball_cross_dataset_consistency.csv",
+      "bytes": 12447,
+      "sha256": "e084eeaad303ad7ce1ca75facc06d4463eddbaafb4dd27aa1645393d9e519ca5"
+    },
+    "phase13_pillars": {
+      "path": "reports/phase13/phase13_six_pillar_reassessment.csv",
+      "bytes": 14905,
+      "sha256": "240af6c40e8c44e5289035556d103a6baf98e9b7b47aa55a3b62d2b889a8ecb3"
+    },
+    "phase13_drugs": {
+      "path": "reports/phase13/phase13_drug_evidence_review.csv",
+      "bytes": 24896,
+      "sha256": "9b0716af23558774eb8f0e7a31cef114ff95049778ea31a0d9c9f25149de4db2"
+    },
+    "phase14_secondary_risk": {
+      "path": "reports/phase14/phase14_secondary_antigen_risk.csv",
+      "bytes": 1927,
+      "sha256": "cf3edbd2887064e96200dbc37e789e106adcae92f2053e8adda56ace1a669a5c"
+    },
+    "phase14_gtex": {
+      "path": "reports/phase14/gtex_v8_safety_summary.csv",
+      "bytes": 1191,
+      "sha256": "f70707a4d490c661859c078e5860f2ce4a9cdc8d0cb89f351eaf9ab25586ee3e"
+    },
+    "phase14_mendeley": {
+      "path": "reports/phase14/mendeley_pre_vs_relapse_pairs.csv",
+      "bytes": 685,
+      "sha256": "b5ac0998c0b6b932b8113c966d9a60387b0bcca4ae071deffd523f83f281f7d1"
+    },
+    "phase15_visibility": {
+      "path": "reports/phase15/phase15_gene_token_compatibility.csv",
+      "bytes": 2238,
+      "sha256": "973a768a0d6c14f4fdf7a38c0d7696eee62468cc6bce9ed9eabf9937a3e4e781"
+    },
+    "phase15_modality": {
+      "path": "reports/phase15/phase15_modality_evidence_matrix.csv",
+      "bytes": 3654,
+      "sha256": "4dca323d4cff0212a1de875c70ba1b1507ec804fc006d68883dc11842eca77ed"
+    },
+    "phase5_hpa": {
+      "path": "reports/phase5/phase5_hpa_expanded_evidence.csv",
+      "bytes": 5742,
+      "sha256": "923490e90b4d373545b2a0e66e0ede77065dcf8cbb08ce411a08117101c19330"
+    }
+  },
+  "scoring_formula": {
+    "description": "priority_score_0_to_0_70 = clip(rna_component + context_component + visibility_component - safety_penalty - collateral_penalty, 0.0, 0.70); NaN for computational_hypothesis or NOT_MEASURED rows.",
+    "note": "Heuristic triage score for future experimental prioritization ONLY; NOT a probability of biological restoration or clinical efficacy."
+  },
+  "confidence_rules": {
+    "HIGH": "Direct independent B-ALL evidence + post-perturbation total & surface protein support (0/95 qualify).",
+    "MODERATE": "Direct statistically supported B-ALL RNA perturbation evidence (n>=3 or 2-sgRNA DESeq2), RNA-only (no protein proof).",
+    "LOW": "Observational correlate, non-significant/trend RNA, or limited context.",
+    "INSUFFICIENT_EVIDENCE": "NOT_MEASURED, n=2 test-sensitive VST-only, excluded corrupted dataset, or pure computational hypothesis."
+  }
+}

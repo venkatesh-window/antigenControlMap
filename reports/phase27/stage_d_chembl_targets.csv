@@ -1,0 +1,29 @@
+gene_symbol,derivation_priority_score,derivation_reasons,uniprot_accession,uniprot_protein_name,uniprot_status,chembl_target_id,chembl_target_type,chembl_target_pref_name,chembl_target_organism,target_status,activity_query_mode,n_bioactivity_records,n_high_confidence_exact_records,n_mechanism_records
+MS4A1,6.8,primary_target_antigen_panel | phase3_regulator_candidates_rank_11,P11836,B-lymphocyte antigen CD20,RESOLVED,CHEMBL2058,SINGLE PROTEIN,B-lymphocyte antigen CD20,Homo sapiens,RESOLVED,NO_BIOACTIVITY_RECORDS,0,0,19
+CD22,6.6,primary_target_antigen_panel | phase3_regulator_candidates_rank_12,P20273,B-cell receptor CD22,RESOLVED,CHEMBL3218,SINGLE PROTEIN,B-cell receptor CD22,Homo sapiens,RESOLVED,pchembl_filtered,48,48,13
+CD19,5.0,primary_target_antigen_panel,P15391,B-lymphocyte antigen CD19,RESOLVED,CHEMBL3390821,SINGLE PROTEIN,B-lymphocyte antigen CD19,Homo sapiens,RESOLVED,NO_BIOACTIVITY_RECORDS,0,0,17
+CD276,5.0,primary_target_antigen_panel,Q5ZPR3,CD276 antigen,RESOLVED,CHEMBL3712879,SINGLE PROTEIN,CD276 antigen,Homo sapiens,RESOLVED,NO_BIOACTIVITY_RECORDS,0,0,2
+CD33,5.0,primary_target_antigen_panel,P20138,Myeloid cell surface antigen CD33,RESOLVED,CHEMBL1842,SINGLE PROTEIN,Myeloid cell surface antigen CD33,Homo sapiens,RESOLVED,NO_BIOACTIVITY_RECORDS,0,0,6
+NUDT21,3.8,phase3_regulator_candidates_rank_1,O43809,Cleavage and polyadenylation specificity factor subunit 5,RESOLVED,CHEMBL5724780,SINGLE PROTEIN,Cleavage and polyadenylation specificity factor subunit 5,Homo sapiens,RESOLVED,pchembl_filtered,1,1,0
+ZNF143,3.6,phase3_regulator_candidates_rank_2,P52747,Zinc finger protein 143,RESOLVED,,,,,NO_HUMAN_CHEMBL_TARGET,NOT_QUERIED,0,0,0
+PAX5,3.4,phase3_regulator_candidates_rank_3,Q02548,Paired box protein Pax-5,RESOLVED,,,,,NO_HUMAN_CHEMBL_TARGET,NOT_QUERIED,0,0,0
+SRSF3,3.2,phase3_regulator_candidates_rank_4,P84103,Serine/arginine-rich splicing factor 3,RESOLVED,CHEMBL6066169,SINGLE PROTEIN,Serine/arginine-rich splicing factor 3,Homo sapiens,RESOLVED,pchembl_filtered,3,3,0
+HLA-DMA,3.0,"shared_pathway_leading_edge(nalm6=16,gse214319=12)",P28067,"HLA class II histocompatibility antigen, DM alpha chain",RESOLVED,,,,,NO_HUMAN_CHEMBL_TARGET,NOT_QUERIED,0,0,0
+HLA-DPA1,3.0,"shared_pathway_leading_edge(nalm6=26,gse214319=17)",P20036,"HLA class II histocompatibility antigen, DP alpha 1 chain",RESOLVED,,,,,NO_HUMAN_CHEMBL_TARGET,NOT_QUERIED,0,0,0
+HLA-DPB1,3.0,"shared_pathway_leading_edge(nalm6=12,gse214319=6)",P04440,"HLA class II histocompatibility antigen, DP beta 1 chain",RESOLVED,,,,,NO_HUMAN_CHEMBL_TARGET,NOT_QUERIED,0,0,0
+HLA-DQB1,3.0,"shared_pathway_leading_edge(nalm6=12,gse214319=6)",P01920,"HLA class II histocompatibility antigen, DQ beta 1 chain",RESOLVED,,,,,NO_HUMAN_CHEMBL_TARGET,NOT_QUERIED,0,0,0
+HLA-DRA,3.0,"shared_pathway_leading_edge(nalm6=32,gse214319=17)",P01903,"HLA class II histocompatibility antigen, DR alpha chain",RESOLVED,,,,,NO_HUMAN_CHEMBL_TARGET,NOT_QUERIED,0,0,0
+HLA-DRB1,3.0,"shared_pathway_leading_edge(nalm6=33,gse214319=17)",P01911,"HLA class II histocompatibility antigen, DRB1 beta chain",RESOLVED,CHEMBL3831291,SINGLE PROTEIN,"HLA class II histocompatibility antigen, DRB1-15 beta chain",Homo sapiens,RESOLVED,pchembl_filtered,80,80,2
+HLA-DRB5,3.0,"shared_pathway_leading_edge(nalm6=26,gse214319=16)",Q30154,"HLA class II histocompatibility antigen, DR beta 5 chain",RESOLVED,CHEMBL3988561,PROTEIN FAMILY,Human leukocyte antigen DR beta chain,Homo sapiens,RESOLVED,NO_BIOACTIVITY_RECORDS,0,0,1
+MYB,3.0,"shared_pathway_leading_edge(nalm6=2,gse214319=13)",P10242,Transcriptional activator Myb,RESOLVED,CHEMBL5169115,SINGLE PROTEIN,Transcriptional activator Myb,Homo sapiens,RESOLVED,pchembl_filtered,26,26,0
+SPPL3,3.0,phase3_regulator_candidates_rank_5,Q8TCT6,Signal peptide peptidase-like 3,RESOLVED,,,,,NO_HUMAN_CHEMBL_TARGET,NOT_QUERIED,0,0,0
+EBF1,2.8,phase3_regulator_candidates_rank_6,Q9UH73,Transcription factor COE1,RESOLVED,,,,,NO_HUMAN_CHEMBL_TARGET,NOT_QUERIED,0,0,0
+TMEM131L,2.8,nalm6_cropseq_top_antigen_impact_rank_1(mean_abs_d=0.0170),A2VDJ0,Transmembrane protein 131-like,RESOLVED,,,,,NO_HUMAN_CHEMBL_TARGET,NOT_QUERIED,0,0,0
+IKZF1,2.6,phase3_regulator_candidates_rank_7,Q13422,DNA-binding protein Ikaros,RESOLVED,CHEMBL4739685,SINGLE PROTEIN,DNA-binding protein Ikaros,Homo sapiens,RESOLVED,pchembl_filtered,13,13,0
+STAT1,2.6,nalm6_cropseq_top_antigen_impact_rank_2(mean_abs_d=0.0140),P42224,Signal transducer and activator of transcription 1-alpha/beta,RESOLVED,CHEMBL6101,SINGLE PROTEIN,Signal transducer and activator of transcription 1-alpha/beta,Homo sapiens,RESOLVED,pchembl_filtered,80,80,0
+CMIP,2.4,nalm6_cropseq_top_antigen_impact_rank_3(mean_abs_d=0.0110),Q8IY22,C-Maf-inducing protein,RESOLVED,,,,,NO_HUMAN_CHEMBL_TARGET,NOT_QUERIED,0,0,0
+TCF3,2.4,phase3_regulator_candidates_rank_8,Q9HCS4,Transcription factor 7-like 1,RESOLVED,,,,,NO_HUMAN_CHEMBL_TARGET,NOT_QUERIED,0,0,0
+CD79A,2.2,phase3_regulator_candidates_rank_9,P11912,B-cell antigen receptor complex-associated protein alpha chain,RESOLVED,,,,,NO_HUMAN_CHEMBL_TARGET,NOT_QUERIED,0,0,0
+KLF16,2.2,nalm6_cropseq_top_antigen_impact_rank_4(mean_abs_d=0.0107),Q9BXK1,Krueppel-like factor 16,RESOLVED,,,,,NO_HUMAN_CHEMBL_TARGET,NOT_QUERIED,0,0,0
+CD79B,2.0,phase3_regulator_candidates_rank_10,P40259,B-cell antigen receptor complex-associated protein beta chain,RESOLVED,CHEMBL3712852,SINGLE PROTEIN,B-cell antigen receptor complex-associated protein beta chain,Homo sapiens,RESOLVED,pchembl_filtered,1,1,1
+ZC3H11A,2.0,nalm6_cropseq_top_antigen_impact_rank_5(mean_abs_d=0.0090),O75152,Zinc finger CCCH domain-containing protein 11A,RESOLVED,CHEMBL6067018,SINGLE PROTEIN,Zinc finger CCCH domain-containing protein 11A,Homo sapiens,RESOLVED,pchembl_filtered,2,2,0

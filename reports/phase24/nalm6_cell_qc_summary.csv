@@ -1,0 +1,4 @@
+condition,n_cells,pct_of_total_cells,prefix_underscore_valid,n_missing_gene_label,n_missing_sgrna_label,n_status_single,n_control_nt_cells,n_perturbed_cells,n_unique_target_genes_excl_ctrl,n_unique_sgrnas,median_umi_per_cell,median_features_per_cell,median_percent_mt,singler_hpca_top3,singler_blueprint_top3
+CROPseq_NALM6_noNK,13881,47.36,13881,0,0,13881,1706,12175,17,57,18789.0,4056.0,7.096,Pro-B_cell_CD34+:13881,MEP:8264; GMP:2923; Erythrocytes:2452
+CROPseq_NALM6_NK1_1_16,10561,36.04,10561,0,0,10561,1308,9253,17,57,23463.0,4528.0,7.885,Pro-B_cell_CD34+:10560; NK_cell:IL2:1,MEP:6985; GMP:1844; Erythrocytes:1657
+CROPseq_NALM6_NK1_1_4,4865,16.6,4865,0,0,4865,524,4341,17,57,35853.0,5501.0,8.202,Pro-B_cell_CD34+:4865,MEP:2998; Erythrocytes:1077; GMP:761

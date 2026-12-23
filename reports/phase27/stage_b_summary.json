@@ -1,0 +1,334 @@
+{
+  "stage": "stage_b",
+  "completed_utc": "2026-12-21T08:56:36Z",
+  "validation": {
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "NALM6: n=2 treated vs n=2 control (low statistical power; exploratory).",
+      "REH-WT: n=2 treated vs n=2 control (low statistical power; exploratory).",
+      "REH-GCR: n=2 treated vs n=2 control (low statistical power; exploratory)."
+    ],
+    "cell_lines_tested": [
+      "NALM6",
+      "REH-GCR",
+      "REH-WT"
+    ],
+    "genome_rows_per_line": {
+      "NALM6": 19784,
+      "REH-WT": 21278,
+      "REH-GCR": 22035
+    },
+    "antigen_rows": 15
+  },
+  "models": {
+    "NALM6": {
+      "primary": {
+        "min_total_count": 10,
+        "fit_type": "parametric",
+        "alpha": 0.05,
+        "n_genes_tested": 19784,
+        "n_genes_filtered_out": 19592,
+        "n_sig_padj_0_05": 7517,
+        "n_sig_padj_0_05_abs_lfc_ge_1": 3407,
+        "n_up_padj_0_05": 3792,
+        "n_down_padj_0_05": 3725,
+        "shrinkage_succeeded": true,
+        "shrinkage_note": "lfc_shrink_ok:condition[T.dexamethasone]",
+        "size_factors": {
+          "GSM6604079": 1.16925,
+          "GSM6604081": 0.96519,
+          "GSM6604080": 0.73207,
+          "GSM6604082": 1.23748
+        },
+        "n_treated": 2,
+        "n_control": 2,
+        "replicate_warning": "n=2 treated vs n=2 control; low statistical power and sensitive dispersion estimates."
+      },
+      "sensitivity": {
+        "filter_strict_20": {
+          "min_total_count": 20,
+          "fit_type": "parametric",
+          "alpha": 0.05,
+          "n_genes_tested": 18200,
+          "n_genes_filtered_out": 21176,
+          "n_sig_padj_0_05": 7534,
+          "n_sig_padj_0_05_abs_lfc_ge_1": 3361,
+          "n_up_padj_0_05": 3788,
+          "n_down_padj_0_05": 3746,
+          "shrinkage_succeeded": false,
+          "shrinkage_note": "not_requested",
+          "size_factors": {
+            "GSM6604079": 1.1657,
+            "GSM6604081": 0.9677,
+            "GSM6604080": 0.73098,
+            "GSM6604082": 1.23763
+          },
+          "n_treated": 2,
+          "n_control": 2,
+          "replicate_warning": "n=2 treated vs n=2 control; low statistical power and sensitive dispersion estimates."
+        },
+        "filter_loose_1": {
+          "min_total_count": 1,
+          "fit_type": "parametric",
+          "alpha": 0.05,
+          "n_genes_tested": 25517,
+          "n_genes_filtered_out": 13859,
+          "n_sig_padj_0_05": 7442,
+          "n_sig_padj_0_05_abs_lfc_ge_1": 3360,
+          "n_up_padj_0_05": 3761,
+          "n_down_padj_0_05": 3681,
+          "shrinkage_succeeded": false,
+          "shrinkage_note": "not_requested",
+          "size_factors": {
+            "GSM6604079": 1.16717,
+            "GSM6604081": 0.96433,
+            "GSM6604080": 0.73338,
+            "GSM6604082": 1.2352
+          },
+          "n_treated": 2,
+          "n_control": 2,
+          "replicate_warning": "n=2 treated vs n=2 control; low statistical power and sensitive dispersion estimates."
+        },
+        "disp_fit_mean": {
+          "min_total_count": 10,
+          "fit_type": "mean",
+          "alpha": 0.05,
+          "n_genes_tested": 19784,
+          "n_genes_filtered_out": 19592,
+          "n_sig_padj_0_05": 4482,
+          "n_sig_padj_0_05_abs_lfc_ge_1": 3833,
+          "n_up_padj_0_05": 2177,
+          "n_down_padj_0_05": 2305,
+          "shrinkage_succeeded": false,
+          "shrinkage_note": "not_requested",
+          "size_factors": {
+            "GSM6604079": 1.16925,
+            "GSM6604081": 0.96519,
+            "GSM6604080": 0.73207,
+            "GSM6604082": 1.23748
+          },
+          "n_treated": 2,
+          "n_control": 2,
+          "replicate_warning": "n=2 treated vs n=2 control; low statistical power and sensitive dispersion estimates."
+        }
+      }
+    },
+    "REH-WT": {
+      "primary": {
+        "min_total_count": 10,
+        "fit_type": "parametric",
+        "alpha": 0.05,
+        "n_genes_tested": 21278,
+        "n_genes_filtered_out": 18098,
+        "n_sig_padj_0_05": 967,
+        "n_sig_padj_0_05_abs_lfc_ge_1": 8,
+        "n_up_padj_0_05": 531,
+        "n_down_padj_0_05": 436,
+        "shrinkage_succeeded": true,
+        "shrinkage_note": "lfc_shrink_ok:condition[T.dexamethasone]",
+        "size_factors": {
+          "GSM6604096": 0.997,
+          "GSM6604098": 0.87825,
+          "GSM6604097": 1.11718,
+          "GSM6604099": 1.03138
+        },
+        "n_treated": 2,
+        "n_control": 2,
+        "replicate_warning": "n=2 treated vs n=2 control; low statistical power and sensitive dispersion estimates."
+      },
+      "sensitivity": {
+        "filter_strict_20": {
+          "min_total_count": 20,
+          "fit_type": "parametric",
+          "alpha": 0.05,
+          "n_genes_tested": 19591,
+          "n_genes_filtered_out": 19785,
+          "n_sig_padj_0_05": 960,
+          "n_sig_padj_0_05_abs_lfc_ge_1": 9,
+          "n_up_padj_0_05": 513,
+          "n_down_padj_0_05": 447,
+          "shrinkage_succeeded": false,
+          "shrinkage_note": "not_requested",
+          "size_factors": {
+            "GSM6604096": 0.99724,
+            "GSM6604098": 0.87828,
+            "GSM6604097": 1.11576,
+            "GSM6604099": 1.03074
+          },
+          "n_treated": 2,
+          "n_control": 2,
+          "replicate_warning": "n=2 treated vs n=2 control; low statistical power and sensitive dispersion estimates."
+        },
+        "filter_loose_1": {
+          "min_total_count": 1,
+          "fit_type": "parametric",
+          "alpha": 0.05,
+          "n_genes_tested": 27627,
+          "n_genes_filtered_out": 11749,
+          "n_sig_padj_0_05": 929,
+          "n_sig_padj_0_05_abs_lfc_ge_1": 15,
+          "n_up_padj_0_05": 503,
+          "n_down_padj_0_05": 426,
+          "shrinkage_succeeded": false,
+          "shrinkage_note": "not_requested",
+          "size_factors": {
+            "GSM6604096": 0.99709,
+            "GSM6604098": 0.87836,
+            "GSM6604097": 1.11653,
+            "GSM6604099": 1.03077
+          },
+          "n_treated": 2,
+          "n_control": 2,
+          "replicate_warning": "n=2 treated vs n=2 control; low statistical power and sensitive dispersion estimates."
+        },
+        "disp_fit_mean": {
+          "min_total_count": 10,
+          "fit_type": "mean",
+          "alpha": 0.05,
+          "n_genes_tested": 21278,
+          "n_genes_filtered_out": 18098,
+          "n_sig_padj_0_05": 5,
+          "n_sig_padj_0_05_abs_lfc_ge_1": 5,
+          "n_up_padj_0_05": 0,
+          "n_down_padj_0_05": 5,
+          "shrinkage_succeeded": false,
+          "shrinkage_note": "not_requested",
+          "size_factors": {
+            "GSM6604096": 0.997,
+            "GSM6604098": 0.87825,
+            "GSM6604097": 1.11718,
+            "GSM6604099": 1.03138
+          },
+          "n_treated": 2,
+          "n_control": 2,
+          "replicate_warning": "n=2 treated vs n=2 control; low statistical power and sensitive dispersion estimates."
+        }
+      }
+    },
+    "REH-GCR": {
+      "primary": {
+        "min_total_count": 10,
+        "fit_type": "parametric",
+        "alpha": 0.05,
+        "n_genes_tested": 22035,
+        "n_genes_filtered_out": 17341,
+        "n_sig_padj_0_05": 13648,
+        "n_sig_padj_0_05_abs_lfc_ge_1": 7578,
+        "n_up_padj_0_05": 7073,
+        "n_down_padj_0_05": 6575,
+        "shrinkage_succeeded": true,
+        "shrinkage_note": "lfc_shrink_ok:condition[T.dexamethasone]",
+        "size_factors": {
+          "GSM6604092": 0.81918,
+          "GSM6604094": 0.67544,
+          "GSM6604093": 1.41217,
+          "GSM6604095": 1.30832
+        },
+        "n_treated": 2,
+        "n_control": 2,
+        "replicate_warning": "n=2 treated vs n=2 control; low statistical power and sensitive dispersion estimates."
+      },
+      "sensitivity": {
+        "filter_strict_20": {
+          "min_total_count": 20,
+          "fit_type": "parametric",
+          "alpha": 0.05,
+          "n_genes_tested": 20161,
+          "n_genes_filtered_out": 19215,
+          "n_sig_padj_0_05": 13398,
+          "n_sig_padj_0_05_abs_lfc_ge_1": 7283,
+          "n_up_padj_0_05": 6923,
+          "n_down_padj_0_05": 6475,
+          "shrinkage_succeeded": false,
+          "shrinkage_note": "not_requested",
+          "size_factors": {
+            "GSM6604092": 0.81529,
+            "GSM6604094": 0.6706,
+            "GSM6604093": 1.41789,
+            "GSM6604095": 1.31262
+          },
+          "n_treated": 2,
+          "n_control": 2,
+          "replicate_warning": "n=2 treated vs n=2 control; low statistical power and sensitive dispersion estimates."
+        },
+        "filter_loose_1": {
+          "min_total_count": 1,
+          "fit_type": "parametric",
+          "alpha": 0.05,
+          "n_genes_tested": 28699,
+          "n_genes_filtered_out": 10677,
+          "n_sig_padj_0_05": 13394,
+          "n_sig_padj_0_05_abs_lfc_ge_1": 7476,
+          "n_up_padj_0_05": 6937,
+          "n_down_padj_0_05": 6457,
+          "shrinkage_succeeded": false,
+          "shrinkage_note": "not_requested",
+          "size_factors": {
+            "GSM6604092": 0.82154,
+            "GSM6604094": 0.67889,
+            "GSM6604093": 1.40659,
+            "GSM6604095": 1.30289
+          },
+          "n_treated": 2,
+          "n_control": 2,
+          "replicate_warning": "n=2 treated vs n=2 control; low statistical power and sensitive dispersion estimates."
+        },
+        "disp_fit_mean": {
+          "min_total_count": 10,
+          "fit_type": "mean",
+          "alpha": 0.05,
+          "n_genes_tested": 22035,
+          "n_genes_filtered_out": 17341,
+          "n_sig_padj_0_05": 10093,
+          "n_sig_padj_0_05_abs_lfc_ge_1": 8142,
+          "n_up_padj_0_05": 5160,
+          "n_down_padj_0_05": 4933,
+          "shrinkage_succeeded": false,
+          "shrinkage_note": "not_requested",
+          "size_factors": {
+            "GSM6604092": 0.81918,
+            "GSM6604094": 0.67544,
+            "GSM6604093": 1.41217,
+            "GSM6604095": 1.30832
+          },
+          "n_treated": 2,
+          "n_control": 2,
+          "replicate_warning": "n=2 treated vs n=2 control; low statistical power and sensitive dispersion estimates."
+        }
+      }
+    }
+  },
+  "outputs": [
+    {
+      "path": "reports/phase27/stage_b_gse214319_nalm6_deseq2_full.csv",
+      "bytes": 8184197,
+      "sha256": "59a9ada54b81c58bbcf7f2d3a62fe9cbaeb60edcffa7e9d2868cd6db506ce7a3"
+    },
+    {
+      "path": "reports/phase27/stage_b_gse214319_reh_wt_deseq2_full.csv",
+      "bytes": 8728873,
+      "sha256": "6f8fd365d992b7cd4b2e98bcfeca7a5ce47a9252022ee3647db9f459e557836c"
+    },
+    {
+      "path": "reports/phase27/stage_b_gse214319_reh_gcr_deseq2_full.csv",
+      "bytes": 9166583,
+      "sha256": "9d09d29ecbf6a3133a83db5e702c9310f5478fd8fb0ac08c11835e67962fb703"
+    },
+    {
+      "path": "reports/phase27/stage_b_gse214319_target_antigens_deseq2.csv",
+      "bytes": 7858,
+      "sha256": "e37b0457ff174980231f091d90cdf77faff4159b69d39a9171f0dfd4d1afffb9"
+    },
+    {
+      "path": "reports/phase27/stage_b_gse214319_sensitivity.csv",
+      "bytes": 912,
+      "sha256": "e2b55d0881e6ef4e110400bcb62e55c92884795b0f48ddb752e51005b88d78d2"
+    },
+    {
+      "path": "reports/phase27/stage_b_gse214319_healthy_bm_baseline_tpm.csv",
+      "bytes": 1567,
+      "sha256": "748afa0f80020cdc00fc29e703830a388c63f1771b7bfcd2c1bb839930597297"
+    }
+  ]
+}

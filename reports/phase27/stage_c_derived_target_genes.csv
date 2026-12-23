@@ -1,0 +1,29 @@
+gene_symbol,derivation_priority_score,n_evidence_sources,derivation_reasons,is_target_antigen,in_nalm6_cropseq_targets,nalm6_sig_pathway_hits,gse214319_sig_pathway_hits
+MS4A1,6.8,2,primary_target_antigen_panel | phase3_regulator_candidates_rank_11,True,False,0,0
+CD22,6.6,2,primary_target_antigen_panel | phase3_regulator_candidates_rank_12,True,False,0,0
+CD19,5.0,1,primary_target_antigen_panel,True,False,0,1
+CD276,5.0,1,primary_target_antigen_panel,True,False,0,0
+CD33,5.0,1,primary_target_antigen_panel,True,False,0,5
+NUDT21,3.8,1,phase3_regulator_candidates_rank_1,False,False,0,6
+ZNF143,3.6,1,phase3_regulator_candidates_rank_2,False,False,0,0
+PAX5,3.4,1,phase3_regulator_candidates_rank_3,False,False,0,4
+SRSF3,3.2,1,phase3_regulator_candidates_rank_4,False,False,0,2
+HLA-DMA,3.0,1,"shared_pathway_leading_edge(nalm6=16,gse214319=12)",False,False,16,12
+HLA-DPA1,3.0,1,"shared_pathway_leading_edge(nalm6=26,gse214319=17)",False,False,26,17
+HLA-DPB1,3.0,1,"shared_pathway_leading_edge(nalm6=12,gse214319=6)",False,False,12,6
+HLA-DQB1,3.0,1,"shared_pathway_leading_edge(nalm6=12,gse214319=6)",False,False,12,6
+HLA-DRA,3.0,1,"shared_pathway_leading_edge(nalm6=32,gse214319=17)",False,False,32,17
+HLA-DRB1,3.0,1,"shared_pathway_leading_edge(nalm6=33,gse214319=17)",False,False,33,17
+HLA-DRB5,3.0,1,"shared_pathway_leading_edge(nalm6=26,gse214319=16)",False,False,26,16
+MYB,3.0,1,"shared_pathway_leading_edge(nalm6=2,gse214319=13)",False,False,2,13
+SPPL3,3.0,1,phase3_regulator_candidates_rank_5,False,True,0,1
+EBF1,2.8,1,phase3_regulator_candidates_rank_6,False,False,0,0
+TMEM131L,2.8,1,nalm6_cropseq_top_antigen_impact_rank_1(mean_abs_d=0.0170),False,True,0,0
+IKZF1,2.6,1,phase3_regulator_candidates_rank_7,False,False,0,3
+STAT1,2.6,1,nalm6_cropseq_top_antigen_impact_rank_2(mean_abs_d=0.0140),False,True,0,5
+CMIP,2.4,1,nalm6_cropseq_top_antigen_impact_rank_3(mean_abs_d=0.0110),False,True,0,0
+TCF3,2.4,1,phase3_regulator_candidates_rank_8,False,False,0,3
+CD79A,2.2,1,phase3_regulator_candidates_rank_9,False,False,0,3
+KLF16,2.2,1,nalm6_cropseq_top_antigen_impact_rank_4(mean_abs_d=0.0107),False,True,0,0
+CD79B,2.0,1,phase3_regulator_candidates_rank_10,False,False,0,3
+ZC3H11A,2.0,1,nalm6_cropseq_top_antigen_impact_rank_5(mean_abs_d=0.0090),False,True,0,0

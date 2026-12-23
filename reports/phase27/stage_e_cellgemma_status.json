@@ -1,0 +1,8 @@
+{
+  "status": "NOT_EXECUTED",
+  "source_path": null,
+  "predictions_loaded": 0,
+  "b_all_decoder_matched": false,
+  "verified_rows": [],
+  "note": "No executed CellGemma perturbation output file provided. Keeping status strictly NOT_EXECUTED with NaN prediction fields (zero fabricated or fallback-as-model values)."
+}

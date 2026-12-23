@@ -1,0 +1,43 @@
+{
+  "stage": "stage_e",
+  "completed_utc": "2026-12-21T09:04:46Z",
+  "hardcoded_candidates_used": false,
+  "score_ceiling_enforced": 0.7,
+  "cellgemma_status": "NOT_EXECUTED",
+  "n_unique_candidates": 76,
+  "n_ranked_pairs": 380,
+  "confidence_counts": {
+    "LOW": 193,
+    "INSUFFICIENT_EVIDENCE": 180,
+    "MODERATE": 7
+  },
+  "role_counts": {
+    "EXPLORATORY_HYPOTHESIS": 193,
+    "INSUFFICIENT_DATA": 180,
+    "ADVERSE_SIGNAL_RNA_DOWN": 4,
+    "RESTORATION_HYPOTHESIS_RNA_ONLY": 2,
+    "CHECKPOINT_UP_CAUTION_RNA_ONLY": 1
+  },
+  "mendeley_surface_decoupling_ref": {
+    "source_file": "reports/phase14/mendeley_citeseq_paired_concordance.csv",
+    "n_rows": 36,
+    "note": "Baseline paired AbSeq vs RNA shows surface CD19 collapse despite near-flat mRNA; RNA never proves surface restoration."
+  },
+  "outputs": [
+    {
+      "path": "reports/phase27/stage_e_compound_antigen_rankings.csv",
+      "bytes": 201645,
+      "sha256": "ebf75d328522b83e8de43b37a6b021f317a414dc4c8e0812aa1e80547a1cf3fe"
+    },
+    {
+      "path": "reports/phase27/stage_e_top10_per_antigen.csv",
+      "bytes": 26416,
+      "sha256": "63129f4f6965445ace91f88db13a6058f80e68cc54391eedc42fbaa62cb13091"
+    },
+    {
+      "path": "reports/phase27/stage_e_drug_rna_evidence_separated.csv",
+      "bytes": 8750,
+      "sha256": "d564aa0a3b7d85e2667bd2ab8eb79c70222822a6ab25e40ce3e50b787f5c80d0"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+cell_line,sensitivity_setting,min_total_count,fit_type,n_genes_tested_primary,n_genes_tested_sensitivity,n_sig_primary_padj005,n_sig_sensitivity_padj005,shared_genes_lfc,spearman_rho_lfc_vs_primary,jaccard_sig_padj005_vs_primary
+NALM6,filter_strict_20,20,parametric,19784,18200,7517,7534,18200,1.0,0.984
+NALM6,filter_loose_1,1,parametric,19784,25517,7517,7442,19784,1.0,0.9874
+NALM6,disp_fit_mean,10,mean,19784,19784,7517,4482,19784,0.999611,0.5057
+REH-WT,filter_strict_20,20,parametric,21278,19591,967,960,19591,1.0,0.9703
+REH-WT,filter_loose_1,1,parametric,21278,27627,967,929,21278,0.999999,0.9308
+REH-WT,disp_fit_mean,10,mean,21278,21278,967,5,21278,0.999831,0.0041
+REH-GCR,filter_strict_20,20,parametric,22035,20161,13648,13398,20161,1.0,0.962
+REH-GCR,filter_loose_1,1,parametric,22035,28699,13648,13394,22035,1.0,0.9587
+REH-GCR,disp_fit_mean,10,mean,22035,22035,13648,10093,22035,0.999975,0.6665

@@ -1,0 +1,94 @@
+{
+  "pipeline": "phase27",
+  "stages": {
+    "stage_b": {
+      "status": "completed",
+      "updated_utc": "2026-12-21T08:56:36Z",
+      "summary": {
+        "cell_lines": [
+          "NALM6",
+          "REH-GCR",
+          "REH-WT"
+        ]
+      }
+    },
+    "stage_c": {
+      "status": "completed",
+      "updated_utc": "2026-12-21T08:56:52Z",
+      "summary": {
+        "n_derived_targets": 28
+      }
+    },
+    "stage_d": {
+      "status": "completed",
+      "updated_utc": "2026-12-21T09:03:42Z",
+      "summary": {
+        "n_compounds": 70
+      }
+    },
+    "stage_e": {
+      "status": "completed",
+      "updated_utc": "2026-12-21T09:04:46Z",
+      "summary": {
+        "n_ranked_pairs": 380,
+        "cellgemma_status": "NOT_EXECUTED"
+      }
+    },
+    "plots": {
+      "status": "completed",
+      "updated_utc": "2026-12-21T09:08:20Z",
+      "summary": {
+        "n_figures": 6,
+        "figures": [
+          {
+            "path": "reports/phase27/figures/fig1_gse214319_vst_vs_ncbi_counts.png",
+            "bytes": 249665,
+            "sha256": "17a6b5dcabea1595aa85f328bc8b0fef022c1cb418a091edeeacbfe7d31d73db"
+          },
+          {
+            "path": "reports/phase27/figures/fig2_gse214319_pydeseq2_volcano_and_antigens.png",
+            "bytes": 875682,
+            "sha256": "7af9833602fb66117472b60391fbb30e73b91e8ae80a9ac507c70053e5428d3f"
+          },
+          {
+            "path": "reports/phase27/figures/fig3_nalm6_cropseq_17targets_antigens.png",
+            "bytes": 247481,
+            "sha256": "215aaa49ecf81756e00d30e7622950de578b677a252c21ea649170bda278366d"
+          },
+          {
+            "path": "reports/phase27/figures/fig4_pathway_enrichment_and_robustness.png",
+            "bytes": 316577,
+            "sha256": "bdf4132942c7dc1f3db2eb4bbc1201392b3d364a7f533f561502262ce8d7a90c"
+          },
+          {
+            "path": "reports/phase27/figures/fig5_chembl_dynamic_bioactivity.png",
+            "bytes": 232695,
+            "sha256": "d05c67a2a930ca384adeb8f80e749540f4fd2aadcf5f1275c5eb54627e2d40df"
+          },
+          {
+            "path": "reports/phase27/figures/fig6_stage_e_candidate_ranking_breakdown.png",
+            "bytes": 260814,
+            "sha256": "b941bdbfcc2a1bf97ec3444492be813fd5a763481f907083e80197118c81e56a"
+          }
+        ]
+      }
+    },
+    "report": {
+      "status": "completed",
+      "updated_utc": "2026-12-21T09:08:20Z",
+      "summary": {
+        "report_path": "C:\\Users\\gsven\\antigenControlMap\\reports\\phase27\\PHASE27_SCIENTIFIC_REPORT.md",
+        "manifest_path": "C:\\Users\\gsven\\antigenControlMap\\reports\\phase27\\phase27_provenance_manifest.json",
+        "n_tracked_outputs": 36
+      }
+    },
+    "stage_a": {
+      "status": "completed",
+      "updated_utc": "2026-12-21T09:04:55Z",
+      "summary": {
+        "n_samples_matched": 18
+      }
+    }
+  },
+  "updated_utc": "2026-12-21T09:08:20Z"
+}

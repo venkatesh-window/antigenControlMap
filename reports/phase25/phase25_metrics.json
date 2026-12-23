@@ -1,0 +1,103 @@
+{
+  "n_folds": 17,
+  "n_genes_all": 21501,
+  "n_genes_expressed_ctrl_ge_0_05": 8251,
+  "n_genes_priority_panel": 17,
+  "model_state_elements": 2699,
+  "all_genes_mean": {
+    "zero_mae": 0.00511,
+    "zero_rmse": 0.009996,
+    "global_mean_mae": 0.004502,
+    "global_mean_rmse": 0.008919,
+    "global_mean_pearson_r_raw": 0.468966,
+    "decoder_mae": 0.004727,
+    "decoder_rmse": 0.00905,
+    "decoder_pearson_r_raw": 0.439234,
+    "decoder_pearson_r_residual": 0.082378,
+    "folds_decoder_beats_zero_rmse": 17,
+    "folds_decoder_beats_global_rmse": 1,
+    "folds_decoder_beats_global_mae": 0
+  },
+  "expressed_genes_mean": {
+    "zero_rmse": 0.015824,
+    "global_mean_rmse": 0.014132,
+    "global_mean_pearson_r_raw": 0.467006,
+    "decoder_rmse": 0.01426,
+    "decoder_pearson_r_raw": 0.444875,
+    "decoder_pearson_r_residual": 0.09244
+  },
+  "priority17_mean": {
+    "zero_rmse": 0.019731,
+    "global_mean_rmse": 0.019206,
+    "decoder_rmse": 0.020585
+  },
+  "paired_tests_all_genes": {
+    "decoder_minus_zero_rmse": {
+      "n_pairs": 17,
+      "mean_diff": -0.000946,
+      "median_diff": -0.001004,
+      "wilcoxon_p": 1.52587890625e-05
+    },
+    "decoder_minus_global_rmse": {
+      "n_pairs": 17,
+      "mean_diff": 0.000131,
+      "median_diff": 7.9e-05,
+      "wilcoxon_p": 4.57763671875e-05
+    },
+    "decoder_minus_global_mae": {
+      "n_pairs": 17,
+      "mean_diff": 0.000225,
+      "median_diff": 0.000217,
+      "wilcoxon_p": 1.52587890625e-05
+    }
+  },
+  "active5_vs_other12_decoder_rmse_diff": {
+    "active5_mean_dec_minus_glob_rmse": 9.4e-05,
+    "other12_mean_dec_minus_glob_rmse": 0.000146,
+    "active5_mean_res_r": 0.05652
+  },
+  "best_3_targets_by_decoder_minus_global_rmse": [
+    {
+      "held_out_target": "JAK1",
+      "delta_rmse_dec_minus_global_all": -1e-05,
+      "decoder_pearson_r_raw_all": 0.490025,
+      "decoder_pearson_r_residual_all": 0.178143
+    },
+    {
+      "held_out_target": "ZC3H11A",
+      "delta_rmse_dec_minus_global_all": 9e-06,
+      "decoder_pearson_r_raw_all": 0.51814,
+      "decoder_pearson_r_residual_all": 0.131552
+    },
+    {
+      "held_out_target": "STAT1",
+      "delta_rmse_dec_minus_global_all": 1.5e-05,
+      "decoder_pearson_r_raw_all": 0.488526,
+      "decoder_pearson_r_residual_all": 0.086849
+    }
+  ],
+  "worst_3_targets_by_decoder_minus_global_rmse": [
+    {
+      "held_out_target": "RAPGEF6",
+      "delta_rmse_dec_minus_global_all": 0.000401,
+      "decoder_pearson_r_raw_all": 0.485884,
+      "decoder_pearson_r_residual_all": 0.043201
+    },
+    {
+      "held_out_target": "IFNGR2",
+      "delta_rmse_dec_minus_global_all": 0.000356,
+      "decoder_pearson_r_raw_all": 0.564087,
+      "decoder_pearson_r_residual_all": 0.055561
+    },
+    {
+      "held_out_target": "SPPL3",
+      "delta_rmse_dec_minus_global_all": 0.00033,
+      "decoder_pearson_r_raw_all": 0.4299,
+      "decoder_pearson_r_residual_all": 0.038887
+    }
+  ],
+  "outperforms_zero_baseline_mean_rmse": true,
+  "outperforms_global_mean_baseline_mean_rmse": false,
+  "outperforms_global_mean_baseline_mean_mae": false,
+  "runtime_seconds": 77.88
+}

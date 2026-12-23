@@ -1,0 +1,54 @@
+{
+  "generated_at_utc": "2026-12-20T03:46:38Z",
+  "python_version": "3.12.10",
+  "os": "Windows-11-10.0.26300-SP0",
+  "files": {
+    "GSE214319_cell_lines_xlsx": {
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE214nnn/GSE214319/suppl/GSE214319_VST_data_cell_lines.xlsx",
+      "local_path": "C:\\Users\\gsven\\antigenControlMap\\data\\raw\\geo\\phase18\\GSE214319_VST_data_cell_lines.xlsx",
+      "bytes": 6269427,
+      "sha256": "361beb279b07130d1fb6961ca7d3260b684738e4f8a90d7cdd0e7ccc0cf6ccdb"
+    },
+    "GSE272398_rsem_counts": {
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE272nnn/GSE272398/suppl/GSE272398_genes.RSEM.counts.tsv.gz",
+      "local_path": "C:\\Users\\gsven\\antigenControlMap\\data\\raw\\geo\\phase18\\GSE272398_genes.RSEM.counts.tsv.gz",
+      "bytes": 461285,
+      "sha256": "b346abcd10786d73c2e023aa86b3d73d8d143658ad56aa91c071193f30ac78cf"
+    },
+    "GSE272398_deseq2_1164": {
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE272nnn/GSE272398/suppl/GSE272398_sgZNF217-1164_vs_sgScramble.DESeq2.txt.gz",
+      "local_path": "C:\\Users\\gsven\\antigenControlMap\\data\\raw\\geo\\phase18\\GSE272398_sgZNF217-1164_vs_sgScramble.DESeq2.txt.gz",
+      "bytes": 1317122,
+      "sha256": "b734d32e235982c614d87595d713e044ed8eada470f1a96271fa24701ea143eb"
+    },
+    "GSE272398_deseq2_833": {
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE272nnn/GSE272398/suppl/GSE272398_sgZNF217-833_vs_sgScramble.DESeq2.txt.gz",
+      "local_path": "C:\\Users\\gsven\\antigenControlMap\\data\\raw\\geo\\phase18\\GSE272398_sgZNF217-833_vs_sgScramble.DESeq2.txt.gz",
+      "bytes": 1269909,
+      "sha256": "eb6c3d67e2a71e3ba71ad8811cd84fae49a5aa31fc687b967327e62248a5e280"
+    },
+    "GSE78234_series_matrix": {
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE78nnn/GSE78234/matrix/GSE78234_series_matrix.txt.gz",
+      "local_path": "C:\\Users\\gsven\\antigenControlMap\\data\\raw\\geo\\phase5\\GSE78234_series_matrix.txt.gz",
+      "bytes": 9795254,
+      "sha256": "0ba8550f1394f1a8c1c7bb657626509e83162ab3bca30b36e5fd59b5591fddbf"
+    },
+    "GPL570_annot": {
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/platforms/GPL5nnn/GPL570/annot/GPL570.annot.gz",
+      "local_path": "C:\\Users\\gsven\\antigenControlMap\\data\\raw\\geo\\phase5\\GPL570.annot.gz",
+      "bytes": 8471521,
+      "sha256": "d7cd44352127b1e34f3a720ebea86093ef255a38f1612a85a2962b71bde8f394"
+    }
+  },
+  "hgnc_mapping_policy": {
+    "GSE214319": "Author-supplied Gene_symbol column paired with GRCh38 Ensembl IDs.",
+    "GSE78234": "NCBI GEO GPL570.annot.gz Gene symbol mapping; median across probesets when >1 probe.",
+    "GSE272398": "Author-supplied DESeq2 GeneName paired with GENCODE v37 Ensembl IDs; CD276 verified zero-count via ENSG00000103855.18."
+  },
+  "evidence_label_rules": {
+    "NOT_MEASURED": "Absent from processed matrix or zero counts across all samples (CD276 in GSE272398).",
+    "GSE272398_DESeq2": "padj < 0.05 -> RNA_UP / RNA_DOWN; else RNA_NO_SIGNIFICANT_CHANGE.",
+    "GSE78234_RMA_paired_n4": "BH-FDR (20 panel tests) < 0.05 -> RNA_UP / RNA_DOWN; else RNA_NO_SIGNIFICANT_CHANGE.",
+    "GSE214319_VST_n2": "All 3 tests (Student, Welch, paired BH-FDR across 15 tests) < 0.05 -> RNA_UP/RNA_DOWN; mixed significance -> INSUFFICIENT_EVIDENCE; all >= 0.05 -> RNA_NO_SIGNIFICANT_CHANGE."
+  }
+}

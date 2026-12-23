@@ -1,0 +1,702 @@
+{
+  "phase": "phase24_nalm6_rds_integrity_validation",
+  "generated_at_utc": "2026-12-20T05:40:31Z",
+  "python_version": "3.12.10",
+  "os": "Windows-11-10.0.26300-SP0",
+  "final_verdict": "USABLE_FOR_LIMITED_STAGE2_POC",
+  "qualifies_for_limited_stage2_poc": true,
+  "source_rds": {
+    "path": "data/raw/cropseq_nalm6.rds",
+    "exact_bytes": 909186356,
+    "sha256": "c9cedcba1a47bd0e967e9b8c127f854af8b47c7ea8189fc7e56754dbcc135ad2",
+    "md5": "dd22c17eadfe2132648fbaab12794d7c",
+    "synapse_md5_verified": false,
+    "synapse_md5_skip_reason": "No silent local Synapse credentials available; verify MD5 against Synapse web UI.",
+    "rds_header": {
+      "format": "XDR_binary",
+      "rds_version": 3,
+      "writer_r_version": "4.3.2",
+      "min_r_version": "3.5.0",
+      "encoding": "UTF-8"
+    },
+    "uncompressed_bytes_read": 3638330117,
+    "eof_clean": false,
+    "tail_note": "Parsed core @assays and @meta.data completely; stopped in trailing slot: ValueError: Unhandled R SEXPTYPE=5 flags=0x5 at offset 3638330117 path=$@attr.commands[1]@attr.params[5]",
+    "parse_seconds": 32.92
+  },
+  "matrix_summary": {
+    "n_genes": 21501,
+    "n_cells": 29307,
+    "nnz_counts": 131515447,
+    "is_raw_integer_counts": true,
+    "counts_n_nan": 0,
+    "counts_n_inf": 0,
+    "counts_n_negative": 0,
+    "counts_n_non_integer": 0,
+    "rna_data_summary": {
+      "class": [
+        "dgCMatrix"
+      ],
+      "dim": [
+        21501,
+        29307
+      ],
+      "x_summary": {
+        "length": 131515447,
+        "n_nan": 0,
+        "n_inf": 0,
+        "n_negative": 0,
+        "n_exact_integers": 0,
+        "min_finite": 0.080972,
+        "max_finite": 6.373085,
+        "sample_first_5": [
+          0.560302,
+          0.917252,
+          1.387496,
+          1.559409,
+          0.917252
+        ]
+      },
+      "nnz": 131515447,
+      "has_dimnames": true
+    },
+    "rna_scale_summary": {
+      "dim": [
+        1904,
+        29307
+      ],
+      "values_summary": {
+        "length": 55800528,
+        "n_nan": 0,
+        "n_inf": 0,
+        "n_negative": 34750617,
+        "n_exact_integers": 1879,
+        "min_finite": -19.778672,
+        "max_finite": 10.0,
+        "sample_first_5": [
+          -0.69901,
+          -0.609022,
+          -0.49503,
+          -0.009368,
+          -0.321605
+        ]
+      }
+    },
+    "meta_data_columns_count": 43,
+    "meta_data_columns": [
+      "orig.ident",
+      "nCount_RNA",
+      "nFeature_RNA",
+      "percent.mt",
+      "percent.ribo",
+      "percent.cycle",
+      "barcode",
+      "singler_hpca_pred",
+      "singler_blueprint_pred",
+      "cxds_doublet_score",
+      "bcds_doublet_score",
+      "hybrid_doublet_score",
+      "cxds_doublet_score_norm",
+      "bcds_doublet_score_norm",
+      "RNA_snn_res.0.1",
+      "RNA_snn_res.0.2",
+      "RNA_snn_res.0.3",
+      "RNA_snn_res.0.4",
+      "RNA_snn_res.0.5",
+      "RNA_snn_res.0.6",
+      "RNA_snn_res.0.7",
+      "RNA_snn_res.0.8",
+      "RNA_snn_res.0.9",
+      "RNA_snn_res.1",
+      "RNA_snn_res.1.2",
+      "RNA_snn_res.1.4",
+      "RNA_snn_res.1.6",
+      "RNA_snn_res.1.8",
+      "RNA_snn_res.2",
+      "RNA_snn_res.2.5",
+      "RNA_snn_res.3",
+      "seurat_clusters",
+      "cluster",
+      "status",
+      "gene",
+      "sgrna_name",
+      "gene2",
+      "sgrna_name2",
+      "cell_doublet",
+      "S.Score",
+      "G2M.Score",
+      "Phase",
+      "old.ident"
+    ]
+  },
+  "alignment_and_integrity": {
+    "exact_mat_vs_meta_row_names": true,
+    "exact_mat_vs_meta_barcode_col": true,
+    "prefix_matches_orig_ident": true,
+    "nonk_has_underscore_prefix": true,
+    "dup_mat_barcodes": 0,
+    "dup_meta_row_names": 0,
+    "nonk_intact": true,
+    "priority_gene_coverage": {
+      "CD19": true,
+      "CD22": true,
+      "MS4A1": true,
+      "CD79A": true,
+      "CD72": true,
+      "CD33": true,
+      "CD276": true,
+      "PAX5": true,
+      "EBF1": true,
+      "ZNF143": true,
+      "NUDT21": true,
+      "SRSF3": true,
+      "SPPL3": true,
+      "CD81": true,
+      "ZNF217": true,
+      "BTK": true,
+      "IKZF1": true
+    },
+    "expected_target_genes_present_in_matrix": {
+      "CASP8": true,
+      "CHD7": true,
+      "CMIP": true,
+      "FADD": true,
+      "HMG20A": true,
+      "IFNGR2": true,
+      "JAK1": true,
+      "JAK2": true,
+      "KIAA0922": false,
+      "KLF16": true,
+      "PRKCQ": true,
+      "RAPGEF6": true,
+      "RFXAP": true,
+      "SPN": true,
+      "SPPL3": true,
+      "STAT1": true,
+      "ZC3H11A": true
+    },
+    "kiaa0922_hgnc_alias_tmem131l_present": true,
+    "observed_target_genes": [
+      "CASP8",
+      "CHD7",
+      "CMIP",
+      "FADD",
+      "HMG20A",
+      "IFNGR2",
+      "JAK1",
+      "JAK2",
+      "KIAA0922",
+      "KLF16",
+      "PRKCQ",
+      "RAPGEF6",
+      "RFXAP",
+      "SPN",
+      "SPPL3",
+      "STAT1",
+      "ZC3H11A"
+    ],
+    "missing_expected_targets": [],
+    "unexpected_targets": [],
+    "distinct_sgrnas_count": 57
+  },
+  "cell_qc_by_condition": [
+    {
+      "condition": "CROPseq_NALM6_noNK",
+      "n_cells": 13881,
+      "pct_of_total_cells": 47.36,
+      "prefix_underscore_valid": 13881,
+      "n_missing_gene_label": 0,
+      "n_missing_sgrna_label": 0,
+      "n_status_single": 13881,
+      "n_control_nt_cells": 1706,
+      "n_perturbed_cells": 12175,
+      "n_unique_target_genes_excl_ctrl": 17,
+      "n_unique_sgrnas": 57,
+      "median_umi_per_cell": 18789.0,
+      "median_features_per_cell": 4056.0,
+      "median_percent_mt": 7.096,
+      "singler_hpca_top3": "Pro-B_cell_CD34+:13881",
+      "singler_blueprint_top3": "MEP:8264; GMP:2923; Erythrocytes:2452"
+    },
+    {
+      "condition": "CROPseq_NALM6_NK1_1_16",
+      "n_cells": 10561,
+      "pct_of_total_cells": 36.04,
+      "prefix_underscore_valid": 10561,
+      "n_missing_gene_label": 0,
+      "n_missing_sgrna_label": 0,
+      "n_status_single": 10561,
+      "n_control_nt_cells": 1308,
+      "n_perturbed_cells": 9253,
+      "n_unique_target_genes_excl_ctrl": 17,
+      "n_unique_sgrnas": 57,
+      "median_umi_per_cell": 23463.0,
+      "median_features_per_cell": 4528.0,
+      "median_percent_mt": 7.885,
+      "singler_hpca_top3": "Pro-B_cell_CD34+:10560; NK_cell:IL2:1",
+      "singler_blueprint_top3": "MEP:6985; GMP:1844; Erythrocytes:1657"
+    },
+    {
+      "condition": "CROPseq_NALM6_NK1_1_4",
+      "n_cells": 4865,
+      "pct_of_total_cells": 16.6,
+      "prefix_underscore_valid": 4865,
+      "n_missing_gene_label": 0,
+      "n_missing_sgrna_label": 0,
+      "n_status_single": 4865,
+      "n_control_nt_cells": 524,
+      "n_perturbed_cells": 4341,
+      "n_unique_target_genes_excl_ctrl": 17,
+      "n_unique_sgrnas": 57,
+      "median_umi_per_cell": 35853.0,
+      "median_features_per_cell": 5501.0,
+      "median_percent_mt": 8.202,
+      "singler_hpca_top3": "Pro-B_cell_CD34+:4865",
+      "singler_blueprint_top3": "MEP:2998; Erythrocytes:1077; GMP:761"
+    }
+  ],
+  "lineage_and_contamination_markers": [
+    {
+      "marker_group": "B_ALL_LINEAGE",
+      "gene_symbol": "CD19",
+      "condition": "CROPseq_NALM6_noNK",
+      "present_in_matrix": true,
+      "n_cells": 13881,
+      "n_cells_nonzero": 10093,
+      "pct_cells_nonzero": 72.71,
+      "mean_raw_umi": 1.4715,
+      "mean_10k_log1p": 0.4885
+    },
+    {
+      "marker_group": "B_ALL_LINEAGE",
+      "gene_symbol": "CD19",
+      "condition": "CROPseq_NALM6_NK1_1_16",
+      "present_in_matrix": true,
+      "n_cells": 10561,
+      "n_cells_nonzero": 8677,
+      "pct_cells_nonzero": 82.16,
+      "mean_raw_umi": 2.0274,
+      "mean_10k_log1p": 0.539
+    },
+    {
+      "marker_group": "B_ALL_LINEAGE",
+      "gene_symbol": "CD19",
+      "condition": "CROPseq_NALM6_NK1_1_4",
+      "present_in_matrix": true,
+      "n_cells": 4865,
+      "n_cells_nonzero": 4489,
+      "pct_cells_nonzero": 92.27,
+      "mean_raw_umi": 3.2551,
+      "mean_10k_log1p": 0.5796
+    },
+    {
+      "marker_group": "B_ALL_LINEAGE",
+      "gene_symbol": "PAX5",
+      "condition": "CROPseq_NALM6_noNK",
+      "present_in_matrix": true,
+      "n_cells": 13881,
+      "n_cells_nonzero": 11773,
+      "pct_cells_nonzero": 84.81,
+      "mean_raw_umi": 2.3991,
+      "mean_10k_log1p": 0.7076
+    },
+    {
+      "marker_group": "B_ALL_LINEAGE",
+      "gene_symbol": "PAX5",
+      "condition": "CROPseq_NALM6_NK1_1_16",
+      "present_in_matrix": true,
+      "n_cells": 10561,
+      "n_cells_nonzero": 9457,
+      "pct_cells_nonzero": 89.55,
+      "mean_raw_umi": 3.1879,
+      "mean_10k_log1p": 0.7502
+    },
+    {
+      "marker_group": "B_ALL_LINEAGE",
+      "gene_symbol": "PAX5",
+      "condition": "CROPseq_NALM6_NK1_1_4",
+      "present_in_matrix": true,
+      "n_cells": 4865,
+      "n_cells_nonzero": 4639,
+      "pct_cells_nonzero": 95.35,
+      "mean_raw_umi": 4.8664,
+      "mean_10k_log1p": 0.7677
+    },
+    {
+      "marker_group": "B_ALL_LINEAGE",
+      "gene_symbol": "CD79A",
+      "condition": "CROPseq_NALM6_noNK",
+      "present_in_matrix": true,
+      "n_cells": 13881,
+      "n_cells_nonzero": 10556,
+      "pct_cells_nonzero": 76.05,
+      "mean_raw_umi": 2.1262,
+      "mean_10k_log1p": 0.6243
+    },
+    {
+      "marker_group": "B_ALL_LINEAGE",
+      "gene_symbol": "CD79A",
+      "condition": "CROPseq_NALM6_NK1_1_16",
+      "present_in_matrix": true,
+      "n_cells": 10561,
+      "n_cells_nonzero": 9239,
+      "pct_cells_nonzero": 87.48,
+      "mean_raw_umi": 3.4028,
+      "mean_10k_log1p": 0.7659
+    },
+    {
+      "marker_group": "B_ALL_LINEAGE",
+      "gene_symbol": "CD79A",
+      "condition": "CROPseq_NALM6_NK1_1_4",
+      "present_in_matrix": true,
+      "n_cells": 4865,
+      "n_cells_nonzero": 4619,
+      "pct_cells_nonzero": 94.94,
+      "mean_raw_umi": 6.12,
+      "mean_10k_log1p": 0.8788
+    },
+    {
+      "marker_group": "B_ALL_LINEAGE",
+      "gene_symbol": "VPREB1",
+      "condition": "CROPseq_NALM6_noNK",
+      "present_in_matrix": true,
+      "n_cells": 13881,
+      "n_cells_nonzero": 13875,
+      "pct_cells_nonzero": 99.96,
+      "mean_raw_umi": 28.1557,
+      "mean_10k_log1p": 2.6787
+    },
+    {
+      "marker_group": "B_ALL_LINEAGE",
+      "gene_symbol": "VPREB1",
+      "condition": "CROPseq_NALM6_NK1_1_16",
+      "present_in_matrix": true,
+      "n_cells": 10561,
+      "n_cells_nonzero": 10560,
+      "pct_cells_nonzero": 99.99,
+      "mean_raw_umi": 33.798,
+      "mean_10k_log1p": 2.6442
+    },
+    {
+      "marker_group": "B_ALL_LINEAGE",
+      "gene_symbol": "VPREB1",
+      "condition": "CROPseq_NALM6_NK1_1_4",
+      "present_in_matrix": true,
+      "n_cells": 4865,
+      "n_cells_nonzero": 4865,
+      "pct_cells_nonzero": 100.0,
+      "mean_raw_umi": 49.3024,
+      "mean_10k_log1p": 2.6014
+    },
+    {
+      "marker_group": "B_ALL_LINEAGE",
+      "gene_symbol": "DNTT",
+      "condition": "CROPseq_NALM6_noNK",
+      "present_in_matrix": true,
+      "n_cells": 13881,
+      "n_cells_nonzero": 12082,
+      "pct_cells_nonzero": 87.04,
+      "mean_raw_umi": 6.0192,
+      "mean_10k_log1p": 1.1491
+    },
+    {
+      "marker_group": "B_ALL_LINEAGE",
+      "gene_symbol": "DNTT",
+      "condition": "CROPseq_NALM6_NK1_1_16",
+      "present_in_matrix": true,
+      "n_cells": 10561,
+      "n_cells_nonzero": 8746,
+      "pct_cells_nonzero": 82.81,
+      "mean_raw_umi": 5.7204,
+      "mean_10k_log1p": 0.9578
+    },
+    {
+      "marker_group": "B_ALL_LINEAGE",
+      "gene_symbol": "DNTT",
+      "condition": "CROPseq_NALM6_NK1_1_4",
+      "present_in_matrix": true,
+      "n_cells": 4865,
+      "n_cells_nonzero": 4007,
+      "pct_cells_nonzero": 82.36,
+      "mean_raw_umi": 6.4134,
+      "mean_10k_log1p": 0.7824
+    },
+    {
+      "marker_group": "MYELOMA_MM1S_CHECK",
+      "gene_symbol": "SDC1",
+      "condition": "CROPseq_NALM6_noNK",
+      "present_in_matrix": true,
+      "n_cells": 13881,
+      "n_cells_nonzero": 405,
+      "pct_cells_nonzero": 2.92,
+      "mean_raw_umi": 0.0302,
+      "mean_10k_log1p": 0.0124
+    },
+    {
+      "marker_group": "MYELOMA_MM1S_CHECK",
+      "gene_symbol": "SDC1",
+      "condition": "CROPseq_NALM6_NK1_1_16",
+      "present_in_matrix": true,
+      "n_cells": 10561,
+      "n_cells_nonzero": 351,
+      "pct_cells_nonzero": 3.32,
+      "mean_raw_umi": 0.035,
+      "mean_10k_log1p": 0.012
+    },
+    {
+      "marker_group": "MYELOMA_MM1S_CHECK",
+      "gene_symbol": "SDC1",
+      "condition": "CROPseq_NALM6_NK1_1_4",
+      "present_in_matrix": true,
+      "n_cells": 4865,
+      "n_cells_nonzero": 149,
+      "pct_cells_nonzero": 3.06,
+      "mean_raw_umi": 0.0331,
+      "mean_10k_log1p": 0.008
+    },
+    {
+      "marker_group": "MYELOMA_MM1S_CHECK",
+      "gene_symbol": "XBP1",
+      "condition": "CROPseq_NALM6_noNK",
+      "present_in_matrix": true,
+      "n_cells": 13881,
+      "n_cells_nonzero": 13644,
+      "pct_cells_nonzero": 98.29,
+      "mean_raw_umi": 7.3621,
+      "mean_10k_log1p": 1.4556
+    },
+    {
+      "marker_group": "MYELOMA_MM1S_CHECK",
+      "gene_symbol": "XBP1",
+      "condition": "CROPseq_NALM6_NK1_1_16",
+      "present_in_matrix": true,
+      "n_cells": 10561,
+      "n_cells_nonzero": 10496,
+      "pct_cells_nonzero": 99.38,
+      "mean_raw_umi": 9.6155,
+      "mean_10k_log1p": 1.5074
+    },
+    {
+      "marker_group": "MYELOMA_MM1S_CHECK",
+      "gene_symbol": "XBP1",
+      "condition": "CROPseq_NALM6_NK1_1_4",
+      "present_in_matrix": true,
+      "n_cells": 4865,
+      "n_cells_nonzero": 4850,
+      "pct_cells_nonzero": 99.69,
+      "mean_raw_umi": 15.5936,
+      "mean_10k_log1p": 1.5653
+    },
+    {
+      "marker_group": "MYELOMA_MM1S_CHECK",
+      "gene_symbol": "MZB1",
+      "condition": "CROPseq_NALM6_noNK",
+      "present_in_matrix": true,
+      "n_cells": 13881,
+      "n_cells_nonzero": 13558,
+      "pct_cells_nonzero": 97.67,
+      "mean_raw_umi": 5.9874,
+      "mean_10k_log1p": 1.3058
+    },
+    {
+      "marker_group": "MYELOMA_MM1S_CHECK",
+      "gene_symbol": "MZB1",
+      "condition": "CROPseq_NALM6_NK1_1_16",
+      "present_in_matrix": true,
+      "n_cells": 10561,
+      "n_cells_nonzero": 10431,
+      "pct_cells_nonzero": 98.77,
+      "mean_raw_umi": 7.7689,
+      "mean_10k_log1p": 1.3481
+    },
+    {
+      "marker_group": "MYELOMA_MM1S_CHECK",
+      "gene_symbol": "MZB1",
+      "condition": "CROPseq_NALM6_NK1_1_4",
+      "present_in_matrix": true,
+      "n_cells": 4865,
+      "n_cells_nonzero": 4843,
+      "pct_cells_nonzero": 99.55,
+      "mean_raw_umi": 11.8631,
+      "mean_10k_log1p": 1.3593
+    },
+    {
+      "marker_group": "MYELOMA_MM1S_CHECK",
+      "gene_symbol": "PRDM1",
+      "condition": "CROPseq_NALM6_noNK",
+      "present_in_matrix": true,
+      "n_cells": 13881,
+      "n_cells_nonzero": 112,
+      "pct_cells_nonzero": 0.81,
+      "mean_raw_umi": 0.0084,
+      "mean_10k_log1p": 0.0035
+    },
+    {
+      "marker_group": "MYELOMA_MM1S_CHECK",
+      "gene_symbol": "PRDM1",
+      "condition": "CROPseq_NALM6_NK1_1_16",
+      "present_in_matrix": true,
+      "n_cells": 10561,
+      "n_cells_nonzero": 119,
+      "pct_cells_nonzero": 1.13,
+      "mean_raw_umi": 0.0118,
+      "mean_10k_log1p": 0.004
+    },
+    {
+      "marker_group": "MYELOMA_MM1S_CHECK",
+      "gene_symbol": "PRDM1",
+      "condition": "CROPseq_NALM6_NK1_1_4",
+      "present_in_matrix": true,
+      "n_cells": 4865,
+      "n_cells_nonzero": 133,
+      "pct_cells_nonzero": 2.73,
+      "mean_raw_umi": 0.0292,
+      "mean_10k_log1p": 0.0068
+    }
+  ],
+  "ko_self_expression_check_noNK": [
+    {
+      "gene": "CASP8",
+      "n_ctrl_noNK": 1706,
+      "n_ko_noNK": 683,
+      "ctrl_mean_10k_log1p": 0.2112,
+      "ko_mean_10k_log1p": 0.1926,
+      "delta_10k_log1p": -0.0186
+    },
+    {
+      "gene": "CHD7",
+      "n_ctrl_noNK": 1706,
+      "n_ko_noNK": 330,
+      "ctrl_mean_10k_log1p": 0.5312,
+      "ko_mean_10k_log1p": 0.3865,
+      "delta_10k_log1p": -0.1447
+    },
+    {
+      "gene": "CMIP",
+      "n_ctrl_noNK": 1706,
+      "n_ko_noNK": 480,
+      "ctrl_mean_10k_log1p": 0.2805,
+      "ko_mean_10k_log1p": 0.1948,
+      "delta_10k_log1p": -0.0857
+    },
+    {
+      "gene": "FADD",
+      "n_ctrl_noNK": 1706,
+      "n_ko_noNK": 654,
+      "ctrl_mean_10k_log1p": 0.1262,
+      "ko_mean_10k_log1p": 0.1182,
+      "delta_10k_log1p": -0.0079
+    },
+    {
+      "gene": "HMG20A",
+      "n_ctrl_noNK": 1706,
+      "n_ko_noNK": 883,
+      "ctrl_mean_10k_log1p": 0.1086,
+      "ko_mean_10k_log1p": 0.0915,
+      "delta_10k_log1p": -0.0172
+    },
+    {
+      "gene": "IFNGR2",
+      "n_ctrl_noNK": 1706,
+      "n_ko_noNK": 904,
+      "ctrl_mean_10k_log1p": 0.0,
+      "ko_mean_10k_log1p": 0.0,
+      "delta_10k_log1p": 0.0
+    },
+    {
+      "gene": "JAK1",
+      "n_ctrl_noNK": 1706,
+      "n_ko_noNK": 785,
+      "ctrl_mean_10k_log1p": 0.5245,
+      "ko_mean_10k_log1p": 0.3829,
+      "delta_10k_log1p": -0.1417
+    },
+    {
+      "gene": "JAK2",
+      "n_ctrl_noNK": 1706,
+      "n_ko_noNK": 665,
+      "ctrl_mean_10k_log1p": 0.0391,
+      "ko_mean_10k_log1p": 0.0255,
+      "delta_10k_log1p": -0.0136
+    },
+    {
+      "gene": "KLF16",
+      "n_ctrl_noNK": 1706,
+      "n_ko_noNK": 906,
+      "ctrl_mean_10k_log1p": 0.1715,
+      "ko_mean_10k_log1p": 0.2491,
+      "delta_10k_log1p": 0.0777
+    },
+    {
+      "gene": "PRKCQ",
+      "n_ctrl_noNK": 1706,
+      "n_ko_noNK": 731,
+      "ctrl_mean_10k_log1p": 0.0168,
+      "ko_mean_10k_log1p": 0.0112,
+      "delta_10k_log1p": -0.0055
+    },
+    {
+      "gene": "RAPGEF6",
+      "n_ctrl_noNK": 1706,
+      "n_ko_noNK": 813,
+      "ctrl_mean_10k_log1p": 0.0782,
+      "ko_mean_10k_log1p": 0.0624,
+      "delta_10k_log1p": -0.0158
+    },
+    {
+      "gene": "RFXAP",
+      "n_ctrl_noNK": 1706,
+      "n_ko_noNK": 680,
+      "ctrl_mean_10k_log1p": 0.223,
+      "ko_mean_10k_log1p": 0.1399,
+      "delta_10k_log1p": -0.0831
+    },
+    {
+      "gene": "SPN",
+      "n_ctrl_noNK": 1706,
+      "n_ko_noNK": 731,
+      "ctrl_mean_10k_log1p": 0.6324,
+      "ko_mean_10k_log1p": 0.5256,
+      "delta_10k_log1p": -0.1068
+    },
+    {
+      "gene": "SPPL3",
+      "n_ctrl_noNK": 1706,
+      "n_ko_noNK": 597,
+      "ctrl_mean_10k_log1p": 0.1704,
+      "ko_mean_10k_log1p": 0.1897,
+      "delta_10k_log1p": 0.0194
+    },
+    {
+      "gene": "STAT1",
+      "n_ctrl_noNK": 1706,
+      "n_ko_noNK": 608,
+      "ctrl_mean_10k_log1p": 0.1804,
+      "ko_mean_10k_log1p": 0.1429,
+      "delta_10k_log1p": -0.0375
+    },
+    {
+      "gene": "ZC3H11A",
+      "n_ctrl_noNK": 1706,
+      "n_ko_noNK": 857,
+      "ctrl_mean_10k_log1p": 0.0074,
+      "ko_mean_10k_log1p": 0.0035,
+      "delta_10k_log1p": -0.0039
+    }
+  ],
+  "scientific_boundaries": {
+    "cellgemma_trained": false,
+    "gpu_inference_run": false,
+    "decoder_registry_modified": false,
+    "inference_engine_modified": false,
+    "eligibility_gates_modified": false,
+    "source_rds_modified": false,
+    "nk_and_monoculture_mixed": false,
+    "biological_replication_claimed_from_sgrnas": false
+  },
+  "outputs_sha256": {
+    "nalm6_rds_integrity_report.md": "6e23f1928edfc3d8217b077330b316d8c683e76294b9f09c2151c536b5f5d812",
+    "nalm6_cell_qc_summary.csv": "cec7013eb33dc9dde53df6d6198724b9e0a84d2e863d03c12c93aeb253cd936d",
+    "nalm6_sgrna_qc_summary.csv": "7f5de303c2a3de3e3e2899143b22316f0ba39151f6b1d870d2df817cb0c4cbc3"
+  }
+}
