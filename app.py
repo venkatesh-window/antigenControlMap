@@ -119,6 +119,9 @@ def main() -> None:
         "Phase 15: CellGemma Execution & Validation": [
             st.Page("dashboard/pages/phase15_execution_and_validation_page.py", title="P15 Compatibility, Preflight & Validation"),
         ],
+        "Phase 29: Unified Drug Prioritization": [
+            st.Page("dashboard/pages/phase29_drug_prioritization_page.py", title="Phase 29 Drug Prioritization Explorer"),
+        ],
     }
     nav = st.navigation(pages)
     nav.run()
