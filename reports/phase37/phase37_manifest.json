@@ -1,0 +1,76 @@
+{
+  "phase": "phase37",
+  "generated_utc": "2026-12-25T12:46:23Z",
+  "base_commit": "18504a12632654a1f3164cf27187bdd6ac7e443a",
+  "branch": "main",
+  "real_experimental_data_ingested": false,
+  "data_status": "AWAITING_REAL_EXPERIMENTAL_DATA",
+  "synthetic_fixtures_location": "tests/phase37/fixtures/",
+  "phase29_scores_modified": false,
+  "github_release_published": false,
+  "verified_phase29_summary": {
+    "total_hypotheses": 296,
+    "prioritization_queue": 285,
+    "watchlist": 11,
+    "HIGH": 0,
+    "MODERATE": 2,
+    "LOW": 224,
+    "INSUFFICIENT_EVIDENCE": 70,
+    "cellgemma_weight": 0.0,
+    "panobinostat_cd22": 0.355,
+    "panobinostat_ms4a1": 0.355,
+    "dexamethasone_cd33": 0.12
+  },
+  "tests": {
+    "targeted_p29_p32_p35_p36_p37": "25 passed in 101.63s (0:01:41)",
+    "full_pytest": "175 passed, 1 warning in 386.15s (0:06:26)"
+  },
+  "deliverables_count": 9,
+  "deliverables": [
+    {
+      "path": "reports/phase37/phase37_executive_summary.md",
+      "bytes": 4159,
+      "sha256": "8af6497047d0f384dc6b6fa57826f50c1b92adcf2077983cb040c9b7dd41699a"
+    },
+    {
+      "path": "reports/phase37/phase37_data_dictionary.md",
+      "bytes": 4151,
+      "sha256": "83764d80502e221ee91130fcc227b4bcd7c770fe68d3d98f0bb15743fc06ed7e"
+    },
+    {
+      "path": "reports/phase37/phase37_ingestion_validation_report.md",
+      "bytes": 2187,
+      "sha256": "91400029c025138ca079c4ce80b8b8d8053880aa9ce7367dc63ba6f5c47a5ac7"
+    },
+    {
+      "path": "reports/phase37/phase37_qc_report.md",
+      "bytes": 2686,
+      "sha256": "314f7f6e20a36d5b5c1114007959ce6db58605ce09fee886b43b2d22c3ee28a9"
+    },
+    {
+      "path": "reports/phase37/phase37_statistical_analysis_report.md",
+      "bytes": 2481,
+      "sha256": "14fe13c5f5134f42430bfd0411b1da07f348a8314d240c6e3c4ff637c1da6731"
+    },
+    {
+      "path": "reports/phase37/phase37_outcome_classification_report.md",
+      "bytes": 2946,
+      "sha256": "8289ede9f5ae4a1bd2869c7eea7d9f65c9c7bc5f43c9a3e733e5d2a99ee841cb"
+    },
+    {
+      "path": "reports/phase37/phase37_dashboard_validation.md",
+      "bytes": 1830,
+      "sha256": "55fffc32fd26c420e084b425f92d986956a0274b777f14e01b7104f85d3f81a9"
+    },
+    {
+      "path": "reports/phase37/phase37_reproducibility_report.md",
+      "bytes": 2858,
+      "sha256": "d709f837296217d71af01facaa89582c310ff873ab0d862635f373949af14c5b"
+    },
+    {
+      "path": "reports/phase37/phase37_validation_report.md",
+      "bytes": 4077,
+      "sha256": "70f61ae3094d2b66ca7c8ab72d2ee6d75937bd329e44fcc30e85d0e55395e447"
+    }
+  ]
+}

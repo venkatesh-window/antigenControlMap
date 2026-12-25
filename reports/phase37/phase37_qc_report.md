@@ -1,0 +1,13 @@
+# Phase 37 — Independent Quality Control Report
+
+Implementation: [qc.py](file:///c:/Users/gsven/antigenControlMap/src/pipeline/phase37/qc.py)  
+**Core Rule:** QC failures are **never silently discarded** — every excluded record is recorded in `phase37_excluded_samples_audit.csv` with `tier`, `sample_id`, `cell_line`, `bio_rep_id`, `condition`, `target`, `exclusion_reason`, and `detail`.
+
+| Tier | QC Checks Applied | Exclusion Code(s) |
+| --- | --- | --- |
+| **Tier C — Cell Health** (runs first) | Validates `annv_neg_7aad_neg_pct`, `ctg_pct_vehicle`, `viability_gate_ge_70_pass`; checks Annexin/7-AAD quadrant sum warning (`90–105%`); enforces Phase 36 **`>= 70%`** live threshold and propagates failed flask keys to Tiers A & B | `CELL_HEALTH_MISSING_VIABILITY`, `VIABILITY_ANNV_LT_70_PCT`, `VIABILITY_CTG_LT_70_PCT`, `VIABILITY_GATE_FLAG_FALSE` |
+| **Tier A — RNA (`RT-qPCR`)** | Preserves undetermined/`NaN` `Cq` (never imputes `0`); recomputes technical mean & `SD` (`SD > 0.3` excluded); checks `ref_geomean_cq` in `(0, 45)`; verifies `>= 2` unique reference genes when `reference_genes` column supplied (warns if absent); recomputes `delta_cq` and paired `delta_delta_cq` / `log2FC = -ddCq`; collapses strictly to 1 biological-replicate row | `RNA_UNDETERMINED_OR_MISSING_CQ`, `RNA_TECH_REP_SD_GT_0.3`, `RNA_INVALID_REF_GEOMEAN_CQ`, `RNA_INSUFFICIENT_REFERENCE_GENES_LT_2`, `TOXICITY_CONFOUNDED_LT_70_VIAB` |
+| **Tier B — Surface Protein (Flow)** | Enforces `>= 10,000` live singlet events; rejects explicit `False` on `viability_dye_gated`, `singlet_gated`, `fmo_control_present`, `isotype_control_present`, `ab_pos_control_pass`, `ko_neg_control_pass`, `compensation_applied` (warns `NOT_REPORTED` when columns absent); distinguishes **`MISSING_CALIBRATION_NOT_ZERO`** (`mesf_bgsub` is `NaN`) from measured calibrated `MESF` (including `0.0`); leaves `log2(MESF <= 0)` as `NaN` rather than adding hidden offsets | `FLOW_LIVE_EVENTS_LT_10000`, `FLOW_CONTROL_FAILED_*`, `FLOW_ALL_READOUTS_MISSING`, `TOXICITY_CONFOUNDED_LT_70_VIAB` |
+| **Tier D — Functional CAR-T** | Validates `effector_type` (`CART`/`UTD`/`NONE`), donor ID presence, `et_ratio >= 0`, `pct_specific_lysis`, optional `washout_supernatant_safe`; flags presence of `UTD` and `KO-NEG` controls cleanly while separating `KO-NEG` rows from wild-type target rows | `CART_UNKNOWN_EFFECTOR_*`, `CART_MISSING_DONOR_ID`, `CART_INVALID_ET_RATIO`, `CART_MISSING_LYSIS`, `CART_WASHOUT_RESIDUAL_DRUG_TOXICITY` |
+
+Real wet-lab QC counts are currently `0` (`AWAITING_REAL_EXPERIMENTAL_DATA`). All exclusion codes above are exercised via isolated synthetic fixtures in `tests/phase37/test_phase37_pipeline.py`.

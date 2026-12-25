@@ -5,6 +5,8 @@ from __future__ import annotations
 import pandas as pd
 import streamlit as st
 
+from src.pipeline.phase37.runner import load_phase37_dashboard_state
+from src.pipeline.phase37.schemas import INPUT_FILE_SCHEMAS
 from src.visualization.phase29_views import (
     COMPACT_RANKING_COLUMNS,
     CONFIDENCE_TIERS,
@@ -417,6 +419,99 @@ def _render_phase35_supplemental_tab() -> None:
     )
 
 
+def _render_phase37_validation_tab() -> None:
+    """Render prospective Phase 37 experimental validation status (never modifies Phase 29 scores)."""
+    st.subheader("Phase 37 Experimental Validation (Prospective Pipeline)")
+    st.caption(
+        "Displays ONLY verified `REAL_EXPERIMENTAL_DATA` packages ingested through `src/pipeline/phase37/`. "
+        "Synthetic unit-test fixtures under `tests/phase37/fixtures/` are blocked from this view. "
+        "Phase 29 computational scores remain completely unchanged."
+    )
+
+    state = load_phase37_dashboard_state()
+    s1, s2, s3, s4 = st.columns(4)
+    s1.metric("Ingestion Status", state["status"])
+    s2.metric("Data Provenance", state["data_provenance_class"])
+    s3.metric("Real Data Loaded", "True" if state["is_real_experimental_data"] else "False")
+    s4.metric("Phase 29 Score Impact", "NONE")
+
+    if not state["is_real_experimental_data"] or state["payload"] is None:
+        st.warning(
+            f"**Missing-Data & Provenance Notice:** {state['message']} "
+            f"(Expected path when wet-lab data return: `{state['results_path']}`)."
+        )
+        st.markdown("##### Supported Phase 36/37 Immutable Input Schemas")
+        schema_rows = [
+            {
+                "table_key": k,
+                "filename": sc.filename,
+                "required": sc.required,
+                "mandatory_cols": len(sc.mandatory_columns),
+                "primary_key": ", ".join(sc.primary_key),
+                "description": sc.description,
+            }
+            for k, sc in INPUT_FILE_SCHEMAS.items()
+        ]
+        st.dataframe(pd.DataFrame(schema_rows), width="stretch", hide_index=True)
+
+        st.markdown("##### Endpoint Tier Status (`AWAITING_REAL_EXPERIMENTAL_DATA`)")
+        tier_rows = [
+            {"Tier": "Tier A — RNA (RT-qPCR)", "Status": "NOT_INGESTED", "Bio Replicates": 0, "Rule": "BH q<0.05 & log2FC>=+0.585 (never yields SUCCESS alone)"},
+            {"Tier": "Tier B — Surface Protein (Flow)", "Status": "NOT_INGESTED", "Bio Replicates": 0, "Rule": "Live singlets >=10k, calibrated MESF >=1.5x or >=+20 pp at q<0.05"},
+            {"Tier": "Tier C — Cell Health", "Status": "NOT_INGESTED", "Bio Replicates": 0, "Rule": "Phase 36 >=70% live viability gate"},
+            {"Tier": "Tier D — Functional CAR-T", "Status": "NOT_INGESTED", "Bio Replicates": 0, "Rule": ">=2 donors, UTD + KO-NEG controls, mixedlm interaction q<0.05"},
+            {"Tier": "Final Outcome Classification", "Status": "INSUFFICIENT_DATA", "Bio Replicates": 0, "Rule": "SUCCESS / PARTIAL_SUCCESS / FAILURE / INSUFFICIENT_DATA"},
+        ]
+        st.dataframe(pd.DataFrame(tier_rows), width="stretch", hide_index=True)
+        return
+
+    payload = state["payload"]
+    st.info(
+        f"**Provenance:** `{payload.get('data_provenance_class')}` | "
+        f"**SHA-256 Verified:** `{payload.get('sha256_verified')}` | "
+        f"**Excluded QC Records:** `{payload.get('excluded_samples_count', 0)}` | "
+        "All results represent *in vitro* validation only (NOT clinical efficacy)."
+    )
+    qcs = payload.get("qc_summary", {})
+    qc1, qc2, qc3, qc4 = st.columns(4)
+    qc1.metric("RNA Bio-Rep Rows Passed", str(qcs.get("tier_a_rna", {}).get("bio_rep_rows_passed", 0)))
+    qc2.metric("Surface Flow Rows Passed", str(qcs.get("tier_b_surface_flow", {}).get("rows_passed", 0)))
+    qc3.metric("Cell Health Flasks Passed", str(qcs.get("tier_c_cell_health", {}).get("rows_passed", 0)))
+    qc4.metric("CAR-T Donors", str(qcs.get("tier_d_cart", {}).get("unique_donors", 0)))
+
+    outcomes = payload.get("outcomes", [])
+    st.markdown("##### Final Outcome Classification")
+    if outcomes:
+        st.dataframe(pd.DataFrame(outcomes), width="stretch", hide_index=True)
+    else:
+        st.info("No hypothesis outcome records present.")
+
+    t_a, t_b, t_c, t_d = st.tabs([
+        "Tier A: RNA Endpoint",
+        "Tier B: Surface Protein Endpoint",
+        "Tier C: Cell Health Endpoint",
+        "Tier D: CAR-T Functional Endpoint",
+    ])
+    for tab_obj, key, empty_msg in [
+        (t_a, "rna_stats", "No RNA endpoint statistics available."),
+        (t_b, "surface_stats", "No surface-protein endpoint statistics available."),
+        (t_c, "cell_health_summary", "No cell-health summary available."),
+        (t_d, "cart_stats", "Optional CAR-T functional assay not provided."),
+    ]:
+        with tab_obj:
+            rows = payload.get(key, [])
+            if rows:
+                st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
+            else:
+                st.info(empty_msg)
+
+    warns = list(payload.get("ingestion_warnings", [])) + list(payload.get("qc_warnings", []))
+    if warns:
+        with st.expander("Ingestion & QC Warnings", expanded=True):
+            for w in warns:
+                st.write(f"- {w}")
+
+
 def render_page() -> None:
     st.title("Phase 29 Drug Prioritization Explorer")
     st.caption(
@@ -534,12 +629,13 @@ def render_page() -> None:
         same_dataset_down_only=same_ds_only,
     )
 
-    tab_queue, tab_detail, tab_wl, tab_figs, tab_supp = st.tabs([
+    tab_queue, tab_detail, tab_wl, tab_figs, tab_supp, tab_p37 = st.tabs([
         f"Prioritization Queue ({len(filtered_queue)} / {summary['prioritization_rows']})",
         "Evidence Inspector",
         f"Quarantined Watchlist ({len(filtered_wl)} / {summary['watchlist_rows']})",
         "Figures & Provenance",
         "Phase 35 Supplemental Safety & Baseline Context",
+        "Phase 37 Experimental Validation",
     ])
 
     with tab_queue:
@@ -668,6 +764,9 @@ def render_page() -> None:
 
     with tab_supp:
         _render_phase35_supplemental_tab()
+
+    with tab_p37:
+        _render_phase37_validation_tab()
 
 
 render_page()
