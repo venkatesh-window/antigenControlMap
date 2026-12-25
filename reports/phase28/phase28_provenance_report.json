@@ -1,0 +1,152 @@
+{
+  "phase": "phase28",
+  "generated_utc": "2026-12-25T07:58:33Z",
+  "budget_inr": 0,
+  "cellgemma_inference_rerun": false,
+  "weights_downloaded": false,
+  "phases_0_to_27_modified": false,
+  "input_artifact": {
+    "path": "C:\\Users\\gsven\\Downloads\\phase27_kaggle_cellgemma_outputs.zip",
+    "bytes": 29457,
+    "sha256_pre": "b14c8b9ac3d90de498984187e21407a135690ac0f2cb9e33a26f1e57ef5d4561",
+    "sha256_post": "b14c8b9ac3d90de498984187e21407a135690ac0f2cb9e33a26f1e57ef5d4561",
+    "unchanged_after_analysis": true,
+    "outputs_jsonl_sha256": "a8e10fc01df982afc6307f0501506688046cb00eb7423566e18000ac26e1afb0",
+    "bundle_manifest_sha256_in_status": "8872dea1eff8d40729ca30add61a1c62b9d186f0735c4c7d1ed8253853dfcf7d",
+    "manifest_checks": [
+      {
+        "path": "phase27_input_prompts_sha256.json",
+        "expected_bytes": 9485,
+        "actual_bytes": 9485,
+        "expected_sha256": "844efdbe0bbe44d26b4c7ab7ca64aa4bc29caa6afd31b8f1a51ef2c5cac6a787",
+        "actual_sha256": "844efdbe0bbe44d26b4c7ab7ca64aa4bc29caa6afd31b8f1a51ef2c5cac6a787",
+        "ok": true
+      },
+      {
+        "path": "phase27_kaggle_execution.log",
+        "expected_bytes": 3715,
+        "actual_bytes": 3715,
+        "expected_sha256": "a76d5a66b793ede50dd0859fb828b511f1c2272792c7043002ce1b647e3cbb7a",
+        "actual_sha256": "a76d5a66b793ede50dd0859fb828b511f1c2272792c7043002ce1b647e3cbb7a",
+        "ok": true
+      },
+      {
+        "path": "phase27_kaggle_run_status.json",
+        "expected_bytes": 9547,
+        "actual_bytes": 9547,
+        "expected_sha256": "05dad156518968a87830e23f0a486a8fcde9eefd630abd20c5479d1c0e233343",
+        "actual_sha256": "05dad156518968a87830e23f0a486a8fcde9eefd630abd20c5479d1c0e233343",
+        "ok": true
+      },
+      {
+        "path": "phase27_stage1_outputs.jsonl",
+        "expected_bytes": 70393,
+        "actual_bytes": 70393,
+        "expected_sha256": "a8e10fc01df982afc6307f0501506688046cb00eb7423566e18000ac26e1afb0",
+        "actual_sha256": "a8e10fc01df982afc6307f0501506688046cb00eb7423566e18000ac26e1afb0",
+        "ok": true
+      }
+    ],
+    "zip_entries": [
+      "phase27_input_prompts_sha256.json",
+      "phase27_kaggle_execution.log",
+      "phase27_kaggle_run_status.json",
+      "phase27_outputs_manifest.json",
+      "phase27_stage1_outputs.jsonl"
+    ]
+  },
+  "prompts_reference": {
+    "path": "C:\\Users\\gsven\\antigenControlMap\\data\\processed\\phase26\\nalm6_noNK_stage1_prompts.jsonl",
+    "exists": true,
+    "sha256": "8242670ab342a44732990daba5a5539f6784a0a0d2db21e8cff17536734a7e01"
+  },
+  "reference_vocabularies": {
+    "nalm6_21501": {
+      "available": true,
+      "path": "C:\\Users\\gsven\\antigenControlMap\\data\\processed\\phase25\\nalm6_noNK_pseudobulk_cache.npz",
+      "count": 21501,
+      "sha256": "dd3f1bc25f7bad9b8bf1d24c3547cda74462dbb88c4fcb3d3d7edc055634ddec"
+    },
+    "tokenizer_added": {
+      "available": true,
+      "path": "C:\\Users\\gsven\\antigenControlMap\\data\\raw\\reference\\cellgemma\\tokenizer.json",
+      "count": 19881,
+      "sha256": "5a30584f1062c75d8817ebf2abc46f94293ecd38d0ad2de2b6a8fc9df8879bfe"
+    },
+    "kg_sentences": {
+      "available": true,
+      "path": "C:\\Users\\gsven\\antigenControlMap\\data\\raw\\reference\\cellgemma\\kg_sentences.json",
+      "count": 19881,
+      "sha256": "789851c4a58e60f2affce93b10bcafddb6b30000aeba1f62714a02afd1e697d3"
+    }
+  },
+  "scientific_disclaimer": "All UP/DOWN symbols analyzed in Phase 28 are technical Stage 1 decoder-token emissions from google/cellgemma-e4b with zero B-ALL-matched official ExpressionDecoders (0/13). They are NOT experimentally measured expression changes, NOT validated biological predictions, and NOT evidence of CD19/CD22 surface-antigen restoration.",
+  "generated_artifacts_count": 13,
+  "generated_artifacts": [
+    {
+      "path": "reports/phase28/figures/fig1_target_up_down_counts.png",
+      "bytes": 305564,
+      "sha256": "f93dc78882685c8bd33a7c3ad047def120e368fe2d87d0782a6a48ac4964b9bd"
+    },
+    {
+      "path": "reports/phase28/figures/fig2_generation_limit_truncation.png",
+      "bytes": 243340,
+      "sha256": "b6be969aa1f188795253f29c9b3999467739c29756da7a592e4cbf759936570a"
+    },
+    {
+      "path": "reports/phase28/figures/fig3_duplicate_symbol_frequency.png",
+      "bytes": 235613,
+      "sha256": "2899d888112e51c035374b784244bde9bf08ebb927e7e7c50d392ba8a8a16867"
+    },
+    {
+      "path": "reports/phase28/figures/fig4_top_recurring_up_genes.png",
+      "bytes": 201922,
+      "sha256": "d48ff5d70ad1e0c317a56e84d7bcd3110bc0fcaf09871a00de57d61cb99a461b"
+    },
+    {
+      "path": "reports/phase28/figures/fig5_top_recurring_down_genes.png",
+      "bytes": 229297,
+      "sha256": "65b958c6028d3293b5d081e4fb12dd2177d0287fdc5c74af2391c6abbdf7e153"
+    },
+    {
+      "path": "reports/phase28/figures/fig6_cross_target_signature_heatmap.png",
+      "bytes": 272065,
+      "sha256": "74a4148abaf331d08bca20006f0a8f1fdbf73345ffb123cfa40df3b5a6a0fd9d"
+    },
+    {
+      "path": "reports/phase28/phase28_duplicate_symbols.csv",
+      "bytes": 1238,
+      "sha256": "ff21182755193e316357f46cc1369c0e388766d580276cc7686ebaff188ff4b9"
+    },
+    {
+      "path": "reports/phase28/phase28_gene_frequency.csv",
+      "bytes": 142083,
+      "sha256": "564b27ab5666d7f71f56d13d407037479e108d9f6ef0856af0ed8f1eb49d323b"
+    },
+    {
+      "path": "reports/phase28/phase28_parsing_audit.csv",
+      "bytes": 11122,
+      "sha256": "07d776060e27df70a6ef2b7690c4a377d1e54c74f7cbed569202f7635ed3a1fc"
+    },
+    {
+      "path": "reports/phase28/phase28_qc_report.md",
+      "bytes": 11286,
+      "sha256": "a44c04e99e13c1161733d6de57ef74abd7eea24ce01ee21432497f639c162f65"
+    },
+    {
+      "path": "reports/phase28/phase28_qc_summary.json",
+      "bytes": 3106,
+      "sha256": "dad1353b1b26a3a114ca9328a43a7bfa44473beb659fe808be7ac2cde08ba16a"
+    },
+    {
+      "path": "reports/phase28/phase28_target_qc.csv",
+      "bytes": 21605,
+      "sha256": "d9ea00b85b1ad5c0594ddbcb0ef10e7b82447247daad0a9bc890370391ad3275"
+    },
+    {
+      "path": "reports/phase28/phase28_truncation_audit.csv",
+      "bytes": 2273,
+      "sha256": "96e992ee5ca9984ff7d53d196052ba73e23f6ccec304141b997cbce88cb66b54"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "phase": "phase28",
+  "generated_utc": "2026-12-25T07:58:33Z",
+  "model_id": "google/cellgemma-e4b",
+  "model_revision": "6212145e0131d3744171739ea5232afc6aaa7c76",
+  "scientific_disclaimer": "All UP/DOWN symbols analyzed in Phase 28 are technical Stage 1 decoder-token emissions from google/cellgemma-e4b with zero B-ALL-matched official ExpressionDecoders (0/13). They are NOT experimentally measured expression changes, NOT validated biological predictions, and NOT evidence of CD19/CD22 surface-antigen restoration.",
+  "phase27_validator_status": "EXECUTED_STAGE1_VERIFIED_OUT_OF_CONTEXT_DECODER",
+  "phase27_validator_errors": [],
+  "zip_crc_ok": true,
+  "manifest_ok": true,
+  "manifest_verified_count": 4,
+  "manifest_total_count": 4,
+  "n_records": 17,
+  "n_unique_targets": 17,
+  "prompt_hashes_matched_count": 17,
+  "zero_nk_count": 17,
+  "valid_condition_count": 17,
+  "decoder_mismatch_enforced_count": 17,
+  "finite_logits_count": 17,
+  "potentially_truncated_count": 11,
+  "gate2_truncated_count": 10,
+  "zero_down_early_stop_count": 6,
+  "targets_with_duplicates_count": 13,
+  "total_duplicate_excess_up": 39,
+  "total_duplicate_excess_down": 2,
+  "targets_with_vocab_drops_count": 13,
+  "total_dropped_signed_tokens": 113,
+  "dropped_in_tokenizer_count": 112,
+  "dropped_not_in_any_vocab_count": 1,
+  "total_non_sign_tokens": 0,
+  "reparse_mismatch_count": 0,
+  "n_unique_emitted_genes_any": 1358,
+  "n_unique_emitted_genes_up": 867,
+  "n_unique_emitted_genes_down": 520,
+  "within_target_overlap_events": 2,
+  "within_target_overlaps": [
+    "KLF16:TCL1A",
+    "ZC3H11A:HLA-DRA"
+  ],
+  "qc_tier_counts": {
+    "PASS_WITH_QC_FLAGS": 17
+  },
+  "reference_vocabularies": {
+    "nalm6_21501": {
+      "available": true,
+      "path": "C:\\Users\\gsven\\antigenControlMap\\data\\processed\\phase25\\nalm6_noNK_pseudobulk_cache.npz",
+      "count": 21501,
+      "sha256": "dd3f1bc25f7bad9b8bf1d24c3547cda74462dbb88c4fcb3d3d7edc055634ddec"
+    },
+    "tokenizer_added": {
+      "available": true,
+      "path": "C:\\Users\\gsven\\antigenControlMap\\data\\raw\\reference\\cellgemma\\tokenizer.json",
+      "count": 19881,
+      "sha256": "5a30584f1062c75d8817ebf2abc46f94293ecd38d0ad2de2b6a8fc9df8879bfe"
+    },
+    "kg_sentences": {
+      "available": true,
+      "path": "C:\\Users\\gsven\\antigenControlMap\\data\\raw\\reference\\cellgemma\\kg_sentences.json",
+      "count": 19881,
+      "sha256": "789851c4a58e60f2affce93b10bcafddb6b30000aeba1f62714a02afd1e697d3"
+    }
+  },
+  "vocabulary_limitations": [],
+  "execution_provenance_note": "Ran with single_best_gpu / cuda_devices_used=[1] / multi_gpu_sharding_active=False; per-target checkpoint subdir present in ZIP=False (pre-76eabf0 notebook wrapper paired with single_best_gpu bundle).",
+  "figures": [
+    "fig1_target_up_down_counts.png",
+    "fig2_generation_limit_truncation.png",
+    "fig3_duplicate_symbol_frequency.png",
+    "fig4_top_recurring_up_genes.png",
+    "fig5_top_recurring_down_genes.png",
+    "fig6_cross_target_signature_heatmap.png"
+  ]
+}
