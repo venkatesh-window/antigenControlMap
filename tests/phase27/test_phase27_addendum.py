@@ -130,10 +130,43 @@ def test_consolidated_kaggle_notebook_valid_and_bundle_consistent(tmp_path: Path
     assert res_ok["predictions_loaded"] == 1
     assert res_ok["b_all_decoder_matched"] is False
 
-    # Reject duplicates, NK leak, empty generation, b_all_decoder_matched=True
+    assert validate_and_ingest_cellgemma_bundle(good_p)["status"] == "EXECUTED_STAGE1_VERIFIED_OUT_OF_CONTEXT_DECODER"
+    assert (
+        validate_and_ingest_cellgemma_bundle(good_p, expected_count=17, allow_partial=True)["status"]
+        == "EXECUTED_STAGE1_PARTIAL_VERIFIED_OUT_OF_CONTEXT_DECODER"
+    )
+    assert (
+        validate_and_ingest_cellgemma_bundle(good_p, expected_count=17, allow_partial=False)["status"]
+        == "REJECTED_INVALID_OUTPUT"
+    )
+
+    # Exact prompt-hash cross-checking against real nalm6_noNK_stage1_prompts.jsonl
+    prompts_path = ROOT / "data/processed/phase26/nalm6_noNK_stage1_prompts.jsonl"
+    jak1_rec = next(
+        json.loads(ln)
+        for ln in prompts_path.read_text(encoding="utf-8").splitlines()
+        if ln.strip() and json.loads(ln)["library_target_symbol"] == "JAK1"
+    )
+    exact_ok = {
+        **sample_ok,
+        "wrapped_prompt_sha256": jak1_rec["wrapped_prompt_sha256"],
+        "source_top_k_sha256": jak1_rec["source_top_k_sha256"],
+        "mean_global_top_k_sha256": jak1_rec["mean_global_top_k_sha256"],
+        "kg_sentence_sha256": jak1_rec["kg_sentence_sha256"],
+    }
+    ep = tmp_path / "exact_ok.jsonl"
+    ep.write_text(json.dumps(exact_ok) + "\n", encoding="utf-8")
+    assert validate_and_ingest_cellgemma_bundle(ep, expected_prompts_path=prompts_path)["status"] == "EXECUTED_STAGE1_VERIFIED_OUT_OF_CONTEXT_DECODER"
+    ep_bad = tmp_path / "exact_bad.jsonl"
+    ep_bad.write_text(json.dumps({**exact_ok, "wrapped_prompt_sha256": "f" * 64}) + "\n", encoding="utf-8")
+    assert validate_and_ingest_cellgemma_bundle(ep_bad, expected_prompts_path=prompts_path)["status"] == "REJECTED_INVALID_OUTPUT"
+
+    # Reject duplicates, NK leak, empty generation, b_all_decoder_matched=True, bool-as-int
     for bad_rows in (
         [sample_ok, sample_ok],
         [{**sample_ok, "nk_coculture_cells_included": 1}],
+        [{**sample_ok, "nk_coculture_cells_included": False}],
+        [{**sample_ok, "logits_nan_count": False}],
         [{**sample_ok, "raw_generated_text": "  "}],
         [{**sample_ok, "b_all_decoder_matched": True}],
         [{**sample_ok, "parsed_up_count": -1}],

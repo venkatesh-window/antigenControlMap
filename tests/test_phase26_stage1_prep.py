@@ -26,13 +26,21 @@ from src.validation.phase26_stage1_prep import (
     MIN_FREE_VRAM_GIB,
     _apply_t4_sm75_fp32_compat_patch,
     build_multi_gpu_memory_plan,
+    ensure_outputs_under_working_dir,
     inspect_model_device_placement,
     inspect_runtime_preflight,
+    load_and_verify_resume_checkpoints,
+    package_outputs_zip_atomic,
     parse_official_residual_tokens,
+    rebuild_outputs_jsonl_atomic,
     resolve_hgnc_symbol,
     resolve_sharded_input_device,
     run_stage1_gpu_test,
+    save_target_checkpoint,
+    should_stop_for_session_budget,
     validate_finite_logits_bounded,
+    validate_stage1_output_row,
+    write_outputs_manifest_atomic,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -241,15 +249,45 @@ def test_multi_gpu_memory_plan_scenarios() -> None:
     assert single["max_memory"][0] == f"{int(12.56 * 1024)}MiB"
     assert single["max_memory"]["cpu"] == f"{int(22.0 * 1024)}MiB"
 
-    # 2. Clean dual T4 (14.46 + 14.46 GiB free) -> balanced sharding across both GPUs
-    dual_clean = build_multi_gpu_memory_plan(
+    # 2. Default single_best_gpu on clean dual T4 -> selects GPU 1 and sets GPU 0 to 0MiB
+    dual_single = build_multi_gpu_memory_plan(
         [
             {"index": 0, "name": "Tesla T4", "compute_capability": "7.5", "free_vram_gib": 14.46, "total_vram_gib": 14.56},
             {"index": 1, "name": "Tesla T4", "compute_capability": "7.5", "free_vram_gib": 14.46, "total_vram_gib": 14.56},
         ],
         ram_free_gib=28.0,
     )
+    assert dual_single["eligible"] is True
+    assert dual_single["execution_strategy"] == "single_best_gpu"
+    assert dual_single["participating_gpu_ids"] == [1]
+    assert dual_single["excluded_gpu_ids"] == [0]
+    assert dual_single["max_memory"][0] == "0MiB"
+    assert dual_single["max_memory"][1] == f"{int(12.46 * 1024)}MiB"
+
+    # 2b. single_best_gpu picks GPU 0 when GPU 0 has strictly more free VRAM
+    gpu0_wins = build_multi_gpu_memory_plan(
+        [
+            {"index": 0, "name": "Tesla T4", "compute_capability": "7.5", "free_vram_gib": 14.50, "total_vram_gib": 14.56},
+            {"index": 1, "name": "Tesla T4", "compute_capability": "7.5", "free_vram_gib": 3.10, "total_vram_gib": 14.56},
+        ],
+        ram_free_gib=28.0,
+    )
+    assert gpu0_wins["eligible"] is True
+    assert gpu0_wins["participating_gpu_ids"] == [0]
+    assert gpu0_wins["excluded_gpu_ids"] == [1]
+    assert gpu0_wins["max_memory"][1] == "0MiB"
+
+    # 2c. Optional auto_sharded fallback on clean dual T4 -> balanced sharding across both GPUs
+    dual_clean = build_multi_gpu_memory_plan(
+        [
+            {"index": 0, "name": "Tesla T4", "compute_capability": "7.5", "free_vram_gib": 14.46, "total_vram_gib": 14.56},
+            {"index": 1, "name": "Tesla T4", "compute_capability": "7.5", "free_vram_gib": 14.46, "total_vram_gib": 14.56},
+        ],
+        execution_strategy="auto_sharded",
+        ram_free_gib=28.0,
+    )
     assert dual_clean["eligible"] is True
+    assert dual_clean["execution_strategy"] == "auto_sharded"
     assert dual_clean["participating_gpu_ids"] == [0, 1]
     assert dual_clean["anchor_gpu_id"] == 1
     assert dual_clean["aggregate_free_vram_gib"] == pytest.approx(28.92)
@@ -270,7 +308,32 @@ def test_multi_gpu_memory_plan_scenarios() -> None:
     assert imbalanced["excluded_gpu_ids"] == [0]
     assert imbalanced["max_memory"][0] == "0MiB"
     assert imbalanced["max_memory"][1] == f"{int(12.46 * 1024)}MiB"
-    assert any("Excluded congested GPU(s) [0]" in w for w in imbalanced["warnings"])
+    assert any("Excluded congested GPU(s)" in w or "single_best_gpu excluded GPU(s) [0]" in w for w in imbalanced["warnings"])
+
+    # 3b. single_best_gpu rejects asymmetric host where no single GPU meets 13.5 GiB (suggests auto_sharded)
+    asym_single = build_multi_gpu_memory_plan(
+        [
+            {"index": 0, "name": "Tesla T4", "compute_capability": "7.5", "free_vram_gib": 6.5, "total_vram_gib": 14.56},
+            {"index": 1, "name": "Tesla T4", "compute_capability": "7.5", "free_vram_gib": 8.5, "total_vram_gib": 14.56},
+        ],
+        execution_strategy="single_best_gpu",
+        ram_free_gib=28.0,
+    )
+    assert asym_single["eligible"] is False
+    assert any("INSUFFICIENT_SINGLE_GPU_VRAM" in b for b in asym_single["blockers"])
+    asym_sharded = build_multi_gpu_memory_plan(
+        [
+            {"index": 0, "name": "Tesla T4", "compute_capability": "7.5", "free_vram_gib": 6.5, "total_vram_gib": 14.56},
+            {"index": 1, "name": "Tesla T4", "compute_capability": "7.5", "free_vram_gib": 8.5, "total_vram_gib": 14.56},
+        ],
+        execution_strategy="auto_sharded",
+        ram_free_gib=28.0,
+    )
+    assert asym_sharded["eligible"] is True
+    assert asym_sharded["participating_gpu_ids"] == [0, 1]
+
+    with pytest.raises(ValueError, match="Unsupported execution_strategy"):
+        build_multi_gpu_memory_plan([], execution_strategy="invalid_mode")
 
     # 4. Insufficient aggregate memory (6.0 + 6.0 = 12.0 < 13.5 GiB)
     low_agg = build_multi_gpu_memory_plan(
@@ -283,12 +346,13 @@ def test_multi_gpu_memory_plan_scenarios() -> None:
     assert low_agg["eligible"] is False
     assert any(b.startswith("INSUFFICIENT_VRAM") for b in low_agg["blockers"])
 
-    # 5. Aggregate >= 13.5 GiB (14.0 GiB), usable >= 9.1 (10.0 GiB), BUT insufficient per-GPU placement (< 5.7 GiB PLE module)
+    # 5. Aggregate >= 13.5 GiB (14.0 GiB), usable >= 9.1 (10.0 GiB) under auto_sharded, BUT insufficient per-GPU placement (< 5.7 GiB PLE module)
     bad_per_gpu = build_multi_gpu_memory_plan(
         [
             {"index": 0, "name": "Tesla T4", "compute_capability": "7.5", "free_vram_gib": 7.0, "total_vram_gib": 14.56},
             {"index": 1, "name": "Tesla T4", "compute_capability": "7.5", "free_vram_gib": 7.0, "total_vram_gib": 14.56},
         ],
+        execution_strategy="auto_sharded",
         ram_free_gib=28.0,
     )
     assert bad_per_gpu["eligible"] is False
@@ -504,6 +568,7 @@ def test_run_stage1_gpu_test_mocked_dual_gpu_sharding_and_offload_guard(
         reports_dir=tmp_path / "ok",
         models_cache_dir=tmp_path / "hf_cache",
         allow_download=True,
+        execution_strategy="auto_sharded",
         smoke_target="JAK1",
         smoke_max_new_tokens=32,
         run_all_17=False,
@@ -542,6 +607,7 @@ def test_run_stage1_gpu_test_mocked_dual_gpu_sharding_and_offload_guard(
             reports_dir=tmp_path / "offload",
             models_cache_dir=tmp_path / "hf_cache",
             allow_download=True,
+            execution_strategy="auto_sharded",
             smoke_target="JAK1",
             run_all_17=False,
         )
@@ -637,6 +703,7 @@ def test_model_loader_dual_gpu_max_memory_and_placement_telemetry(
         models_cache_dir=tmp_path / "models",
         apply_t4_fp32_workaround=False,
         verify_finite_logits=False,
+        execution_strategy="auto_sharded",
     )
     assert captured_kw["device_map"] == "auto"
     assert captured_kw["max_memory"][0] == "6195MiB"
@@ -645,3 +712,151 @@ def test_model_loader_dual_gpu_max_memory_and_placement_telemetry(
     assert info["device_placement"]["cuda_devices_used"] == [0, 1]
     assert info["device_placement"]["per_gpu_memory_gib"][0]["allocated_vram_gib"] == pytest.approx(3.2)
     assert info["device_placement"]["per_gpu_memory_gib"][1]["allocated_vram_gib"] == pytest.approx(5.9)
+
+
+def test_device_placement_catches_meta_non_cuda_unexpected_gpu_and_param_fallback() -> None:
+    fake_cuda, _ = _make_fake_cuda(
+        [("Tesla T4", (7, 5), 14.46, 14.56), ("Tesla T4", (7, 5), 14.46, 14.56)],
+        allocated_gib=[0.0, 9.0],
+    )
+    t_mod = SimpleNamespace(cuda=fake_cuda)
+
+    # Meta, mps, bare cuda, and unexpected excluded GPU 0 must all be flagged
+    bad_map_model = SimpleNamespace(
+        hf_device_map={
+            "model.embed_tokens": 1,
+            "model.bad_meta": "meta",
+            "model.bad_mps": "mps",
+            "model.bad_bare": "cuda",
+            "model.wrong_gpu": 0,
+        }
+    )
+    dp_bad = inspect_model_device_placement(bad_map_model, participating_gpu_ids=[1], torch_mod=t_mod)
+    assert sorted(dp_bad["offloaded_to_cpu_or_disk"]) == ["model.bad_bare", "model.bad_meta", "model.bad_mps"]
+    assert dp_bad["unexpected_cuda_devices"] == [0]
+    assert any("unexpected excluded CUDA" in w for w in dp_bad["warnings"])
+
+    # Absent hf_device_map must still flag CPU/meta parameters
+    param_fallback = SimpleNamespace(
+        parameters=lambda: iter([SimpleNamespace(device=torch.device("cpu")), SimpleNamespace(device=torch.device("meta"))])
+    )
+    dp_fb = inspect_model_device_placement(param_fallback, participating_gpu_ids=[1], torch_mod=t_mod)
+    assert dp_fb["hf_device_map_present"] is False
+    assert dp_fb["offloaded_to_cpu_or_disk"] == ["param[0]", "param[1]"]
+
+
+def test_atomic_persistence_resume_quarantine_and_timeout_recovery(tmp_path: Path) -> None:
+    prompts = [
+        json.loads(line)
+        for line in DEFAULT_PROMPTS_OUT.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+    by_target = {r["library_target_symbol"]: r for r in prompts}
+    ordered = [r["library_target_symbol"] for r in sorted(prompts, key=lambda r: int(r["fold_index"]))]
+
+    def _valid_row(sym: str, *, max_new_tokens: int = 512, run_origin: str = "phase27_gate2_full", is_g1: bool = False) -> dict:
+        rec = by_target[sym]
+        return {
+            "fold_index": int(rec["fold_index"]),
+            "library_target_symbol": sym,
+            "resolved_hgnc_symbol": rec["resolved_hgnc_symbol"],
+            "alias_applied": bool(rec["alias_applied"]),
+            "run_origin": run_origin,
+            "is_gate1_smoke": is_g1,
+            "execution_strategy": "single_best_gpu",
+            "condition_used": "CROPseq_NALM6_noNK",
+            "nk_coculture_cells_included": 0,
+            "wrapped_prompt_sha256": rec["wrapped_prompt_sha256"],
+            "source_top_k_sha256": rec["source_top_k_sha256"],
+            "mean_global_top_k_sha256": rec["mean_global_top_k_sha256"],
+            "kg_sentence_sha256": rec["kg_sentence_sha256"],
+            "base_seed": 42,
+            "prompt_seed": 42 + int(rec["fold_index"]),
+            "temperature": 0.7,
+            "max_new_tokens": max_new_tokens,
+            "generated_token_count": 12,
+            "logits_checked": True,
+            "logits_nan_count": 0,
+            "logits_inf_count": 0,
+            "parsed_up_count": 1,
+            "parsed_down_count": 1,
+            "parsed_up_genes": ["PAX5"],
+            "parsed_down_genes": ["MT-CYB"],
+            "cd19_emitted": False,
+            "raw_generated_text": "+PAX5 -MT-CYB",
+            "model_id": rec["model_id"],
+            "model_revision": rec["model_revision"],
+            "b_all_decoder_matched": False,
+        }
+
+    # Working dir guard rejects output dir outside working dir
+    work_dir = tmp_path / "working"
+    out_dir = work_dir / "phase27_cellgemma_outputs"
+    ensure_outputs_under_working_dir(out_dir, work_dir)
+    with pytest.raises(ValueError, match="must reside under working directory"):
+        ensure_outputs_under_working_dir(tmp_path / "outside", work_dir)
+
+    # Save 2 valid checkpoints (JAK1 Gate 1 256 + CASP8 Gate 2 512) + legacy JAK1 smoke file
+    jak1 = _valid_row("JAK1", max_new_tokens=256, run_origin="phase27_gate1_smoke", is_g1=True)
+    casp8 = _valid_row("CASP8")
+    save_target_checkpoint(out_dir, jak1)
+    save_target_checkpoint(out_dir, casp8)
+    (out_dir / "phase26_stage1_jak1_raw_output.jsonl").write_text('{"library_target_symbol":"JAK1"}\n', encoding="utf-8")
+
+    # Save 4 invalid/corrupted targets to verify quarantine recovery
+    bad_json_p = out_dir / "targets" / "01_CHD7.json"
+    bad_json_p.write_text("{corrupt", encoding="utf-8")
+    (out_dir / "targets" / "01_CHD7.json.sha256").write_text("deadbeef  01_CHD7.json\n", encoding="utf-8")
+
+    nk_leak = _valid_row("CMIP")
+    nk_leak["nk_coculture_cells_included"] = 1
+    save_target_checkpoint(out_dir, nk_leak)
+
+    bad_hash = _valid_row("FADD")
+    bad_hash["wrapped_prompt_sha256"] = "0" * 64
+    save_target_checkpoint(out_dir, bad_hash)
+
+    bool_bypass = _valid_row("HMG20A")
+    bool_bypass["logits_nan_count"] = False  # bool must be rejected even though False == 0
+    save_target_checkpoint(out_dir, bool_bypass)
+
+    # Rebuild JSONL, manifest, and atomic ZIP checkpoint
+    jsonl_p = rebuild_outputs_jsonl_atomic(out_dir, {"JAK1": jak1, "CASP8": casp8}, ordered)
+    assert len(jsonl_p.read_text(encoding="utf-8").splitlines()) == 2
+    write_outputs_manifest_atomic(out_dir, status="PARTIAL_CHECKPOINTED_FOR_RESUME")
+    zip_ckpt = work_dir / "phase27_kaggle_cellgemma_outputs.zip"
+    package_outputs_zip_atomic(out_dir, zip_ckpt)
+    assert zip_ckpt.exists() and zip_ckpt.stat().st_size > 0
+
+    # Simulate resuming in a fresh Kaggle working directory from the checkpoint ZIP
+    fresh_out = tmp_path / "fresh_working" / "phase27_cellgemma_outputs"
+    res = load_and_verify_resume_checkpoints(
+        fresh_out,
+        by_target,
+        resume_from_path=zip_ckpt,
+        expected_base_seed=42,
+        expected_temperature=0.7,
+        expected_full_max_new_tokens=512,
+    )
+    assert res["skipped_targets"] == ["CASP8", "JAK1"]
+    assert len(res["quarantined_files"]) == 4
+    q_names = {Path(q["original"]).name for q in res["quarantined_files"]}
+    assert q_names == {"01_CHD7.json", "02_CMIP.json", "03_FADD.json", "04_HMG20A.json"}
+    assert len(list((fresh_out / "quarantine").glob("*.reason.json"))) == 4
+
+    # Check legacy smoke file detection on source dir
+    res_dir = load_and_verify_resume_checkpoints(out_dir, by_target)
+    assert len(res_dir["legacy_smoke_warnings"]) == 1
+    assert "NOT imported" in res_dir["legacy_smoke_warnings"][0]
+
+    # Strict validation rejects b_all_decoder_matched=True and non-gate1 JAK1 at 256 tokens
+    bad_g1 = _valid_row("JAK1", max_new_tokens=256, run_origin="legacy_smoke", is_g1=False)
+    assert any("max_new_tokens" in e for e in validate_stage1_output_row(bad_g1, expected_prompt_rec=by_target["JAK1"], expected_max_new_tokens=512))
+    bad_ball = _valid_row("STAT1")
+    bad_ball["b_all_decoder_matched"] = True
+    assert any("b_all_decoder_matched" in e for e in validate_stage1_output_row(bad_ball, expected_prompt_rec=by_target["STAT1"]))
+
+    # Soft wall-clock session timeout check
+    assert should_stop_for_session_budget(100.0, 1000.0, safety_margin_seconds=300.0, now_monotonic=799.0) is False
+    assert should_stop_for_session_budget(100.0, 1000.0, safety_margin_seconds=300.0, now_monotonic=800.0) is True
+    assert should_stop_for_session_budget(100.0, None, now_monotonic=99999.0) is False

@@ -129,8 +129,8 @@
   "outputs": [
     {
       "path": "src/validation/phase26_stage1_prep.py",
-      "bytes": 62275,
-      "sha256": "462fd402fa007711dbb1ac18243fd26ebf0d7e56436b6757bf7d844f534acdf7"
+      "bytes": 88237,
+      "sha256": "35e3f7c149c80b5ad8727f9c808aa1ef619af7efd0ed0a7abc8c91b5805aa87e"
     },
     {
       "path": "data/processed/phase26/nalm6_noNK_stage1_prompts.jsonl",
@@ -181,6 +181,21 @@
     ],
     "gpu_execution_occurred": false,
     "rebuilt_bundle_bytes": 12888166,
-    "rebuilt_bundle_sha256": "3ff4dff3b63fe40c7d02174357967f8e861a0140113f304eb1a76e6dd262a7ab"
+    "rebuilt_bundle_sha256": "3ff4dff3b63fe40c7d02174357967f8e861a0140113f304eb1a76e6dd262a7ab",
+    "superseded_bundle_by": "reliability_and_single_gpu_upgrade (see phase27_addendum_manifest.json for current bundle SHA-256)"
+  },
+  "reliability_and_single_gpu_upgrade": {
+    "updated_utc": "2026-12-25T07:02:01.936129+00:00",
+    "default_execution_strategy": "single_best_gpu",
+    "optional_fallback_strategy": "auto_sharded",
+    "changes": [
+      "Added single_best_gpu default selecting the single GPU with highest free VRAM and setting all other GPUs to 0MiB.",
+      "Retained auto_sharded as optional fallback and preserved 13.5 GiB threshold, 2.0 GiB/GPU headroom, 9.1 GiB static weights, 5.7 GiB largest module, and 4.0 GiB CPU headroom.",
+      "Hardened inspect_model_device_placement() to flag meta/non-CUDA device labels, unexpected excluded CUDA GPUs, and parameter-fallback offloads.",
+      "Added atomic fsync writes, per-target checkpoints with SHA-256 sidecars, quarantine recovery, strict prompt-hash/provenance resume, periodic atomic ZIP checkpoints, and soft wall-clock cutoff.",
+      "Kept legacy standalone phase26_stage1_jak1_raw_output.jsonl smoke outputs strictly distinct from Phase 27 17-target execution records."
+    ],
+    "kaggle_jak1_smoke_note": "User reported completed Kaggle T4 x2 JAK1 smoke test (256 tokens, 64 UP, 62 DOWN, 10.41 GiB peak VRAM on GPU 1, multi_gpu_sharding=False); raw smoke JSON is external to this repo.",
+    "phase27_all_17_executed": false
   }
 }

@@ -307,6 +307,7 @@ def load_cellgemma_stage1_model(
     explicit_snapshot_download: bool = False,
     apply_t4_fp32_workaround: bool | None = None,
     verify_finite_logits: bool = True,
+    execution_strategy: str = "single_best_gpu",
 ) -> tuple[Any, Any, dict[str, Any]]:
     """Lazily load google/cellgemma-e4b ONLY when hardware, transformers>=5.18, and permission checks pass."""
     if not allow_download:
@@ -355,21 +356,35 @@ def load_cellgemma_stage1_model(
         est_static = ESTIMATED_4BIT_STATIC_WEIGHTS_GIB if use_4bit else 15.5
         memory_plan = build_multi_gpu_memory_plan(
             cuda_devices,
+            execution_strategy=execution_strategy,
             ram_free_gib=hw.get("system_ram_available_gb"),
             estimated_static_weights_gib=est_static,
             estimated_largest_module_gib=ESTIMATED_LARGEST_SINGLE_MODULE_GIB,
         )
         if not memory_plan["eligible"]:
             raise RuntimeError(
-                f"Multi-GPU placement preflight blocked CellGemma model loading: {memory_plan['blockers']}"
+                f"GPU placement preflight blocked CellGemma model loading ({execution_strategy}): {memory_plan['blockers']}"
             )
         participating_gpu_ids = list(memory_plan["participating_gpu_ids"])
         max_memory = dict(memory_plan["max_memory"])
         dev_map: Any = "auto"
+        # Evaluate Turing workaround against participating GPU(s) (handles heterogeneous hosts).
+        if apply_t4_fp32_workaround is None:
+            part_ccs = []
+            for d in cuda_devices:
+                if int(d["index"]) in participating_gpu_ids:
+                    try:
+                        part_ccs.append(float(d["compute_capability"]))
+                    except (TypeError, ValueError):
+                        pass
+            if part_ccs:
+                should_apply_fp32_workaround = bool(
+                    use_4bit and compute_dtype == torch.float16 and any(0.0 < cc < 8.0 for cc in part_ccs)
+                )
     else:
         dev_map = {"": 0} if gpu_count == 1 else "auto"
     cfg_fingerprint = (
-        f"{MODEL_ID}@{model_revision}|4bit={use_4bit}|dtype={compute_dtype}|"
+        f"{MODEL_ID}@{model_revision}|4bit={use_4bit}|dtype={compute_dtype}|strategy={execution_strategy}|"
         f"fp32_wa={should_apply_fp32_workaround}|gpus={gpu_count}|part={participating_gpu_ids}|host={hw.get('gpu_name')}"
     )
 
@@ -527,6 +542,7 @@ def load_cellgemma_stage1_model(
         "model_revision": model_revision,
         "precision": precision,
         "device_map": dev_map,
+        "execution_strategy": execution_strategy,
         "max_memory_requested": max_memory,
         "memory_plan": memory_plan,
         "device_placement": device_placement,

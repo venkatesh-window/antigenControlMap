@@ -15,10 +15,12 @@ import gc
 import hashlib
 import json
 import math
+import os
 import platform
 import shutil
 import sys
 import time
+import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -80,6 +82,9 @@ ESTIMATED_4BIT_STATIC_WEIGHTS_GIB = 9.1
 ESTIMATED_LARGEST_SINGLE_MODULE_GIB = 5.7
 DIAGNOSTIC_LOGITS_TO_KEEP = 8
 MIN_FREE_DISK_GIB = 18.0
+MIN_FREE_VRAM_PER_STEP_GIB = 2.0
+VALID_EXECUTION_STRATEGIES: tuple[str, ...] = ("single_best_gpu", "auto_sharded")
+DEFAULT_EXECUTION_STRATEGY = "single_best_gpu"
 DEFAULT_SMOKE_TARGET = "JAK1"
 
 
@@ -481,9 +486,14 @@ def query_cuda_devices(torch_mod: Any | None = None) -> list[dict[str, Any]]:
     return devices
 
 
+def _is_int_not_bool(val: Any) -> bool:
+    return isinstance(val, int) and not isinstance(val, bool)
+
+
 def build_multi_gpu_memory_plan(
     gpu_devices: list[dict[str, Any]],
     *,
+    execution_strategy: str = DEFAULT_EXECUTION_STRATEGY,
     ram_free_gib: float | None = None,
     min_free_vram_gib: float = MIN_FREE_VRAM_GIB,
     gpu_activation_headroom_gib: float = GPU_ACTIVATION_HEADROOM_GIB,
@@ -493,20 +503,31 @@ def build_multi_gpu_memory_plan(
     estimated_largest_module_gib: float = ESTIMATED_LARGEST_SINGLE_MODULE_GIB,
     balance_multi_gpu: bool = True,
 ) -> dict[str, Any]:
-    """Compute safe aggregate eligibility and per-device Accelerate max_memory budgets.
+    """Compute safe aggregate/per-device eligibility and Accelerate max_memory budgets.
 
-    Preserves the 13.5 GiB aggregate free VRAM threshold while enforcing:
+    Supported strategies:
+      - ``single_best_gpu`` (default): select the single CUDA GPU with the highest free VRAM,
+        assign ``"0MiB"`` to every other GPU, and verify the single GPU meets all safety floors.
+      - ``auto_sharded`` (optional fallback): allow balanced multi-GPU sharding across all
+        healthy GPUs that retain usable capacity above ``min_usable_gpu_gib`` after headroom.
+
+    Preserves the 13.5 GiB free VRAM threshold while enforcing:
       1. Per-GPU activation headroom reservation (never allocates all free VRAM to weights).
       2. Aggregate usable weight budget >= estimated static model footprint.
       3. Max single-GPU usable capacity >= largest indivisible unquantized module (PLE table).
       4. CPU RAM headroom reservation (never allows unbounded CPU offload).
     """
+    if execution_strategy not in VALID_EXECUTION_STRATEGIES:
+        raise ValueError(
+            f"Unsupported execution_strategy={execution_strategy!r}; expected one of {VALID_EXECUTION_STRATEGIES}."
+        )
     blockers: list[str] = []
     warnings: list[str] = []
 
     if not gpu_devices:
         return {
             "eligible": False,
+            "execution_strategy": execution_strategy,
             "device_map": None,
             "max_memory": {},
             "gpu_count": 0,
@@ -537,28 +558,54 @@ def build_multi_gpu_memory_plan(
     aggregate_free = round(sum(float(d["free_vram_gib"]) for d in gpu_devices), 2)
     aggregate_total = round(sum(float(d["total_vram_gib"]) for d in gpu_devices), 2)
 
+    free_by_id: dict[int, float] = {}
     usable_by_id: dict[int, float] = {}
-    participating_ids: list[int] = []
-    excluded_ids: list[int] = []
     for d in gpu_devices:
         idx = int(d["index"])
         free_g = float(d["free_vram_gib"])
-        usable_g = round(max(0.0, free_g - float(gpu_activation_headroom_gib)), 2)
-        usable_by_id[idx] = usable_g
-        if usable_g >= float(min_usable_gpu_gib):
-            participating_ids.append(idx)
-        else:
-            excluded_ids.append(idx)
+        free_by_id[idx] = free_g
+        usable_by_id[idx] = round(max(0.0, free_g - float(gpu_activation_headroom_gib)), 2)
 
     raw_usable_all = round(sum(usable_by_id.values()), 2)
+
+    participating_ids: list[int] = []
+    excluded_ids: list[int] = []
+    if execution_strategy == "single_best_gpu":
+        # Choose the single GPU with maximum free VRAM (tie-break highest index so clean T4 x2 picks GPU 1).
+        best_id = max(free_by_id.keys(), key=lambda idx: (free_by_id[idx], idx))
+        for d in gpu_devices:
+            idx = int(d["index"])
+            if idx == best_id and usable_by_id[idx] >= float(min_usable_gpu_gib):
+                participating_ids.append(idx)
+            else:
+                excluded_ids.append(idx)
+        if aggregate_free < float(min_free_vram_gib):
+            blockers.append(
+                f"INSUFFICIENT_VRAM ({aggregate_free} GiB aggregate free across {len(gpu_devices)} GPU(s) "
+                f"< {min_free_vram_gib} GiB required)"
+            )
+        if free_by_id[best_id] < float(min_free_vram_gib):
+            blockers.append(
+                f"INSUFFICIENT_SINGLE_GPU_VRAM (best GPU {best_id} has {free_by_id[best_id]} GiB free "
+                f"< {min_free_vram_gib} GiB required for single_best_gpu; "
+                "consider execution_strategy='auto_sharded' if aggregate VRAM suffices)"
+            )
+    else:
+        for d in gpu_devices:
+            idx = int(d["index"])
+            if usable_by_id[idx] >= float(min_usable_gpu_gib):
+                participating_ids.append(idx)
+            else:
+                excluded_ids.append(idx)
+        if aggregate_free < float(min_free_vram_gib):
+            blockers.append(
+                f"INSUFFICIENT_VRAM ({aggregate_free} GiB aggregate free across {len(gpu_devices)} GPU(s) "
+                f"< {min_free_vram_gib} GiB required)"
+            )
+
     usable_participating = round(sum(usable_by_id[i] for i in participating_ids), 2)
     max_single_usable = round(max((usable_by_id[i] for i in participating_ids), default=0.0), 2)
 
-    if aggregate_free < float(min_free_vram_gib):
-        blockers.append(
-            f"INSUFFICIENT_VRAM ({aggregate_free} GiB aggregate free across {len(gpu_devices)} GPU(s) "
-            f"< {min_free_vram_gib} GiB required)"
-        )
     if usable_participating < float(estimated_static_weights_gib):
         blockers.append(
             f"INSUFFICIENT_USABLE_VRAM_AFTER_HEADROOM ({usable_participating} GiB usable across "
@@ -588,10 +635,16 @@ def build_multi_gpu_memory_plan(
             )
 
     if excluded_ids:
-        warnings.append(
-            f"Excluded congested GPU(s) {excluded_ids} from max_memory (< {min_usable_gpu_gib} GiB usable "
-            f"after {gpu_activation_headroom_gib} GiB activation headroom); assigned 0MiB."
-        )
+        if execution_strategy == "single_best_gpu":
+            warnings.append(
+                f"single_best_gpu excluded GPU(s) {excluded_ids} from placement (assigned 0MiB) "
+                f"to isolate execution on GPU(s) {participating_ids}."
+            )
+        else:
+            warnings.append(
+                f"Excluded congested GPU(s) {excluded_ids} from max_memory (< {min_usable_gpu_gib} GiB usable "
+                f"after {gpu_activation_headroom_gib} GiB activation headroom); assigned 0MiB."
+            )
 
     cpu_budget_gib: float | None = None
     if ram_free_gib is not None:
@@ -602,7 +655,7 @@ def build_multi_gpu_memory_plan(
                 f"leaves {cpu_budget_gib} GiB CPU budget; 4-bit CPU offload is disallowed)."
             )
 
-    # Pick anchor GPU with largest usable headroom (tie-break highest index so GPU 1 anchors clean T4 x2).
+    # Pick anchor GPU with largest usable headroom (tie-break highest index so clean T4 x2 picks GPU 1).
     anchor_gpu_id: int | None = None
     max_memory: dict[int | str, str] = {}
     planned_gib_by_id: dict[int, float] = {}
@@ -614,7 +667,7 @@ def build_multi_gpu_memory_plan(
 
     if participating_ids:
         anchor_gpu_id = max(participating_ids, key=lambda idx: (usable_by_id[idx], idx))
-        if len(participating_ids) >= 2 and balance_multi_gpu:
+        if execution_strategy == "auto_sharded" and len(participating_ids) >= 2 and balance_multi_gpu:
             # Cap non-anchor participating GPUs so Accelerate shards across GPUs instead of greedily
             # filling GPU 0 with 100% of the 9.07 GiB model when two healthy GPUs are present.
             fair_cap = round(
@@ -655,6 +708,7 @@ def build_multi_gpu_memory_plan(
 
     return {
         "eligible": len(blockers) == 0,
+        "execution_strategy": execution_strategy,
         "device_map": "auto",
         "max_memory": max_memory,
         "gpu_count": len(gpu_devices),
@@ -730,32 +784,37 @@ def inspect_model_device_placement(
     hf_map = getattr(model, "hf_device_map", None)
     module_counts: dict[str, int] = {}
     offloaded: list[str] = []
+    unsupported: list[str] = []
     cuda_ids_from_map: set[int] = set()
     hf_map_present = isinstance(hf_map, dict) and len(hf_map) > 0
+
+    def _classify_label(name: str, lbl: str) -> None:
+        module_counts[lbl] = module_counts.get(lbl, 0) + 1
+        if lbl.startswith("cuda:"):
+            suffix = lbl.split(":", 1)[1]
+            if suffix.isdigit():
+                cuda_ids_from_map.add(int(suffix))
+            else:
+                unsupported.append(f"{name}:{lbl}")
+                offloaded.append(str(name))
+        else:
+            unsupported.append(f"{name}:{lbl}")
+            offloaded.append(str(name))
 
     if hf_map_present:
         for mod_name, raw_dev in hf_map.items():
             lbl = _normalize_device_label(raw_dev)
-            module_counts[lbl] = module_counts.get(lbl, 0) + 1
-            if lbl.startswith("cuda:"):
-                try:
-                    cuda_ids_from_map.add(int(lbl.split(":", 1)[1]))
-                except ValueError:
-                    pass
-            elif lbl in {"cpu", "disk"} or "cpu" in lbl or "disk" in lbl:
-                offloaded.append(str(mod_name))
+            _classify_label(str(mod_name), lbl)
     else:
         params_fn = getattr(model, "parameters", None)
         if callable(params_fn):
             try:
-                for p in params_fn():
+                for p_idx, p in enumerate(params_fn()):
                     dev = getattr(p, "device", None)
                     if dev is None:
                         continue
-                    lbl = str(dev)
-                    module_counts[lbl] = module_counts.get(lbl, 0) + 1
-                    if dev.type == "cuda" and dev.index is not None:
-                        cuda_ids_from_map.add(int(dev.index))
+                    lbl = str(dev).strip().lower()
+                    _classify_label(f"param[{p_idx}]", lbl)
             except Exception:
                 pass
 
@@ -802,6 +861,14 @@ def inspect_model_device_placement(
         else None
     )
     warnings: list[str] = []
+    unexpected_cuda_devices: list[int] = []
+    if participating_gpu_ids:
+        unexpected_cuda_devices = sorted(set(cuda_devices_used) - set(participating_gpu_ids))
+        if unexpected_cuda_devices:
+            warnings.append(
+                f"Model placed module(s) on unexpected excluded CUDA device(s) {unexpected_cuda_devices} "
+                f"(expected only {participating_gpu_ids})."
+            )
     if participating_gpu_ids and len(participating_gpu_ids) >= 2 and not multi_gpu_active:
         warnings.append(
             f"Expected multi-GPU sharding across {participating_gpu_ids}, but hf_device_map placed modules "
@@ -809,17 +876,19 @@ def inspect_model_device_placement(
         )
     if offloaded:
         warnings.append(
-            f"{len(offloaded)} module(s) offloaded to CPU/disk: {offloaded[:5]}"
+            f"{len(offloaded)} module(s) placed on unsupported non-CUDA device(s) (cpu/disk/meta/other): {unsupported[:5]}"
         )
 
     return {
         "hf_device_map_present": hf_map_present,
         "module_count_by_device": module_counts,
         "cuda_devices_used": cuda_devices_used,
+        "unexpected_cuda_devices": unexpected_cuda_devices,
         "multi_gpu_sharding_active": multi_gpu_active,
         "participating_gpu_ids_expected": list(participating_gpu_ids) if participating_gpu_ids else [],
         "used_all_participating_gpus": used_all_part,
         "offloaded_to_cpu_or_disk": offloaded,
+        "unsupported_device_placements": unsupported,
         "per_gpu_memory_gib": per_gpu_mem,
         "aggregate_allocated_vram_gib": round(agg_alloc, 2) if n_gpus > 0 else None,
         "aggregate_reserved_vram_gib": round(agg_reserved, 2) if n_gpus > 0 else None,
@@ -914,6 +983,7 @@ def release_gpu_temporaries(*objs: Any, torch_mod: Any | None = None) -> None:
 def inspect_runtime_preflight(
     models_cache_dir: Path | None = None,
     *,
+    execution_strategy: str = DEFAULT_EXECUTION_STRATEGY,
     min_free_vram_gib: float = MIN_FREE_VRAM_GIB,
     gpu_activation_headroom_gib: float = GPU_ACTIVATION_HEADROOM_GIB,
     cpu_ram_headroom_gib: float = CPU_RAM_HEADROOM_GIB,
@@ -959,6 +1029,7 @@ def inspect_runtime_preflight(
                 gpu0_total_vram_gib = gpu_devices[0]["total_vram_gib"]
             memory_plan = build_multi_gpu_memory_plan(
                 gpu_devices,
+                execution_strategy=execution_strategy,
                 ram_free_gib=ram_free_gib,
                 min_free_vram_gib=min_free_vram_gib,
                 gpu_activation_headroom_gib=gpu_activation_headroom_gib,
@@ -1039,6 +1110,7 @@ def inspect_runtime_preflight(
         "disk_check_path": str(check_path),
         "disk_free_gib": disk_free_gib,
         "disk_total_gib": disk_total_gib,
+        "execution_strategy": execution_strategy,
         "memory_plan": memory_plan,
         "eligible_for_stage1_4bit": len(blockers) == 0,
         "blockers": blockers,
@@ -1098,6 +1170,500 @@ def _apply_t4_sm75_fp32_compat_patch(model: Any) -> dict[str, Any]:
     }
 
 
+def atomic_write_text(path: Path, text: str) -> None:
+    """Atomically write UTF-8 text via temp file + flush + fsync + os.replace."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = path.with_name(f".{path.name}.tmp.{os.getpid()}")
+    try:
+        with tmp_path.open("w", encoding="utf-8", newline="\n") as fh:
+            fh.write(text)
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp_path, path)
+    finally:
+        if tmp_path.exists():
+            try:
+                tmp_path.unlink()
+            except OSError:
+                pass
+
+
+def atomic_write_json(path: Path, payload: dict[str, Any]) -> None:
+    """Atomically serialize a JSON dict with deterministic formatting."""
+    atomic_write_text(path, json.dumps(payload, indent=2, ensure_ascii=True) + "\n")
+
+
+def append_fsync_line(path: Path, line: str) -> None:
+    """Append one UTF-8 line with immediate flush and fsync for crash durability."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8", newline="\n") as fh:
+        fh.write(line.rstrip("\n") + "\n")
+        fh.flush()
+        os.fsync(fh.fileno())
+
+
+def ensure_outputs_under_working_dir(out_dir: Path, working_dir: Path) -> Path:
+    """Ensure persistent outputs reside strictly inside ``working_dir`` (never exclusively /tmp)."""
+    out_resolved = out_dir.resolve()
+    work_resolved = working_dir.resolve()
+    if not out_resolved.is_relative_to(work_resolved):
+        raise ValueError(
+            f"Output directory {out_resolved} must reside under working directory {work_resolved}."
+        )
+    work_norm = str(work_resolved).replace("\\", "/")
+    if work_norm == "/kaggle/working":
+        out_norm = str(out_resolved).replace("\\", "/")
+        if out_norm.startswith("/kaggle/tmp") or out_norm.startswith("/tmp/"):
+            raise ValueError(f"Refusing ephemeral output path {out_norm}; save under /kaggle/working.")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    return out_dir
+
+
+def target_checkpoint_filename(fold_index: int, library_target_symbol: str) -> str:
+    """Return canonical per-target checkpoint filename (e.g., ``06_JAK1.json``)."""
+    sym = str(library_target_symbol).strip().upper()
+    return f"{int(fold_index):02d}_{sym}.json"
+
+
+def should_stop_for_session_budget(
+    session_start_monotonic: float,
+    max_session_seconds: float | None,
+    *,
+    safety_margin_seconds: float = 300.0,
+    now_monotonic: float | None = None,
+) -> bool:
+    """Return True when remaining session wall-clock budget drops below ``safety_margin_seconds``."""
+    if max_session_seconds is None or max_session_seconds <= 0:
+        return False
+    now_val = time.monotonic() if now_monotonic is None else float(now_monotonic)
+    elapsed = max(0.0, now_val - float(session_start_monotonic))
+    return elapsed >= max(0.0, float(max_session_seconds) - float(safety_margin_seconds))
+
+
+def validate_stage1_output_row(
+    row: Any,
+    *,
+    expected_prompt_rec: dict[str, Any] | None = None,
+    expected_model_id: str = MODEL_ID,
+    expected_revision: str = DEFAULT_MODEL_REVISION,
+    expected_base_seed: int | None = None,
+    expected_temperature: float | None = None,
+    expected_max_new_tokens: int | None = None,
+    smoke_target: str = DEFAULT_SMOKE_TARGET,
+    smoke_max_new_tokens: int = 256,
+    allow_gate1_smoke_256: bool = True,
+) -> list[str]:
+    """Strictly validate one Stage 1 output record (fail-closed on missing or mismatched metadata)."""
+    errs: list[str] = []
+    if not isinstance(row, dict):
+        return ["Record is not a JSON object."]
+
+    sym = str(row.get("library_target_symbol") or "").strip().upper()
+    if not sym:
+        errs.append("Missing library_target_symbol.")
+
+    if row.get("model_id") != expected_model_id:
+        errs.append(f"Unexpected model_id={row.get('model_id')!r} (expected {expected_model_id!r}).")
+    if row.get("model_revision") != expected_revision:
+        errs.append(f"Unexpected model_revision={row.get('model_revision')!r} (expected {expected_revision!r}).")
+
+    if row.get("condition_used") != "CROPseq_NALM6_noNK":
+        errs.append(f"Invalid condition_used={row.get('condition_used')!r}.")
+    nk_val = row.get("nk_coculture_cells_included")
+    if not _is_int_not_bool(nk_val) or int(nk_val) != 0:
+        errs.append(f"NK contamination or missing field: nk_coculture_cells_included={nk_val!r}.")
+
+    if row.get("b_all_decoder_matched") is not False:
+        errs.append(f"b_all_decoder_matched must be False, got {row.get('b_all_decoder_matched')!r}.")
+
+    if row.get("logits_checked") is not True:
+        errs.append(f"logits_checked must be True, got {row.get('logits_checked')!r}.")
+    nan_c = row.get("logits_nan_count")
+    inf_c = row.get("logits_inf_count")
+    if not _is_int_not_bool(nan_c) or nan_c != 0 or not _is_int_not_bool(inf_c) or inf_c != 0:
+        errs.append(f"Non-finite or invalid logits counters: nan={nan_c!r}, inf={inf_c!r}.")
+
+    gen_c = row.get("generated_token_count")
+    if not _is_int_not_bool(gen_c) or gen_c <= 0:
+        errs.append(f"Invalid generated_token_count={gen_c!r}.")
+    raw_txt = row.get("raw_generated_text")
+    if not isinstance(raw_txt, str) or not raw_txt.strip():
+        errs.append("Empty or non-string raw_generated_text.")
+
+    for ck, gk in (("parsed_up_count", "parsed_up_genes"), ("parsed_down_count", "parsed_down_genes")):
+        cv = row.get(ck)
+        if not _is_int_not_bool(cv) or cv < 0:
+            errs.append(f"Invalid {ck}={cv!r}.")
+        elif gk in row:
+            gv = row.get(gk)
+            if not isinstance(gv, list) or len(gv) != cv:
+                errs.append(f"{gk} length mismatch against {ck}={cv}.")
+
+    if not row.get("wrapped_prompt_sha256"):
+        errs.append("Missing wrapped_prompt_sha256 provenance.")
+
+    if expected_prompt_rec is not None:
+        exp_sym = str(expected_prompt_rec["library_target_symbol"]).strip().upper()
+        if sym != exp_sym:
+            errs.append(f"library_target_symbol mismatch: got {sym!r}, expected {exp_sym!r}.")
+        exp_fold = int(expected_prompt_rec["fold_index"])
+        got_fold = row.get("fold_index")
+        if not _is_int_not_bool(got_fold) or got_fold != exp_fold:
+            errs.append(f"fold_index mismatch: got {got_fold!r}, expected {exp_fold}.")
+        if row.get("resolved_hgnc_symbol") != expected_prompt_rec["resolved_hgnc_symbol"]:
+            errs.append(
+                f"resolved_hgnc_symbol mismatch: got {row.get('resolved_hgnc_symbol')!r}, "
+                f"expected {expected_prompt_rec['resolved_hgnc_symbol']!r}."
+            )
+        for hkey in (
+            "wrapped_prompt_sha256",
+            "source_top_k_sha256",
+            "mean_global_top_k_sha256",
+            "kg_sentence_sha256",
+        ):
+            exp_h = expected_prompt_rec.get(hkey)
+            if exp_h is not None and row.get(hkey) != exp_h:
+                errs.append(f"Prompt hash mismatch on {hkey}.")
+        if expected_base_seed is not None:
+            bs = row.get("base_seed")
+            ps = row.get("prompt_seed")
+            if not _is_int_not_bool(bs) or bs != int(expected_base_seed):
+                errs.append(f"base_seed mismatch: got {bs!r}, expected {expected_base_seed}.")
+            if not _is_int_not_bool(ps) or ps != int(expected_base_seed) + exp_fold:
+                errs.append(f"prompt_seed mismatch: got {ps!r}, expected {int(expected_base_seed) + exp_fold}.")
+
+    if expected_temperature is not None:
+        got_t = row.get("temperature")
+        if not isinstance(got_t, (int, float)) or isinstance(got_t, bool) or not math.isclose(
+            float(got_t), float(expected_temperature), rel_tol=0.0, abs_tol=1e-9
+        ):
+            errs.append(f"temperature mismatch: got {got_t!r}, expected {expected_temperature}.")
+
+    if expected_max_new_tokens is not None:
+        got_mt = row.get("max_new_tokens")
+        is_allowed_g1 = (
+            allow_gate1_smoke_256
+            and sym == smoke_target.strip().upper()
+            and row.get("run_origin") == "phase27_gate1_smoke"
+            and row.get("is_gate1_smoke") is True
+            and _is_int_not_bool(got_mt)
+            and got_mt == int(smoke_max_new_tokens)
+        )
+        if not is_allowed_g1 and (not _is_int_not_bool(got_mt) or got_mt != int(expected_max_new_tokens)):
+            errs.append(
+                f"max_new_tokens mismatch: got {got_mt!r}, expected {expected_max_new_tokens} "
+                f"(origin={row.get('run_origin')!r})."
+            )
+
+    return errs
+
+
+def save_target_checkpoint(out_dir: Path, row: dict[str, Any]) -> dict[str, Any]:
+    """Atomically persist one target result JSON and its SHA-256 sidecar under ``out_dir/targets/``."""
+    targets_dir = out_dir / "targets"
+    fname = target_checkpoint_filename(int(row["fold_index"]), str(row["library_target_symbol"]))
+    tpath = targets_dir / fname
+    payload = json.dumps(row, indent=2, ensure_ascii=True) + "\n"
+    atomic_write_text(tpath, payload)
+    digest = sha256_file(tpath)
+    sidecar = targets_dir / f"{fname}.sha256"
+    atomic_write_text(sidecar, f"{digest}  {fname}\n")
+    return {
+        "path": tpath.relative_to(out_dir).as_posix(),
+        "bytes": tpath.stat().st_size,
+        "sha256": digest,
+        "sidecar_path": sidecar.relative_to(out_dir).as_posix(),
+    }
+
+
+def quarantine_invalid_target_file(out_dir: Path, target_file: Path, reasons: list[str]) -> Path:
+    """Move an invalid, corrupt, or mismatched checkpoint into ``out_dir/quarantine/`` with reason JSON."""
+    qdir = out_dir / "quarantine"
+    qdir.mkdir(parents=True, exist_ok=True)
+    ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    dest = qdir / f"{target_file.name}.invalid.{ts}"
+    counter = 1
+    while dest.exists():
+        dest = qdir / f"{target_file.name}.invalid.{ts}_{counter}"
+        counter += 1
+    shutil.move(str(target_file), str(dest))
+    sidecar = target_file.with_name(f"{target_file.name}.sha256")
+    if sidecar.exists():
+        shutil.move(str(sidecar), str(qdir / f"{dest.name}.sha256"))
+    atomic_write_json(
+        qdir / f"{dest.name}.reason.json",
+        {
+            "quarantined_utc": datetime.now(timezone.utc).isoformat(),
+            "original_name": target_file.name,
+            "quarantined_file": dest.name,
+            "reasons": reasons,
+        },
+    )
+    return dest
+
+
+def _stage_resume_source(out_dir: Path, resume_from_path: Path) -> dict[str, dict[str, Any]]:
+    """Copy verified checkpoint files from a prior dir or ZIP into ``out_dir`` without overwriting live files."""
+    manifest_hashes: dict[str, dict[str, Any]] = {}
+    targets_dir = out_dir / "targets"
+    targets_dir.mkdir(parents=True, exist_ok=True)
+    src = resume_from_path.resolve()
+    if not src.exists():
+        raise FileNotFoundError(f"Resume source not found: {src}")
+
+    if src.is_file() and src.suffix.lower() == ".zip":
+        with zipfile.ZipFile(src, "r") as zf:
+            bad = zf.testzip()
+            if bad is not None:
+                raise RuntimeError(f"Corrupt resume ZIP member: {bad}")
+            names = zf.namelist()
+            if "phase27_outputs_manifest.json" in names:
+                mobj = json.loads(zf.read("phase27_outputs_manifest.json").decode("utf-8"))
+                for item in mobj.get("files", []):
+                    if isinstance(item, dict) and item.get("path") and item.get("sha256"):
+                        manifest_hashes[str(item["path"])] = item
+            for name in names:
+                if ".." in Path(name).parts or name.startswith(("/", "\\")):
+                    raise ValueError(f"Unsafe path in resume ZIP: {name!r}")
+                if name.startswith("targets/") and (name.endswith(".json") or name.endswith(".sha256")):
+                    dest = out_dir / name
+                    if not dest.exists():
+                        dest.parent.mkdir(parents=True, exist_ok=True)
+                        raw = zf.read(name)
+                        tmp = dest.with_name(f".{dest.name}.tmp.{os.getpid()}")
+                        with tmp.open("wb") as fh:
+                            fh.write(raw)
+                            fh.flush()
+                            os.fsync(fh.fileno())
+                        os.replace(tmp, dest)
+    elif src.is_dir():
+        if src == out_dir.resolve():
+            mpath = out_dir / "phase27_outputs_manifest.json"
+            if mpath.exists():
+                mobj = json.loads(mpath.read_text(encoding="utf-8"))
+                for item in mobj.get("files", []):
+                    if isinstance(item, dict) and item.get("path") and item.get("sha256"):
+                        manifest_hashes[str(item["path"])] = item
+            return manifest_hashes
+        mpath = src / "phase27_outputs_manifest.json"
+        if mpath.exists():
+            mobj = json.loads(mpath.read_text(encoding="utf-8"))
+            for item in mobj.get("files", []):
+                if isinstance(item, dict) and item.get("path") and item.get("sha256"):
+                    manifest_hashes[str(item["path"])] = item
+        src_targets = src / "targets"
+        if src_targets.exists():
+            for fp in sorted(src_targets.iterdir()):
+                if fp.is_file() and (fp.suffix in {".json", ".sha256"}):
+                    dest = targets_dir / fp.name
+                    if not dest.exists():
+                        shutil.copy2(str(fp), str(dest))
+    else:
+        raise ValueError(f"Unsupported resume source (expected dir or .zip): {src}")
+    return manifest_hashes
+
+
+def load_and_verify_resume_checkpoints(
+    out_dir: Path,
+    prompt_records_by_target: dict[str, dict[str, Any]],
+    *,
+    resume_from_path: Path | None = None,
+    expected_model_id: str = MODEL_ID,
+    expected_revision: str = DEFAULT_MODEL_REVISION,
+    expected_base_seed: int = 42,
+    expected_temperature: float = 0.7,
+    expected_full_max_new_tokens: int = 512,
+    smoke_target: str = DEFAULT_SMOKE_TARGET,
+    smoke_max_new_tokens: int = 256,
+    allow_gate1_smoke_256: bool = True,
+) -> dict[str, Any]:
+    """Load, hash-verify, and validate cached target checkpoints; quarantine invalid files.
+
+    Explicitly ignores and flags any standalone legacy ``phase26_stage1_jak1_raw_output.jsonl``
+    smoke output so it is never silently mixed into Phase 27 17-target execution records.
+    """
+    targets_dir = out_dir / "targets"
+    targets_dir.mkdir(parents=True, exist_ok=True)
+    manifest_hashes: dict[str, dict[str, Any]] = {}
+    if resume_from_path is not None:
+        manifest_hashes = _stage_resume_source(out_dir, resume_from_path)
+    else:
+        local_manifest = out_dir / "phase27_outputs_manifest.json"
+        if local_manifest.exists():
+            try:
+                mobj = json.loads(local_manifest.read_text(encoding="utf-8"))
+                for item in mobj.get("files", []):
+                    if isinstance(item, dict) and item.get("path") and item.get("sha256"):
+                        manifest_hashes[str(item["path"])] = item
+            except Exception as exc:
+                manifest_hashes = {}
+                _ = exc
+
+    legacy_smoke_warnings: list[str] = []
+    for search_root in (out_dir, resume_from_path if (resume_from_path and resume_from_path.is_dir()) else None):
+        if search_root is None:
+            continue
+        for leg in sorted(search_root.rglob("phase26_stage1_jak1_raw_output.jsonl")):
+            legacy_smoke_warnings.append(
+                f"Detected legacy standalone JAK1 smoke file ({leg}); preserved as separate smoke "
+                "artifact and NOT imported as a Phase 27 17-target resume checkpoint."
+            )
+
+    verified_by_target: dict[str, dict[str, Any]] = {}
+    quarantined: list[dict[str, Any]] = []
+
+    for tfile in sorted(targets_dir.glob("*.json")):
+        reasons: list[str] = []
+        rel_key = tfile.relative_to(out_dir).as_posix()
+        actual_sha = sha256_file(tfile)
+        sidecar = tfile.with_name(f"{tfile.name}.sha256")
+        if sidecar.exists():
+            sc_tok = sidecar.read_text(encoding="utf-8").strip().split()
+            exp_sc_sha = sc_tok[0] if sc_tok else ""
+            if actual_sha != exp_sc_sha:
+                reasons.append(f"Sidecar SHA-256 mismatch (expected {exp_sc_sha[:16]}, got {actual_sha[:16]}).")
+        else:
+            reasons.append("Missing SHA-256 sidecar file.")
+
+        if rel_key in manifest_hashes:
+            exp_m_sha = str(manifest_hashes[rel_key].get("sha256") or "")
+            if actual_sha != exp_m_sha:
+                reasons.append(f"Manifest SHA-256 mismatch (expected {exp_m_sha[:16]}, got {actual_sha[:16]}).")
+
+        row: dict[str, Any] | None = None
+        if not reasons:
+            try:
+                loaded = json.loads(tfile.read_text(encoding="utf-8"))
+                if not isinstance(loaded, dict):
+                    reasons.append("Checkpoint JSON is not an object.")
+                else:
+                    row = loaded
+            except json.JSONDecodeError as exc:
+                reasons.append(f"Corrupt checkpoint JSON: {exc}")
+
+        sym = ""
+        if row is not None:
+            sym = str(row.get("library_target_symbol") or "").strip().upper()
+            prec = prompt_records_by_target.get(sym)
+            if prec is None:
+                reasons.append(f"Unknown target symbol {sym!r} not present in current prompts.")
+            else:
+                expected_fname = target_checkpoint_filename(int(prec["fold_index"]), sym)
+                if tfile.name != expected_fname:
+                    reasons.append(f"Filename mismatch: got {tfile.name!r}, expected {expected_fname!r}.")
+                reasons.extend(
+                    validate_stage1_output_row(
+                        row,
+                        expected_prompt_rec=prec,
+                        expected_model_id=expected_model_id,
+                        expected_revision=expected_revision,
+                        expected_base_seed=expected_base_seed,
+                        expected_temperature=expected_temperature,
+                        expected_max_new_tokens=expected_full_max_new_tokens,
+                        smoke_target=smoke_target,
+                        smoke_max_new_tokens=smoke_max_new_tokens,
+                        allow_gate1_smoke_256=allow_gate1_smoke_256,
+                    )
+                )
+            if sym in verified_by_target:
+                reasons.append(f"Duplicate verified checkpoint for target {sym!r}.")
+
+        if reasons:
+            qdest = quarantine_invalid_target_file(out_dir, tfile, reasons)
+            quarantined.append({"original": rel_key, "quarantined_to": qdest.relative_to(out_dir).as_posix(), "reasons": reasons})
+        else:
+            assert row is not None
+            verified_by_target[sym] = row
+
+    skipped_targets = sorted(
+        verified_by_target.keys(),
+        key=lambda s: int(prompt_records_by_target[s]["fold_index"]),
+    )
+    return {
+        "verified_by_target": verified_by_target,
+        "skipped_targets": skipped_targets,
+        "quarantined_files": quarantined,
+        "legacy_smoke_warnings": legacy_smoke_warnings,
+    }
+
+
+def rebuild_outputs_jsonl_atomic(
+    out_dir: Path,
+    verified_by_target: dict[str, dict[str, Any]],
+    ordered_targets: list[str],
+    filename: str = "phase27_stage1_outputs.jsonl",
+) -> Path:
+    """Atomically rebuild the consolidated JSONL in canonical fold order with zero duplicates."""
+    out_path = out_dir / filename
+    lines = [
+        json.dumps(verified_by_target[sym], ensure_ascii=True)
+        for sym in ordered_targets
+        if sym in verified_by_target
+    ]
+    atomic_write_text(out_path, ("\n".join(lines) + "\n") if lines else "")
+    return out_path
+
+
+def write_outputs_manifest_atomic(
+    out_dir: Path,
+    *,
+    status: str,
+    model_id: str = MODEL_ID,
+    model_revision: str = DEFAULT_MODEL_REVISION,
+    manifest_name: str = "phase27_outputs_manifest.json",
+) -> Path:
+    """Atomically write SHA-256 manifest covering every file under ``out_dir`` except the manifest itself."""
+    manifest_path = out_dir / manifest_name
+    manifest_files: list[dict[str, Any]] = []
+    for fp in sorted(out_dir.rglob("*")):
+        if fp.is_file() and fp != manifest_path and ".tmp." not in fp.name:
+            manifest_files.append(
+                {
+                    "path": fp.relative_to(out_dir).as_posix(),
+                    "bytes": fp.stat().st_size,
+                    "sha256": sha256_file(fp),
+                }
+            )
+    atomic_write_json(
+        manifest_path,
+        {
+            "created_utc": datetime.now(timezone.utc).isoformat(),
+            "status": status,
+            "model_id": model_id,
+            "model_revision": model_revision,
+            "file_count": len(manifest_files),
+            "files": manifest_files,
+        },
+    )
+    return manifest_path
+
+
+def package_outputs_zip_atomic(out_dir: Path, zip_out: Path) -> Path:
+    """Build and integrity-verify a downloadable ZIP checkpoint atomically via temp file + fsync + replace."""
+    zip_out.parent.mkdir(parents=True, exist_ok=True)
+    tmp_zip = zip_out.with_name(f".{zip_out.name}.tmp.{os.getpid()}")
+    try:
+        with tmp_zip.open("wb") as raw_fh:
+            with zipfile.ZipFile(raw_fh, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+                for fp in sorted(out_dir.rglob("*")):
+                    if fp.is_file() and ".tmp." not in fp.name:
+                        zf.write(fp, fp.relative_to(out_dir).as_posix())
+            raw_fh.flush()
+            os.fsync(raw_fh.fileno())
+        with zipfile.ZipFile(tmp_zip, "r") as zchk:
+            bad = zchk.testzip()
+            if bad is not None:
+                raise RuntimeError(f"ZIP integrity verification failed for member {bad!r}.")
+        os.replace(tmp_zip, zip_out)
+        return zip_out
+    finally:
+        if tmp_zip.exists():
+            try:
+                tmp_zip.unlink()
+            except OSError:
+                pass
+
+
 def run_stage1_gpu_test(
     *,
     prompts_path: Path = DEFAULT_PROMPTS_OUT,
@@ -1105,6 +1671,7 @@ def run_stage1_gpu_test(
     models_cache_dir: Path = Path("/kaggle/tmp/hf_models_cache"),
     allow_download: bool = False,
     allow_working_dir_cache: bool = False,
+    execution_strategy: str = DEFAULT_EXECUTION_STRATEGY,
     smoke_target: str = DEFAULT_SMOKE_TARGET,
     smoke_max_new_tokens: int = 256,
     full_max_new_tokens: int = 1024,
@@ -1118,6 +1685,7 @@ def run_stage1_gpu_test(
 
     preflight = inspect_runtime_preflight(
         models_cache_dir=models_cache_dir,
+        execution_strategy=execution_strategy,
         allow_working_dir_cache=allow_working_dir_cache,
     )
     if not preflight["eligible_for_stage1_4bit"]:
@@ -1349,6 +1917,7 @@ def run_stage1_gpu_test(
             "stage1_gpu_executed": False,
             "weights_downloaded": True,
             "load_duration_seconds": load_sec,
+            "execution_strategy": execution_strategy,
             "device_map_requested": "auto",
             "max_memory_requested": max_memory,
             "device_placement": device_placement,
@@ -1358,15 +1927,16 @@ def run_stage1_gpu_test(
             "completed_before_error": len(executed),
             "preflight": preflight,
         }
-        status_path.write_text(json.dumps(status, indent=2), encoding="utf-8")
+        atomic_write_json(status_path, status)
         return status
     finally:
         del model
         release_gpu_temporaries(torch_mod=torch)
 
-    with raw_out_path.open("w", encoding="utf-8", newline="\n") as fh:
-        for row in executed:
-            fh.write(json.dumps(row, ensure_ascii=True) + "\n")
+    atomic_write_text(
+        raw_out_path,
+        "\n".join(json.dumps(row, ensure_ascii=True) for row in executed) + "\n",
+    )
 
     status = {
         "status": "EXECUTED_STAGE1_ALL_17" if run_all_17 else "EXECUTED_STAGE1_SMOKE_ONLY",
@@ -1374,6 +1944,7 @@ def run_stage1_gpu_test(
         "weights_downloaded": True,
         "load_duration_seconds": load_sec,
         "compute_dtype": str(compute_dtype),
+        "execution_strategy": execution_strategy,
         "device_map_requested": "auto",
         "max_memory_requested": max_memory,
         "input_device": str(input_device),
@@ -1392,7 +1963,7 @@ def run_stage1_gpu_test(
             "ExpressionDecoders exist."
         ),
     }
-    status_path.write_text(json.dumps(status, indent=2), encoding="utf-8")
+    atomic_write_json(status_path, status)
     return status
 
 
@@ -1403,6 +1974,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--run-all-17", action="store_true", help="After Gate 1 smoke test, run all 17 prompts.")
     parser.add_argument("--models-cache-dir", type=Path, default=Path("/kaggle/tmp/hf_models_cache"))
     parser.add_argument("--allow-working-dir-cache", action="store_true")
+    parser.add_argument(
+        "--execution-strategy",
+        choices=VALID_EXECUTION_STRATEGIES,
+        default=DEFAULT_EXECUTION_STRATEGY,
+    )
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args(argv)
 
@@ -1423,12 +1999,16 @@ def main(argv: list[str] | None = None) -> int:
             models_cache_dir=args.models_cache_dir,
             allow_download=args.allow_download,
             allow_working_dir_cache=args.allow_working_dir_cache,
+            execution_strategy=args.execution_strategy,
             seed=args.seed,
             run_all_17=args.run_all_17,
         )
         print(f"Stage 1 GPU status: {status['status']} (blockers={status.get('preflight', {}).get('blockers', [])})")
     else:
-        preflight = inspect_runtime_preflight(models_cache_dir=None)
+        preflight = inspect_runtime_preflight(
+            models_cache_dir=None,
+            execution_strategy=args.execution_strategy,
+        )
         status_path = DEFAULT_REPORTS_DIR / "phase26_stage1_run_status.json"
         status = {
             "status": "NOT_EXECUTED_LOCAL_NO_GPU"

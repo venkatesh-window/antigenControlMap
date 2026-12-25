@@ -193,10 +193,21 @@ def validate_stage_d_outputs(
     }
 
 
-def validate_and_ingest_cellgemma_bundle(output_path: Path | None) -> dict[str, Any]:
+def _is_nonneg_int(val: Any) -> bool:
+    return isinstance(val, int) and not isinstance(val, bool) and val >= 0
+
+
+def validate_and_ingest_cellgemma_bundle(
+    output_path: Path | None,
+    *,
+    expected_prompts_path: Path | None = None,
+    expected_count: int | None = None,
+    allow_partial: bool = True,
+) -> dict[str, Any]:
     """Fail-closed interface for importing genuinely executed CellGemma Kaggle outputs later.
 
     Never fabricates predictions and never treats baseline models as CellGemma outputs.
+    Optionally cross-checks exact per-prompt hashes against ``nalm6_noNK_stage1_prompts.jsonl``.
     """
     if output_path is None:
         return {
@@ -219,6 +230,24 @@ def validate_and_ingest_cellgemma_bundle(output_path: Path | None) -> dict[str, 
             "verified_rows": [],
             "note": f"Specified CellGemma output file does not exist: {output_path}",
         }
+    expected_by_target: dict[str, dict[str, Any]] = {}
+    if expected_prompts_path is not None:
+        if not expected_prompts_path.exists():
+            return {
+                "status": "REJECTED_INVALID_OUTPUT",
+                "source_path": str(output_path),
+                "source_sha256": sha256_file(output_path),
+                "predictions_loaded": 0,
+                "b_all_decoder_matched": False,
+                "errors": [f"Expected prompts file not found: {expected_prompts_path}"],
+                "verified_rows": [],
+                "ingested_utc": utc_now_iso(),
+            }
+        for pline in expected_prompts_path.read_text(encoding="utf-8").splitlines():
+            if pline.strip():
+                prec = json.loads(pline)
+                expected_by_target[str(prec["library_target_symbol"]).strip().upper()] = prec
+
     rows: list[dict[str, Any]] = []
     errors: list[str] = []
     seen_targets: set[str] = set()
@@ -241,6 +270,29 @@ def validate_and_ingest_cellgemma_bundle(output_path: Path | None) -> dict[str, 
                 errors.append(f"Line {idx}: duplicate library_target_symbol {sym!r}")
                 continue
             seen_targets.add(sym)
+        if expected_by_target:
+            if sym not in expected_by_target:
+                errors.append(f"Line {idx}: unknown library_target_symbol {sym!r}")
+                continue
+            prec = expected_by_target[sym]
+            for hkey in (
+                "wrapped_prompt_sha256",
+                "source_top_k_sha256",
+                "mean_global_top_k_sha256",
+                "kg_sentence_sha256",
+                "resolved_hgnc_symbol",
+            ):
+                if prec.get(hkey) is not None and rec.get(hkey) != prec.get(hkey):
+                    errors.append(f"Line {idx} ({sym}): mismatch on {hkey}")
+                    break
+            else:
+                if rec.get("fold_index") is not None and (
+                    not _is_nonneg_int(rec.get("fold_index")) or int(rec["fold_index"]) != int(prec["fold_index"])
+                ):
+                    errors.append(f"Line {idx} ({sym}): fold_index mismatch")
+                    continue
+            if errors and errors[-1].startswith(f"Line {idx} ({sym}): mismatch"):
+                continue
         if rec.get("model_id") is not None and rec.get("model_id") != expected_model_id:
             errors.append(f"Line {idx}: unexpected model_id {rec.get('model_id')!r}")
             continue
@@ -250,16 +302,20 @@ def validate_and_ingest_cellgemma_bundle(output_path: Path | None) -> dict[str, 
         if rec.get("condition_used") is not None and rec.get("condition_used") != "CROPseq_NALM6_noNK":
             errors.append(f"Line {idx}: non-noNK condition {rec.get('condition_used')!r}")
             continue
-        if rec.get("nk_coculture_cells_included") is not None and int(rec.get("nk_coculture_cells_included", -1)) != 0:
-            errors.append(f"Line {idx}: NK co-culture cells leaked ({rec.get('nk_coculture_cells_included')!r})")
+        nk_val = rec.get("nk_coculture_cells_included")
+        if nk_val is not None and (not _is_nonneg_int(nk_val) or int(nk_val) != 0):
+            errors.append(f"Line {idx}: NK co-culture cells leaked ({nk_val!r})")
             continue
         if rec.get("b_all_decoder_matched") is True:
             errors.append(f"Line {idx}: invalid b_all_decoder_matched=True (0/13 official decoders match B-ALL)")
             continue
-        if int(rec.get("logits_nan_count", -1)) != 0 or int(rec.get("logits_inf_count", -1)) != 0:
+        nan_c = rec.get("logits_nan_count")
+        inf_c = rec.get("logits_inf_count")
+        if (not _is_nonneg_int(nan_c) or nan_c != 0) or (not _is_nonneg_int(inf_c) or inf_c != 0):
             errors.append(f"Line {idx}: non-finite logits flagged or missing finiteness counters.")
             continue
-        if rec.get("generated_token_count") is not None and int(rec.get("generated_token_count", 0)) <= 0:
+        gen_c = rec.get("generated_token_count")
+        if gen_c is not None and (not _is_nonneg_int(gen_c) or gen_c <= 0):
             errors.append(f"Line {idx}: generated_token_count must be > 0")
             continue
         if rec.get("raw_generated_text") is not None and not str(rec.get("raw_generated_text") or "").strip():
@@ -268,7 +324,7 @@ def validate_and_ingest_cellgemma_bundle(output_path: Path | None) -> dict[str, 
         bad_count = False
         for k in ("parsed_up_count", "parsed_down_count"):
             val = rec.get(k)
-            if isinstance(val, bool) or not isinstance(val, int) or val < 0:
+            if not _is_nonneg_int(val):
                 errors.append(f"Line {idx}: invalid {k}={val!r}")
                 bad_count = True
                 break
@@ -277,6 +333,9 @@ def validate_and_ingest_cellgemma_bundle(output_path: Path | None) -> dict[str, 
         # Official CellGemma has 0/13 B-ALL-matched ExpressionDecoders; enforce honestly.
         rec["b_all_decoder_matched"] = False
         rows.append(rec)
+
+    if expected_count is not None and len(rows) != expected_count and not (allow_partial and 0 < len(rows) < expected_count):
+        errors.append(f"Expected {expected_count} valid records, got {len(rows)}.")
 
     if errors or not rows:
         return {
@@ -289,11 +348,17 @@ def validate_and_ingest_cellgemma_bundle(output_path: Path | None) -> dict[str, 
             "verified_rows": [],
             "ingested_utc": utc_now_iso(),
         }
+    is_partial = expected_count is not None and len(rows) < expected_count
     return {
-        "status": "EXECUTED_STAGE1_VERIFIED_OUT_OF_CONTEXT_DECODER",
+        "status": (
+            "EXECUTED_STAGE1_PARTIAL_VERIFIED_OUT_OF_CONTEXT_DECODER"
+            if is_partial
+            else "EXECUTED_STAGE1_VERIFIED_OUT_OF_CONTEXT_DECODER"
+        ),
         "source_path": str(output_path),
         "source_sha256": sha256_file(output_path),
         "predictions_loaded": len(rows),
+        "expected_count": expected_count,
         "b_all_decoder_matched": False,
         "errors": [],
         "verified_rows": rows,
