@@ -1,0 +1,498 @@
+{
+  "phase": "phase30",
+  "generated_utc": "2026-12-25T09:36:41Z",
+  "authoritative_project_commit": "68b8609441917a87f35a4b432dcf8568217f80ca",
+  "budget_inr": 0,
+  "final_scientific_summary": {
+    "cellgemma_b_all_decoder_matches": "0/13",
+    "cellgemma_stage1_targets_processed": "17/17",
+    "phase28_qc_pass_with_flags": "17/17",
+    "phase28_potentially_truncated": "11/17",
+    "phase28_zero_down_early_stop": "6/17",
+    "phase28_dropped_signed_tokens": 113,
+    "cd19_technical_emissions": "0/17",
+    "phase29_total_hypotheses": 296,
+    "phase29_high_confidence": 0,
+    "phase29_moderate_confidence": 2,
+    "phase29_low_confidence": 224,
+    "phase29_insufficient_evidence": 70,
+    "cellgemma_scoring_weight": 0.0,
+    "post_treatment_surface_antigen_restoration": "NOT_EXPERIMENTALLY_MEASURED",
+    "car_t_cytolysis_efficacy_validation": "NOT_PERFORMED",
+    "lead_candidates": [
+      {
+        "pair": "Panobinostat -> CD22",
+        "tier": "MODERATE",
+        "score": 0.355,
+        "caveat": "KOPN-8 only; paired padj=0.0300 vs Welch padj=0.1760"
+      },
+      {
+        "pair": "Panobinostat -> MS4A1",
+        "tier": "MODERATE",
+        "score": 0.355,
+        "caveat": "KOPN-8 only; paired padj=0.0073 & Welch padj=0.0247; post-tx surface not measured"
+      },
+      {
+        "pair": "Dexamethasone -> CD33",
+        "tier": "LOW",
+        "score": 0.12,
+        "caveat": "Downgraded; single n=2 dataset, same-DS CD19/CD22 down penalty -0.08, NOT_IN_PHASE14_RISK_TABLE, MISSING_FROM_LOCAL_SAFETY_PANEL"
+      }
+    ]
+  },
+  "authoritative_figures_count": 18,
+  "entry_count": 63,
+  "entries": [
+    {
+      "path": "reports/phase27/PHASE27_SCIENTIFIC_REPORT.md",
+      "category": "phase27_report",
+      "bytes": 20666,
+      "sha256": "acabfbfb637a79a251099347f2e0006096046ed5f0cd59f8d45639571db323d4",
+      "description": "Phase 27 multi-omic and ChEMBL scientific report"
+    },
+    {
+      "path": "reports/phase27/PHASE27_EXECUTION_STATUS_REPORT.md",
+      "category": "phase27_report",
+      "bytes": 9773,
+      "sha256": "de041fb5bc2db7f8b0bfc42c35ddb975a5d8be0eea41c952c9bc83a81e6f36be",
+      "description": "Phase 27 execution status summary"
+    },
+    {
+      "path": "reports/phase27/PHASE27_CROPSEQ_PATHWAY_REPORT.md",
+      "category": "phase27_report",
+      "bytes": 9955,
+      "sha256": "98b4af32864eef481a883c9577bb6816b62ddef0c52456881d465160788910fa",
+      "description": "Phase 27 E-MTAB-13204 NALM6 CROP-seq pathway report"
+    },
+    {
+      "path": "reports/phase27/PHASE27_AUTOMATED_TEST_REPORT.md",
+      "category": "phase27_report",
+      "bytes": 2604,
+      "sha256": "7c4b731748e5c03f6999682cd2d75a5b9ac8c21e16e8312c4c519b99473d634d",
+      "description": "Phase 27 automated test verification report"
+    },
+    {
+      "path": "reports/phase28/phase28_qc_report.md",
+      "category": "phase28_report",
+      "bytes": 11286,
+      "sha256": "a44c04e99e13c1161733d6de57ef74abd7eea24ce01ee21432497f639c162f65",
+      "description": "Phase 28 read-only CellGemma Stage 1 QC report"
+    },
+    {
+      "path": "reports/phase28/phase28_qc_summary.json",
+      "category": "phase28_report",
+      "bytes": 3106,
+      "sha256": "dad1353b1b26a3a114ca9328a43a7bfa44473beb659fe808be7ac2cde08ba16a",
+      "description": "Phase 28 machine-readable QC summary"
+    },
+    {
+      "path": "reports/phase29/phase29_integration_report.md",
+      "category": "phase29_report",
+      "bytes": 16203,
+      "sha256": "c42bf24c2e051700eefa81f22c28bc7b9df6b8d5f487c433fd5c7c6188a0cd59",
+      "description": "Phase 29 conservative biological evidence integration report"
+    },
+    {
+      "path": "docs/phase30_final_manuscript.md",
+      "category": "phase30_doc",
+      "bytes": 24629,
+      "sha256": "5af32b5a927b42005c022635b1907361db7e00a957f1b275967a2921674bb03c",
+      "description": "Final 17-section computational research manuscript"
+    },
+    {
+      "path": "docs/phase30_presentation_outline.md",
+      "category": "phase30_doc",
+      "bytes": 11958,
+      "sha256": "c8f7c8fe660198e5f0f1172de135245650bf8296e702f9852dc8f55257f5a3cf",
+      "description": "Final 13-slide presentation outline grounded in real figures"
+    },
+    {
+      "path": "docs/phase30_reproducibility_checklist.md",
+      "category": "phase30_doc",
+      "bytes": 5580,
+      "sha256": "c96db185fe4fc1c61ba532d0b7d4cdf64edc93c96be3cbabc6dddd024b9919cb",
+      "description": "Fresh-clone reproducibility checklist and input breakdown"
+    },
+    {
+      "path": "README.md",
+      "category": "root_doc",
+      "bytes": 7585,
+      "sha256": "d0045af3d28cb7330ae13673115942079c3d2fba4da201663bd519d2dac694d7",
+      "description": "Synchronized repository overview (Phases 0-29)"
+    },
+    {
+      "path": "LIMITATIONS.md",
+      "category": "root_doc",
+      "bytes": 7768,
+      "sha256": "217c8938b20923a2ad4754020742b32282339097837c987db2f1b0b571e27fbd",
+      "description": "Authoritative scientific and technical limitations"
+    },
+    {
+      "path": "REPRODUCIBILITY.md",
+      "category": "root_doc",
+      "bytes": 4768,
+      "sha256": "5fb96947ca7f8ad8ec847b174a9df25423172b4059e6b8f18458a4e3f77667e9",
+      "description": "Authoritative CPU and cloud reproduction guide"
+    },
+    {
+      "path": "DATA_PROVENANCE.md",
+      "category": "root_doc",
+      "bytes": 7232,
+      "sha256": "f901e25d6539485dddd9eae0906561cec27e8ba4d4b930a82714adcfa37e04a5",
+      "description": "Dataset provenance, access restrictions, and citations"
+    },
+    {
+      "path": "CELLGEMMA_INFERENCE_RESULTS.md",
+      "category": "root_doc",
+      "bytes": 3847,
+      "sha256": "cc25266bd4c09094bede621ad8f783b08bb5cc05bf8b4609b08c5629964c2aba",
+      "description": "Updated CellGemma Stage 1 execution status and Phase 15 history"
+    },
+    {
+      "path": "SCIENTIFIC_VALIDATION_REPORT.md",
+      "category": "root_doc",
+      "bytes": 6881,
+      "sha256": "4b50da625712788163901a2103bae633c2279f8aa1e860a6e3b1d14d90afca6a",
+      "description": "Updated integrated validation outcome and Phase 14 history"
+    },
+    {
+      "path": "reports/phase27/stage_b_gse214319_target_antigens_deseq2.csv",
+      "category": "key_csv",
+      "bytes": 7858,
+      "sha256": "e37b0457ff174980231f091d90cdf77faff4159b69d39a9171f0dfd4d1afffb9",
+      "description": "GSE214319 PyDESeq2 results for Core-5 antigens (n=2 vs 2)"
+    },
+    {
+      "path": "reports/phase27/stage_b_gse214319_sensitivity.csv",
+      "category": "key_csv",
+      "bytes": 912,
+      "sha256": "e2b55d0881e6ef4e110400bcb62e55c92884795b0f48ddb752e51005b88d78d2",
+      "description": "GSE214319 count-filter and dispersion sensitivity (REH-WT Jaccard=0.0041)"
+    },
+    {
+      "path": "reports/phase27/stage_c_nalm6_cropseq_17targets_summary.csv",
+      "category": "key_csv",
+      "bytes": 2989,
+      "sha256": "797795ed99524c0f5824e96fef7aabb59f8456dcccac259c8b1ec462d651f1ec",
+      "description": "E-MTAB-13204 NALM6 noNK 17-target QC summary (n=1 pooled lane)"
+    },
+    {
+      "path": "reports/phase27/stage_c_nalm6_cropseq_5antigens.csv",
+      "category": "key_csv",
+      "bytes": 9250,
+      "sha256": "2a98afff546d4f3b85f007732947719606cb2b476fd945f3b85fb99eec6b3817",
+      "description": "E-MTAB-13204 NALM6 noNK 5-antigen descriptive pseudobulk deltas"
+    },
+    {
+      "path": "reports/phase27/stage_c_derived_target_genes.csv",
+      "category": "key_csv",
+      "bytes": 2289,
+      "sha256": "92eee2649c5b84cb92f044ce6a412f14b991245cb967ee1f0075554b7a41c4a2",
+      "description": "28 Stage C derived target/regulator/antigen genes"
+    },
+    {
+      "path": "reports/phase27/stage_d_chembl_targets.csv",
+      "category": "key_csv",
+      "bytes": 5743,
+      "sha256": "e7789bd91138be27891e09c7c744842d88e70184a8a68a3e760cbf3340e78874",
+      "description": "28 Stage C targets queried in ChEMBL (14 resolved)"
+    },
+    {
+      "path": "reports/phase27/stage_d_discovered_compounds.csv",
+      "category": "key_csv",
+      "bytes": 9585,
+      "sha256": "a46d31c71a15510e3844de3e481c387f80985eb93835102fc9b469a1722fc0be",
+      "description": "70 dynamically discovered ChEMBL compounds"
+    },
+    {
+      "path": "reports/phase27/phase27_cohort_chembl_evidence.csv",
+      "category": "key_csv",
+      "bytes": 2845,
+      "sha256": "647108eb1ff31532d3fa19020cb7902c1986c84ec8151d7371fdddfe81b6cacf",
+      "description": "6 cohort drugs resolved via ChEMBL (Malt1-Mi2 unresolved)"
+    },
+    {
+      "path": "reports/phase28/phase28_target_qc.csv",
+      "category": "key_csv",
+      "bytes": 21605,
+      "sha256": "d9ea00b85b1ad5c0594ddbcb0ef10e7b82447247daad0a9bc890370391ad3275",
+      "description": "Phase 28 per-target QC classification (17/17 PASS_WITH_QC_FLAGS)"
+    },
+    {
+      "path": "reports/phase28/phase28_truncation_audit.csv",
+      "category": "key_csv",
+      "bytes": 2273,
+      "sha256": "96e992ee5ca9984ff7d53d196052ba73e23f6ccec304141b997cbce88cb66b54",
+      "description": "Phase 28 generation-limit truncation audit (11/17 potentially truncated)"
+    },
+    {
+      "path": "reports/phase28/phase28_parsing_audit.csv",
+      "category": "key_csv",
+      "bytes": 11122,
+      "sha256": "07d776060e27df70a6ef2b7690c4a377d1e54c74f7cbed569202f7635ed3a1fc",
+      "description": "Phase 28 vocabulary discrepancy audit (113 dropped signed tokens)"
+    },
+    {
+      "path": "reports/phase28/phase28_duplicate_symbols.csv",
+      "category": "key_csv",
+      "bytes": 1238,
+      "sha256": "ff21182755193e316357f46cc1369c0e388766d580276cc7686ebaff188ff4b9",
+      "description": "Phase 28 duplicate-symbol occurrences preserved verbatim (39 rows)"
+    },
+    {
+      "path": "reports/phase28/phase28_gene_frequency.csv",
+      "category": "key_csv",
+      "bytes": 142083,
+      "sha256": "564b27ab5666d7f71f56d13d407037479e108d9f6ef0856af0ed8f1eb49d323b",
+      "description": "Phase 28 cross-target emitted gene frequencies (1,358 unique genes)"
+    },
+    {
+      "path": "reports/phase29/phase29_evidence_inventory.csv",
+      "category": "key_csv",
+      "bytes": 13187,
+      "sha256": "19bdc2ea8fdd57aaf064db5f6683f7920708de7e497d32ab5e5f2eeccdf9af67",
+      "description": "Phase 29 local source inventory (43 sources)"
+    },
+    {
+      "path": "reports/phase29/phase29_identifier_harmonization.csv",
+      "category": "key_csv",
+      "bytes": 9613,
+      "sha256": "6e620bbc070cfab8a85c6abc07bf6a3cfb23edfc400ff059b54aa96ae5b8d434",
+      "description": "Phase 29 explicit gene, cell-line, and compound harmonization table"
+    },
+    {
+      "path": "reports/phase29/phase29_rna_evidence.csv",
+      "category": "key_csv",
+      "bytes": 103583,
+      "sha256": "e3e82a2729bcddf5bb8060b9537184b9f0eb4b78087c956f393ccd35d915a5d8",
+      "description": "Phase 29 modality-separated RNA evidence (232 rows)"
+    },
+    {
+      "path": "reports/phase29/phase29_surface_and_total_protein_evidence.csv",
+      "category": "key_csv",
+      "bytes": 64730,
+      "sha256": "85ade7c7203699f3600e3dd6ecb196a5d1713c802929508f22646f011aaf9b83",
+      "description": "Phase 29 baseline surface vs total-lysate vs missing post-tx protein (171 rows)"
+    },
+    {
+      "path": "reports/phase29/phase29_cellgemma_technical_emissions.csv",
+      "category": "key_csv",
+      "bytes": 33449,
+      "sha256": "2360ac728a63e4d4ecc1715644b309eba8feb8ebae97839e063457c515b0c4e1",
+      "description": "Phase 29 CellGemma Stage 1 technical emissions (86 rows, weight=0.0)"
+    },
+    {
+      "path": "reports/phase29/phase29_chembl_drug_target_evidence.csv",
+      "category": "key_csv",
+      "bytes": 89380,
+      "sha256": "a49e55b85dbfd9ebb5d94d4eb3f74a50956475fd69ccf63bcfb6f52218882d9f",
+      "description": "Phase 29 ChEMBL primary-target biochemical potency table (272 rows)"
+    },
+    {
+      "path": "reports/phase29/phase29_cohort_safety_context.csv",
+      "category": "key_csv",
+      "bytes": 6885,
+      "sha256": "b428a5f0e78aeaf051b98df7d2be9d64519c9f8ba5eb2ed2fbd0ba6d1101b85b",
+      "description": "Phase 29 GTEx v8, HPA P5, and DepMap CN baseline safety context"
+    },
+    {
+      "path": "reports/phase29/phase29_antigen_evidence_summary.csv",
+      "category": "key_csv",
+      "bytes": 6418,
+      "sha256": "a3de4711978ef2330cb2954a2ef23acbc9c74f50e457f52e5f56de037f02f9dc",
+      "description": "Phase 29 non-pooled 10-antigen evidence dossiers"
+    },
+    {
+      "path": "reports/phase29/phase29_drug_target_antigen_hypotheses.csv",
+      "category": "key_csv",
+      "bytes": 168838,
+      "sha256": "17df548b9320e0cc99ae9038b048db3f24e93b34554f87a0a29caa804904f81a",
+      "description": "Phase 29 all 296 direct and indirect hypotheses"
+    },
+    {
+      "path": "reports/phase29/phase29_candidate_prioritization.csv",
+      "category": "key_csv",
+      "bytes": 208839,
+      "sha256": "432d6ad778405acc561f4d3368ec6e5cce904a50c14366b849c64ed65095bd9b",
+      "description": "Phase 29 prioritization queue (285 rows; MODERATE=2; Dexamethasone->CD33 LOW)"
+    },
+    {
+      "path": "reports/phase29/phase29_adverse_and_unresolved_watchlist.csv",
+      "category": "key_csv",
+      "bytes": 11177,
+      "sha256": "e96f591e625725fa66da9eeaf1dd6880fdae060aa3d8ae6c4e119950885c6cfc",
+      "description": "Phase 29 adverse, discordant, checkpoint, and unresolved watchlist (11 rows)"
+    },
+    {
+      "path": "reports/phase29/phase29_phase27_comparison_delta.csv",
+      "category": "key_csv",
+      "bytes": 9178,
+      "sha256": "2a9a35c6f741623ebaf8f24e5a01b4f563f5e167587b4841354528a11d7d9b83",
+      "description": "Phase 29 vs Phase 27 reclassification delta (30 cohort rows)"
+    },
+    {
+      "path": "reports/phase27/figures/fig1_gse214319_vst_vs_ncbi_counts.png",
+      "category": "authoritative_figure",
+      "bytes": 249665,
+      "sha256": "17a6b5dcabea1595aa85f328bc8b0fef022c1cb418a091edeeacbfe7d31d73db",
+      "description": "Phase 27 Fig 1: GSE214319 author VST vs NCBI raw-count concordance"
+    },
+    {
+      "path": "reports/phase27/figures/fig2_gse214319_pydeseq2_volcano_and_antigens.png",
+      "category": "authoritative_figure",
+      "bytes": 875682,
+      "sha256": "7af9833602fb66117472b60391fbb30e73b91e8ae80a9ac507c70053e5428d3f",
+      "description": "Phase 27 Fig 2: GSE214319 PyDESeq2 volcano and Core-5 antigens"
+    },
+    {
+      "path": "reports/phase27/figures/fig3_nalm6_cropseq_17targets_antigens.png",
+      "category": "authoritative_figure",
+      "bytes": 247481,
+      "sha256": "215aaa49ecf81756e00d30e7622950de578b677a252c21ea649170bda278366d",
+      "description": "Phase 27 Fig 3: E-MTAB-13204 NALM6 noNK 17-target antigen deltas"
+    },
+    {
+      "path": "reports/phase27/figures/fig4_pathway_enrichment_and_robustness.png",
+      "category": "authoritative_figure",
+      "bytes": 316577,
+      "sha256": "bdf4132942c7dc1f3db2eb4bbc1201392b3d364a7f533f561502262ce8d7a90c",
+      "description": "Phase 27 Fig 4: Pathway enrichment and cross-dataset robustness"
+    },
+    {
+      "path": "reports/phase27/figures/fig5_chembl_dynamic_bioactivity.png",
+      "category": "authoritative_figure",
+      "bytes": 232695,
+      "sha256": "d05c67a2a930ca384adeb8f80e749540f4fd2aadcf5f1275c5eb54627e2d40df",
+      "description": "Phase 27 Fig 5: Dynamic ChEMBL bioactivity overview"
+    },
+    {
+      "path": "reports/phase27/figures/fig6_stage_e_candidate_ranking_breakdown.png",
+      "category": "authoritative_figure",
+      "bytes": 260814,
+      "sha256": "b941bdbfcc2a1bf97ec3444492be813fd5a763481f907083e80197118c81e56a",
+      "description": "Phase 27 Fig 6: Historical Stage E candidate ranking breakdown"
+    },
+    {
+      "path": "reports/phase28/figures/fig1_target_up_down_counts.png",
+      "category": "authoritative_figure",
+      "bytes": 305564,
+      "sha256": "f93dc78882685c8bd33a7c3ad047def120e368fe2d87d0782a6a48ac4964b9bd",
+      "description": "Phase 28 Fig 1: Target-wise raw vs deduplicated UP/DOWN token counts"
+    },
+    {
+      "path": "reports/phase28/figures/fig2_generation_limit_truncation.png",
+      "category": "authoritative_figure",
+      "bytes": 243340,
+      "sha256": "b6be969aa1f188795253f29c9b3999467739c29756da7a592e4cbf759936570a",
+      "description": "Phase 28 Fig 2: Generation-limit truncation overview (11/17)"
+    },
+    {
+      "path": "reports/phase28/figures/fig3_duplicate_symbol_frequency.png",
+      "category": "authoritative_figure",
+      "bytes": 235613,
+      "sha256": "2899d888112e51c035374b784244bde9bf08ebb927e7e7c50d392ba8a8a16867",
+      "description": "Phase 28 Fig 3: Within-target duplicate symbol frequency"
+    },
+    {
+      "path": "reports/phase28/figures/fig4_top_recurring_up_genes.png",
+      "category": "authoritative_figure",
+      "bytes": 201922,
+      "sha256": "d48ff5d70ad1e0c317a56e84d7bcd3110bc0fcaf09871a00de57d61cb99a461b",
+      "description": "Phase 28 Fig 4: Top 20 recurring emitted UP tokens"
+    },
+    {
+      "path": "reports/phase28/figures/fig5_top_recurring_down_genes.png",
+      "category": "authoritative_figure",
+      "bytes": 229297,
+      "sha256": "65b958c6028d3293b5d081e4fb12dd2177d0287fdc5c74af2391c6abbdf7e153",
+      "description": "Phase 28 Fig 5: Top 20 recurring emitted DOWN tokens"
+    },
+    {
+      "path": "reports/phase28/figures/fig6_cross_target_signature_heatmap.png",
+      "category": "authoritative_figure",
+      "bytes": 272065,
+      "sha256": "74a4148abaf331d08bca20006f0a8f1fdbf73345ffb123cfa40df3b5a6a0fd9d",
+      "description": "Phase 28 Fig 6: Cross-target emitted signature heatmap with U/D overlaps"
+    },
+    {
+      "path": "reports/phase29/figures/fig1_evidence_availability_heatmap.png",
+      "category": "authoritative_figure",
+      "bytes": 326223,
+      "sha256": "80ae7208dfa8410019e96e7c1ed471dc987db5b32d660f03be0c958f44761f54",
+      "description": "Phase 29 Fig 1: 10-antigen evidence availability matrix"
+    },
+    {
+      "path": "reports/phase29/figures/fig2_rna_evidence_by_modality_facet.png",
+      "category": "authoritative_figure",
+      "bytes": 402531,
+      "sha256": "d61cf6f5124aefce6464fefd9519752f1df5624e5e61cca76593a4b41f5a0f04",
+      "description": "Phase 29 Fig 2: Strictly faceted B-ALL RNA evidence by modality"
+    },
+    {
+      "path": "reports/phase29/figures/fig3_baseline_rna_vs_abseq_decoupling.png",
+      "category": "authoritative_figure",
+      "bytes": 166973,
+      "sha256": "f9f0c1e30b924fbfe169679470fd7a0d19475e9e568f8b43bb86a9b40838acc0",
+      "description": "Phase 29 Fig 3: Mendeley paired RNA vs surface CD19 AbSeq decoupling"
+    },
+    {
+      "path": "reports/phase29/figures/fig4_cellgemma_stage1_qc_vs_stage_c_overlap.png",
+      "category": "authoritative_figure",
+      "bytes": 232847,
+      "sha256": "bff558dd2ccdda63062fb89ea6b53655e9df4e0fb84e16a3205fa562727878b1",
+      "description": "Phase 29 Fig 4: CellGemma Stage 1 QC vs Core-5/Stage C overlap (w=0.0)"
+    },
+    {
+      "path": "reports/phase29/figures/fig5_hypothesis_tier_and_uncertainty_profile.png",
+      "category": "authoritative_figure",
+      "bytes": 291914,
+      "sha256": "59170e067c0d116cd968fe5c737feffad93cd0537c8ec3da9415f36374bc2383",
+      "description": "Phase 29 Fig 5: Conservative confidence tiers (HIGH=0, MOD=2) and flags"
+    },
+    {
+      "path": "reports/phase29/figures/fig6_safety_and_collateral_risk_matrix.png",
+      "category": "authoritative_figure",
+      "bytes": 286192,
+      "sha256": "c6fb0fc5595408932d1c4bd6821453b94334bd46929f156bc975f74b166328a2",
+      "description": "Phase 29 Fig 6: GTEx v8 safety breadth and secondary-antigen risk"
+    },
+    {
+      "path": "reports/phase27/phase27_provenance_manifest.json",
+      "category": "provenance_manifest",
+      "bytes": 7481,
+      "sha256": "68423285978ff4a2d27b24137060515378a0134333a263a63057337c09066152",
+      "description": "Phase 27 original 36-artifact SHA-256 manifest"
+    },
+    {
+      "path": "reports/phase27/phase27_addendum_manifest.json",
+      "category": "provenance_manifest",
+      "bytes": 2579,
+      "sha256": "e487d4bb6240c74cb55d2c74bccb9c16105f7adbfbb856dfbd1153f41ecb941b",
+      "description": "Phase 27 addendum 10-artifact SHA-256 manifest"
+    },
+    {
+      "path": "reports/phase28/phase28_provenance_report.json",
+      "category": "provenance_manifest",
+      "bytes": 6387,
+      "sha256": "7701e39b66b80b0d1b01a0581e9a1f89a6e1301efe8c971edd8712ce050d2071",
+      "description": "Phase 28 13-artifact SHA-256 and input-immutability report"
+    },
+    {
+      "path": "reports/phase29/phase29_provenance_report.json",
+      "category": "provenance_manifest",
+      "bytes": 15097,
+      "sha256": "4e07455ffa6e48fcf4aa6d59ae2576d32a1bf42f9b707ed5212a9ab35bcdfe66",
+      "description": "Phase 29 19-artifact SHA-256 and 40-input-immutability report"
+    }
+  ],
+  "external_reference_inputs": [
+    {
+      "filename": "phase27_kaggle_cellgemma_outputs.zip",
+      "in_repository": false,
+      "original_local_path": "C:\\Users\\gsven\\Downloads\\phase27_kaggle_cellgemma_outputs.zip",
+      "bytes": 29457,
+      "sha256": "b14c8b9ac3d90de498984187e21407a135690ac0f2cb9e33a26f1e57ef5d4561",
+      "note": "Immutable real Kaggle Stage 1 execution archive; NOT copied or moved into Git."
+    }
+  ]
+}

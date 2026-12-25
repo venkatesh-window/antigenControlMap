@@ -44,6 +44,7 @@ checkpoints/
 *.gz
 *.tar
 *.zip
+*.rds
 
 # Temporary, scratch, and log files
 tmp/
