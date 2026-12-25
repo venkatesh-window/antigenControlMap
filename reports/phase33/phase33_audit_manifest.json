@@ -1,0 +1,76 @@
+{
+  "phase": "phase33",
+  "generated_utc": "2026-12-25T10:56:10Z",
+  "audited_base_commit": "78f0cc5ac3d86d5ac8eee60ce2e87fa868ec87f4",
+  "branch": "main",
+  "audit_mode": "read_only_over_phases_0_to_32",
+  "phases_0_to_32_modified": false,
+  "verdicts": {
+    "overall_scientific_validity": "PASS_WITH_LIMITATIONS",
+    "computational_correctness": "PASS",
+    "dashboard_correctness": "PASS_WITH_LIMITATIONS",
+    "reproducibility": "PASS_WITH_LIMITATIONS"
+  },
+  "verified_counts": {
+    "phase29_total_hypotheses": 296,
+    "phase29_queue_rows": 285,
+    "phase29_watchlist_rows": 11,
+    "phase29_high": 0,
+    "phase29_moderate": 2,
+    "phase29_low": 224,
+    "phase29_insufficient_evidence": 70,
+    "cellgemma_weight": 0.0,
+    "b_all_decoder_matches": "0/13",
+    "post_treatment_surface_protein_status": "NOT_EXPERIMENTALLY_MEASURED",
+    "car_t_cytolysis_validation": "NOT_PERFORMED"
+  },
+  "historical_manifests_verified": {
+    "phase27_provenance_manifest": "36/36",
+    "phase27_addendum_manifest": "10/10",
+    "phase28_provenance_report": "13/13",
+    "phase29_provenance_report": "19/19",
+    "phase29_hashed_inputs_live": "40/40",
+    "phase30_submission_manifest": "63/63"
+  },
+  "new_warnings_found": [
+    "GSE272398 replicate prose mismatch: docs/phase30_final_manuscript.md (lines 13, 60) and DATA_PROVENANCE.md (line 12) write n=3 vs 3, while ball_external_evidence.csv and phase29_rna_evidence.csv record n_treated=2, n_control=2 per sgRNA contrast.",
+    "Panobinostat -> CD22 (rank #1, 0.355) fails unpaired Welch BH FDR (0.1760) yet ties MS4A1 (0.0247) and ranks #1 alphabetically.",
+    "Phase 32 CSV/MD export omits 6 audit columns (hypothesis_id, hypothesis_direction_role, welch_fdr_kopn8, same_dataset_cd19_or_cd22_down, per_line_rna_summary, n_independent_rna_up_datasets).",
+    "Phase 32 CellGemma Inspector renders 1 placeholder row (NOT_EMITTED_0_OF_17) for 0/17 genes instead of the fallback 0/17 message.",
+    "Live git ls-remote timed out (offline port 443) during Phase 33; local HEAD == tracking origin/main == 78f0cc5.",
+    "Chrome remote debugging unavailable locally; visual browser screenshots not captured (AppTest verified interactive flows)."
+  ],
+  "generated_reports_count": 6,
+  "generated_reports": [
+    {
+      "path": "reports/phase33/phase33_executive_summary.md",
+      "bytes": 6103,
+      "sha256": "b1c63d8334d7e23658d99daa941408e77da58de431468c1ae6421aa1f48f8b42"
+    },
+    {
+      "path": "reports/phase33/phase33_scientific_validation.md",
+      "bytes": 7250,
+      "sha256": "3e123da01a2872fd2afe48001a44a9e6ca67ca9c4c3b83382349138c968e1c95"
+    },
+    {
+      "path": "reports/phase33/phase33_ranking_audit.md",
+      "bytes": 5354,
+      "sha256": "0094810f023f19cd9066f1bcd3aba33fef451013b20e687f05bd3e3640908082"
+    },
+    {
+      "path": "reports/phase33/phase33_dashboard_validation.md",
+      "bytes": 4727,
+      "sha256": "3e62c3e6a456580c400e251a20026731cf7451fc68305aa5c7a55619c98c8a2a"
+    },
+    {
+      "path": "reports/phase33/phase33_reproducibility_audit.md",
+      "bytes": 4754,
+      "sha256": "9767313a0299c3a39c68e5917d0ee8d5a7b73c3d0da22ddffbcb096a134d78ee"
+    },
+    {
+      "path": "reports/phase33/phase33_blockers_and_recommendations.md",
+      "bytes": 4750,
+      "sha256": "88a988d55800f82d8f2e3e49bf28a9c93b48126fee902037b4802b2306381da1"
+    }
+  ]
+}

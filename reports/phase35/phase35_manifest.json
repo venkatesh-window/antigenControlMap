@@ -1,0 +1,89 @@
+{
+  "phase": "phase35",
+  "generated_utc": "2026-12-25T11:36:10Z",
+  "base_commit": "78f0cc5ac3d86d5ac8eee60ce2e87fa868ec87f4",
+  "branch": "main",
+  "phase29_scores_modified": false,
+  "github_release_published": false,
+  "official_sources_fetched": {
+    "gtex_v8": "https://gtexportal.org/api/v2/expression/medianGeneExpression?datasetId=gtex_v8 (GENCODE v26, GRCh38.p12)",
+    "hpa_json_api": "https://www.proteinatlas.org/{ENSG00000105383|ENSG00000004468|ENSG00000136235}.json (2026-12-25)",
+    "depmap_24q4": "DEPMAP_24Q4_PUBLIC (local raw OmicsAbsoluteCNGene.csv, OmicsSomaticMutationsMatrixDamaging.csv, Model.csv)"
+  },
+  "verified_phase29_summary": {
+    "total_hypotheses": 296,
+    "prioritization_queue": 285,
+    "watchlist": 11,
+    "HIGH": 0,
+    "MODERATE": 2,
+    "LOW": 224,
+    "INSUFFICIENT_EVIDENCE": 70,
+    "cellgemma_weight": 0.0,
+    "panobinostat_cd22": 0.355,
+    "panobinostat_ms4a1": 0.355,
+    "dexamethasone_cd33": 0.12
+  },
+  "tests": {
+    "phase35_targeted": "3 passed in 0.52s",
+    "full_pytest": "163 passed, 1 sleep-gap timeout (test_phase14_dashboard_pages_and_zero_emojis), 1 benign SciPy warning",
+    "phase14_retry": "1 passed in 10.44s (164/164 verified passing)"
+  },
+  "deliverables_count": 11,
+  "deliverables": [
+    {
+      "path": "reports/phase35/phase35_executive_summary.md",
+      "bytes": 3126,
+      "sha256": "2cd052238304ec4f17c6b92945c39f924c2989c9711b9ab32cbe47beabd2f078"
+    },
+    {
+      "path": "reports/phase35/phase35_official_safety_evidence.md",
+      "bytes": 4956,
+      "sha256": "090d4789455fd0d9525093ae992992a49077a46264c62fcd3adbd6c9c7d8bfa2"
+    },
+    {
+      "path": "reports/phase35/phase35_depmap_cn_analysis.md",
+      "bytes": 2653,
+      "sha256": "79c732eb28aca9b010b3d07ba96960e063e08bd960cd45c5d2d989f131a4f111"
+    },
+    {
+      "path": "reports/phase35/phase35_gse302493_reproducibility.md",
+      "bytes": 3042,
+      "sha256": "aa5b09cc49bd91cf2d9537eaac886ce1e88854c52c20aaaede6b9a52acd530f2"
+    },
+    {
+      "path": "reports/phase35/phase35_release_preparation.md",
+      "bytes": 3496,
+      "sha256": "b77339fd2f70cc4bb890ddfdacffe645d30ade114b2848bc43322db4a761f400"
+    },
+    {
+      "path": "reports/phase35/phase35_fresh_clone_guide.md",
+      "bytes": 3962,
+      "sha256": "9169e693631febb4e700c00f83e15e4959b193d9eec77afd9af9578f8a1f58dc"
+    },
+    {
+      "path": "reports/phase35/phase35_validation_report.md",
+      "bytes": 2140,
+      "sha256": "570aea2d4002c181796b82e0efc7e9cf8eccc86a912e7033b0a1f1f9814d51ae"
+    },
+    {
+      "path": "reports/phase35/phase35_gtex_v8_tissue_expression.csv",
+      "bytes": 40610,
+      "sha256": "b70ceecc541089b958a154c65e46d1b3898004728758279ce9bb03a6f3db7ae2"
+    },
+    {
+      "path": "reports/phase35/phase35_hpa_safety_evidence.csv",
+      "bytes": 2508,
+      "sha256": "3ead2b423ee052bdeb3bf22496f0efd0b13087edee75f4b500b707f146660603"
+    },
+    {
+      "path": "reports/phase35/phase35_safety_summary.csv",
+      "bytes": 1795,
+      "sha256": "c6fcd576b7c5cf9a9b33154caa414bc1ff9d34529b49d5728e2fa4f15592fe1b"
+    },
+    {
+      "path": "reports/phase35/phase35_depmap_cn_safety_context.csv",
+      "bytes": 1288,
+      "sha256": "ba313d33d1bdf41eb62c619eebf89a86d981d1e76f8266c8c93f694da76f3833"
+    }
+  ]
+}

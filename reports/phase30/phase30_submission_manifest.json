@@ -95,15 +95,15 @@
     {
       "path": "docs/phase30_final_manuscript.md",
       "category": "phase30_doc",
-      "bytes": 24629,
-      "sha256": "5af32b5a927b42005c022635b1907361db7e00a957f1b275967a2921674bb03c",
+      "bytes": 24952,
+      "sha256": "8f6302ea0b79357f2459775b999de7fb104f5ae9cb28d2401da4ec0abf9d9cda",
       "description": "Final 17-section computational research manuscript"
     },
     {
       "path": "docs/phase30_presentation_outline.md",
       "category": "phase30_doc",
-      "bytes": 11958,
-      "sha256": "c8f7c8fe660198e5f0f1172de135245650bf8296e702f9852dc8f55257f5a3cf",
+      "bytes": 12076,
+      "sha256": "f2646e11c139c56f7746f9b7350f44556293366a4f3f169e1d262f49467e42b5",
       "description": "Final 13-slide presentation outline grounded in real figures"
     },
     {
@@ -116,8 +116,8 @@
     {
       "path": "README.md",
       "category": "root_doc",
-      "bytes": 7585,
-      "sha256": "d0045af3d28cb7330ae13673115942079c3d2fba4da201663bd519d2dac694d7",
+      "bytes": 7652,
+      "sha256": "7ec31539d2b2e020b39acf6be180d53cd678217cd323b5661f58e0506ef2d78c",
       "description": "Synchronized repository overview (Phases 0-29)"
     },
     {
@@ -137,8 +137,8 @@
     {
       "path": "DATA_PROVENANCE.md",
       "category": "root_doc",
-      "bytes": 7232,
-      "sha256": "f901e25d6539485dddd9eae0906561cec27e8ba4d4b930a82714adcfa37e04a5",
+      "bytes": 7374,
+      "sha256": "bc4a78139e7bef33c899dee3b0ffbf199908c7e8603da9507370805481d71c93",
       "description": "Dataset provenance, access restrictions, and citations"
     },
     {
@@ -151,8 +151,8 @@
     {
       "path": "SCIENTIFIC_VALIDATION_REPORT.md",
       "category": "root_doc",
-      "bytes": 6881,
-      "sha256": "4b50da625712788163901a2103bae633c2279f8aa1e860a6e3b1d14d90afca6a",
+      "bytes": 6926,
+      "sha256": "32019741f2080325a047274d2a493fa0bed60cc16307e7eac76151dfda1fc4e3",
       "description": "Updated integrated validation outcome and Phase 14 history"
     },
     {

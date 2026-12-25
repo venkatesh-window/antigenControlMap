@@ -55,15 +55,21 @@ EXPECTED_PHASE29_COUNTS: dict[str, int] = {
 
 DISPLAY_RANKING_COLUMNS: tuple[str, ...] = (
     "priority_rank",
+    "hypothesis_id",
     "compound_name",
     "molecule_chembl_id",
     "target_antigen",
     "conservative_score_0_to_0_70",
     "confidence_tier",
+    "hypothesis_direction_role",
     "hypothesis_path_type",
     "linked_intermediate_target",
     "supporting_rna_datasets",
     "rna_modalities_present",
+    "per_line_rna_summary",
+    "n_independent_rna_up_datasets",
+    "welch_fdr_kopn8",
+    "same_dataset_cd19_or_cd22_down",
     "best_human_pchembl",
     "n_human_pchembl_records",
     "mechanisms_of_action",
@@ -74,6 +80,22 @@ DISPLAY_RANKING_COLUMNS: tuple[str, ...] = (
     "post_treatment_surface_protein_status",
     "car_t_efficacy_claimed",
     "clinical_efficacy_claimed",
+)
+
+COMPACT_RANKING_COLUMNS: tuple[str, ...] = (
+    "priority_rank",
+    "compound_name",
+    "molecule_chembl_id",
+    "target_antigen",
+    "conservative_score_0_to_0_70",
+    "confidence_tier",
+    "hypothesis_direction_role",
+    "supporting_rna_datasets",
+    "welch_fdr_kopn8",
+    "best_human_pchembl",
+    "collateral_risk_class",
+    "cellgemma_weight",
+    "post_treatment_surface_protein_status",
 )
 
 BASELINE_SURFACE_MODALITIES = frozenset({
@@ -298,6 +320,8 @@ def filter_watchlist_df(
     drug_query: str = "",
     confidence_tiers: list[str] | tuple[str, ...] | None = None,
     evidence_types: list[str] | tuple[str, ...] | None = None,
+    risk_statuses: list[str] | tuple[str, ...] | None = None,
+    same_dataset_down_only: bool = False,
 ) -> pd.DataFrame:
     """Filter the quarantined adverse/unresolved watchlist separately from the queue."""
     out = wl_df.copy()
@@ -322,6 +346,13 @@ def filter_watchlist_df(
     if evidence_types is not None:
         allowed_e = {str(e).strip() for e in evidence_types}
         out = out[out["hypothesis_path_type"].astype(str).str.strip().isin(allowed_e)]
+
+    if risk_statuses is not None and "collateral_risk_class" in out.columns:
+        allowed_r = {str(r).strip() for r in risk_statuses}
+        out = out[out["collateral_risk_class"].fillna("UNKNOWN").astype(str).str.strip().isin(allowed_r)]
+
+    if same_dataset_down_only and "same_dataset_cd19_or_cd22_down" in out.columns:
+        out = out[out["same_dataset_cd19_or_cd22_down"].astype(str).str.lower() == "true"]
 
     if "watchlist_rank" in out.columns:
         out = out.assign(_sort_rank=pd.to_numeric(out["watchlist_rank"], errors="coerce"))
@@ -405,29 +436,45 @@ def build_candidate_evidence_detail(bundle: Phase29Bundle, row: pd.Series) -> di
             bundle.safety_context["gene_symbol"].astype(str).str.strip().isin(safety_genes)
         ].reset_index(drop=True)
 
-    # 5. CellGemma Stage 1 technical emissions (weight strictly 0.0)
+    # 5. CellGemma Stage 1 technical emissions (weight strictly 0.0; filter out NOT_EMITTED placeholder rows)
     cg_antigen_df = pd.DataFrame()
     cg_inter_df = pd.DataFrame()
     p28_qc_rows = pd.DataFrame()
+    cg_emission_status = "NOT_AVAILABLE"
+    cg_antigen_rank_tok: str | None = None
     if bundle.cellgemma_emissions is not None:
-        cg_antigen_df = bundle.cellgemma_emissions[
+        raw_ag = bundle.cellgemma_emissions[
             bundle.cellgemma_emissions["emitted_gene"].astype(str).str.strip() == antigen
-        ].reset_index(drop=True)
+        ].copy()
+        is_placeholder = raw_ag["emission_direction"].astype(str).str.strip() == "NOT_EMITTED_0_OF_17"
+        cg_antigen_df = raw_ag[~is_placeholder].reset_index(drop=True)
+        if not cg_antigen_df.empty:
+            cg_emission_status = f"EMITTED_TECHNICAL_ONLY_{len(cg_antigen_df)}_OF_17"
+        else:
+            cg_emission_status = "NOT_EMITTED_0_OF_17"
+            if not raw_ag.empty and "emitted_gene_rank_tok_source" in raw_ag.columns:
+                rk_val = raw_ag.iloc[0]["emitted_gene_rank_tok_source"]
+                if pd.notna(rk_val):
+                    try:
+                        cg_antigen_rank_tok = str(int(float(rk_val)))
+                    except (ValueError, TypeError):
+                        cg_antigen_rank_tok = str(rk_val).strip()
+
         if inter_target and inter_target not in ("COHORT_DRUG_MULTI_TARGET", antigen):
-            cg_inter_df = bundle.cellgemma_emissions[
+            raw_int = bundle.cellgemma_emissions[
                 bundle.cellgemma_emissions["emitted_gene"].astype(str).str.strip() == inter_target
-            ].reset_index(drop=True)
+            ].copy()
+            int_placeholder = raw_int["emission_direction"].astype(str).str.strip() == "NOT_EMITTED_0_OF_17"
+            cg_inter_df = raw_int[~int_placeholder].reset_index(drop=True)
+
         if bundle.phase28_target_qc is not None:
-            emitting_targets = set(
-                pd.concat([cg_antigen_df, cg_inter_df], ignore_index=True)["perturbation_target_library"]
-                .dropna()
-                .astype(str)
-                .tolist()
-            )
-            if emitting_targets:
-                p28_qc_rows = bundle.phase28_target_qc[
-                    bundle.phase28_target_qc["library_target_symbol"].astype(str).isin(emitting_targets)
-                ].reset_index(drop=True)
+            combined_em = pd.concat([cg_antigen_df, cg_inter_df], ignore_index=True)
+            if not combined_em.empty:
+                emitting_targets = set(combined_em["perturbation_target_library"].dropna().astype(str).tolist())
+                if emitting_targets:
+                    p28_qc_rows = bundle.phase28_target_qc[
+                        bundle.phase28_target_qc["library_target_symbol"].astype(str).isin(emitting_targets)
+                    ].reset_index(drop=True)
 
     return {
         "hypothesis_id": str(row.get("hypothesis_id", "")),
@@ -450,6 +497,8 @@ def build_candidate_evidence_detail(bundle: Phase29Bundle, row: pd.Series) -> di
         "chembl_evidence": chembl_df,
         "safety_context": safety_df,
         "cellgemma_antigen_emissions": cg_antigen_df,
+        "cellgemma_emission_status": cg_emission_status,
+        "cellgemma_antigen_rank_tok_source": cg_antigen_rank_tok,
         "cellgemma_intermediate_emissions": cg_inter_df,
         "phase28_target_qc_rows": p28_qc_rows,
         "phase28_qc_summary": bundle.phase28_qc_summary or {},
@@ -523,13 +572,19 @@ def build_markdown_export(
     else:
         hdr_cols = [
             "priority_rank",
+            "hypothesis_id",
             "compound_name",
             "molecule_chembl_id",
             "target_antigen",
             "conservative_score_0_to_0_70",
             "confidence_tier",
+            "hypothesis_direction_role",
             "hypothesis_path_type",
             "supporting_rna_datasets",
+            "per_line_rna_summary",
+            "n_independent_rna_up_datasets",
+            "welch_fdr_kopn8",
+            "same_dataset_cd19_or_cd22_down",
             "best_human_pchembl",
             "collateral_risk_class",
             "uncertainty_flags",

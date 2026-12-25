@@ -6,6 +6,7 @@ import pandas as pd
 import streamlit as st
 
 from src.visualization.phase29_views import (
+    COMPACT_RANKING_COLUMNS,
     CONFIDENCE_TIERS,
     CORE5_ANTIGENS,
     EVIDENCE_TYPES,
@@ -86,9 +87,12 @@ def _render_evidence_inspector(bundle, filtered_queue: pd.DataFrame, filtered_wa
     st.markdown("#### 1. RNA Evidence (Platform-Separated; Never Pooled)")
     if pd.notna(detail["welch_fdr_kopn8"]):
         st.caption(
-            f"`KOPN-8` Welch unpaired BH FDR (`welch_fdr_kopn8`): **`{detail['welch_fdr_kopn8']}`** "
-            "(compare alongside paired BH `adjusted_p_value` inside the table below)."
+            f"`KOPN-8` unpaired Welch BH FDR (`welch_fdr_kopn8`): **`{detail['welch_fdr_kopn8']}`** — "
+            "compare explicitly alongside paired BH `adjusted_p_value` in the table below. "
+            "Missing or filtered measurements are never interpreted as negative experimental results."
         )
+    else:
+        st.caption("Missing or filtered RNA measurements are never interpreted as negative experimental results.")
     if detail["same_dataset_cd19_or_cd22_down"]:
         st.warning(
             "Same-dataset `CD19`/`CD22` RNA downregulation detected: "
@@ -153,9 +157,19 @@ def _render_evidence_inspector(bundle, filtered_queue: pd.DataFrame, filtered_wa
         qc4.metric("Dropped Signed Tokens", str(qcs.get("total_dropped_signed_tokens", "N/A")))
 
     if not detail["cellgemma_antigen_emissions"].empty:
+        st.caption(f"Technical emission status: `{detail['cellgemma_emission_status']}` (`cellgemma_weight = 0.0`, non-scoring).")
         st.dataframe(detail["cellgemma_antigen_emissions"], width="stretch", hide_index=True)
     else:
-        st.info(f"`{detail['target_antigen']}` was emitted `0/17` times in Phase 27 Stage 1 technical outputs.")
+        rk_note = (
+            f" (`Source:` prompt rank `#{detail['cellgemma_antigen_rank_tok_source']}`, outside official `top_k=1000` window)"
+            if detail.get("cellgemma_antigen_rank_tok_source")
+            else ""
+        )
+        st.info(
+            f"**Technical Emission Status: `{detail['cellgemma_emission_status']}`** — "
+            f"`{detail['target_antigen']}` was emitted `0/17` times in Phase 27 Stage 1 technical outputs{rk_note}. "
+            "`cellgemma_weight = 0.0` (out-of-context technical output; not a biological prediction or negative experimental result)."
+        )
 
     if not detail["cellgemma_intermediate_emissions"].empty:
         with st.expander("Intermediate Target Technical Emissions (non-scoring)", expanded=False):
@@ -223,7 +237,7 @@ def render_page() -> None:
     # Interactive filters
     assert bundle.prioritization is not None
     assert bundle.watchlist is not None
-    all_risks = available_risk_statuses(bundle.prioritization)
+    all_risks = available_risk_statuses(pd.concat([bundle.prioritization, bundle.watchlist], ignore_index=True))
 
     with st.container(border=True):
         st.markdown("**Filter Controls**")
@@ -288,6 +302,8 @@ def render_page() -> None:
         drug_query=drug_query,
         confidence_tiers=sel_tiers,
         evidence_types=sel_ev_types,
+        risk_statuses=sel_risks,
+        same_dataset_down_only=same_ds_only,
     )
 
     tab_queue, tab_detail, tab_wl, tab_figs = st.tabs([
@@ -309,7 +325,17 @@ def render_page() -> None:
             )
         else:
             export_df = format_ranking_export_df(filtered_queue)
-            st.dataframe(export_df, width="stretch", hide_index=True)
+            view_mode = st.radio(
+                "Table column view (exports always include all 26 audit columns)",
+                options=["Compact Core View", "Full Audit View (26 cols)"],
+                horizontal=True,
+                key="p34_col_view",
+            )
+            if view_mode == "Compact Core View":
+                show_cols = [c for c in COMPACT_RANKING_COLUMNS if c in export_df.columns]
+                st.dataframe(export_df[show_cols], width="stretch", hide_index=True)
+            else:
+                st.dataframe(export_df, width="stretch", hide_index=True)
 
             filters_applied = {
                 "antigens": sel_antigens,

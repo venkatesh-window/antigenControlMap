@@ -1,0 +1,73 @@
+{
+  "phase": "phase34",
+  "generated_utc": "2026-12-25T11:11:43Z",
+  "base_commit": "78f0cc5ac3d86d5ac8eee60ce2e87fa868ec87f4",
+  "branch": "main",
+  "phase29_scores_modified": false,
+  "phases_0_to_29_outputs_modified": false,
+  "verified_phase29_summary": {
+    "total_hypotheses": 296,
+    "prioritization_queue": 285,
+    "watchlist": 11,
+    "HIGH": 0,
+    "MODERATE": 2,
+    "LOW": 224,
+    "INSUFFICIENT_EVIDENCE": 70,
+    "cellgemma_weight": 0.0,
+    "panobinostat_cd22_score": 0.355,
+    "panobinostat_ms4a1_score": 0.355,
+    "dexamethasone_cd33_score": 0.12
+  },
+  "tests": {
+    "targeted_phase29_30_32_34": "19 passed in 8.43s",
+    "full_pytest": "161 passed, 1 warning in 141.65s"
+  },
+  "deliverables_count": 9,
+  "deliverables": [
+    {
+      "path": "reports/phase34/phase34_executive_summary.md",
+      "bytes": 3411,
+      "sha256": "005ae74c679b980986221a081e69e7f0dc966aef2f1c53fec7d9e08d11887880"
+    },
+    {
+      "path": "reports/phase34/phase34_documentation_corrections.md",
+      "bytes": 3278,
+      "sha256": "87b0215137d237ad6e7a0b0a459ca06006b9a03941dd1fb2237a6ceb72861cd8"
+    },
+    {
+      "path": "reports/phase34/phase34_dashboard_improvements.md",
+      "bytes": 2752,
+      "sha256": "f1722088e4c2e50b6de92b45d9a60c181c66e5226707bc74d1a92e5834a1f488"
+    },
+    {
+      "path": "reports/phase34/phase34_safety_evidence_audit.md",
+      "bytes": 2836,
+      "sha256": "662727197e14c6d0f419bbd95f011eff4ecd366e71319bbc0a9fe8ea3b721153"
+    },
+    {
+      "path": "reports/phase34/phase34_gse302493_investigation.md",
+      "bytes": 4091,
+      "sha256": "a4cda9c16b3c5028d17be101c4e9f091a7608613fc80e9e7acdc09eeb5b03350"
+    },
+    {
+      "path": "reports/phase34/phase34_reproducibility_guide.md",
+      "bytes": 3521,
+      "sha256": "fb1edaae5a67eb08c0ab6f3ac990aa2cbfb91f757db1539a87c8d100c0a69c22"
+    },
+    {
+      "path": "reports/phase34/phase34_validation_report.md",
+      "bytes": 2861,
+      "sha256": "621e72f375c763e7a20ba17f44f97374ef488421478d64a4b2acbc05f177136e"
+    },
+    {
+      "path": "reports/phase34/gse302493_baseline_abseq_rna_concordance.csv",
+      "bytes": 4729,
+      "sha256": "4f0ed3db3d327a34d5ce4100c7908f9e9cd7b36388f747ba772bc4606e4fcd2f"
+    },
+    {
+      "path": "reports/phase34/gse302493_baseline_summary.json",
+      "bytes": 3217,
+      "sha256": "77683bdb324016bff945aa1af425f78b9f5682c5d58aa0dce49de682ab58e6c1"
+    }
+  ]
+}

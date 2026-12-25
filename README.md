@@ -22,7 +22,7 @@ This repository investigates target-antigen loss (`CD19`, `CD22`, `MS4A1`/`CD20`
 
 | Component | Key Verified Outcome | Authoritative Report |
 | --- | --- | --- |
-| **Phase 27 — Multi-omic & ChEMBL + Kaggle Stage 1** | `GSE214319` PyDESeq2 (`n=2 vs 2`, `REH-WT` Jaccard `0.0041`), `E-MTAB-13204` `NALM6_noNK` (`n=1` pooled lane), `70` dynamic ChEMBL compounds (`14/28` targets resolved), genuine Kaggle `GPU T4 x2` Stage 1 execution (`17/17`) | [PHASE27_SCIENTIFIC_REPORT.md](reports/phase27/PHASE27_SCIENTIFIC_REPORT.md) |
+| **Phase 27 — Multi-omic & ChEMBL + Kaggle Stage 1** | `GSE214319` PyDESeq2 (`n=2 vs 2`, `REH-WT` Jaccard `0.0041`), `E-MTAB-13204` `NALM6_noNK` (`n=1` pooled lane), `70` PubChem-enriched ChEMBL compounds (`203` bioactivity + `60` mechanism = `263` total Stage D; `14/28` targets resolved), genuine Kaggle `GPU T4 x2` Stage 1 execution (`17/17`) | [PHASE27_SCIENTIFIC_REPORT.md](reports/phase27/PHASE27_SCIENTIFIC_REPORT.md) |
 | **Phase 28 — Stage 1 Output QC** | `17/17` `PASS_WITH_QC_FLAGS`; **`11/17` potentially truncated**; **`6/17` early-stopped (`0` DOWN)**; **`113` dropped signed tokens**; `39` duplicate rows; `2` U/D self-overlaps; **`CD19` `0/17`** | [phase28_qc_report.md](reports/phase28/phase28_qc_report.md) |
 | **Phase 29 — Conservative Integration** | `296` hypotheses (`285` prioritization + `11` watchlist); **`HIGH = 0`**, **`MODERATE = 2`**, **`LOW = 224`**, **`INSUFFICIENT_EVIDENCE = 70`**; `cellgemma_weight = 0.0`; `40/40` local inputs unchanged | [phase29_integration_report.md](reports/phase29/phase29_integration_report.md) |
 

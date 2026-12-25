@@ -1,0 +1,102 @@
+{
+  "phase": "phase34",
+  "generated_utc": "2026-12-25T11:06:23Z",
+  "dataset_id": "GSE302493",
+  "disease_context": "Adult BCP-ALL PDX (PDLTC-CR, 1 human donor, 2 NSG mice M72/M73)",
+  "is_post_treatment_restoration_assay": false,
+  "post_treatment_surface_protein_status": "NOT_EXPERIMENTALLY_MEASURED",
+  "absent_panel_abseq_genes": [
+    "MS4A1",
+    "CD276",
+    "CD79A",
+    "CD72",
+    "GPNMB"
+  ],
+  "samples": [
+    {
+      "gsm": "GSM9104967",
+      "sample_label": "ALL-CR-72",
+      "mouse_id": "M72",
+      "donor_pdx": "PDLTC-CR",
+      "filename": "GSM9104967_ALL-CR-72_RSEC_MolsPerCell.csv.gz",
+      "bytes": 65209698,
+      "sha256": "ec94e08c3590f1981799ae7a0fef4186fcf6e8538a8b5d42855f3810c446cc46",
+      "n_cells": 21706,
+      "n_header_cols": 23801,
+      "n_pabo_tags": 51,
+      "n_wta_mrna_cols": 23749,
+      "median_mrna_umi_per_cell": 5154.0,
+      "panel_rna_genes_found": [
+        "CD19",
+        "CD22",
+        "CD33",
+        "CD38",
+        "CD44",
+        "CD81"
+      ],
+      "panel_abseq_epitopes_found": [
+        "CD19:SJ25C1|CD19|AHS0030|pAbO",
+        "CD22|CD22|AHS0195|pAbO",
+        "CD33:WM53|CD33|AHS0044|pAbO",
+        "CD38|CD38|AHS0022|pAbO",
+        "CD44:G44-26|CD44|AHS0054|pAbO",
+        "CD44:L178|CD44|AHS0167|pAbO",
+        "CD81|CD81|AHS0021|pAbO"
+      ]
+    },
+    {
+      "gsm": "GSM9104969",
+      "sample_label": "ALL-CR-73",
+      "mouse_id": "M73",
+      "donor_pdx": "PDLTC-CR",
+      "filename": "GSM9104969_ALL-CR-73_RSEC_MolsPerCell.csv.gz",
+      "bytes": 54154029,
+      "sha256": "f363f0c71e673769eaa5b9fab32dbb7b99669def63b0715e5655e5d3b442c257",
+      "n_cells": 21293,
+      "n_header_cols": 23650,
+      "n_pabo_tags": 51,
+      "n_wta_mrna_cols": 23598,
+      "median_mrna_umi_per_cell": 3890.0,
+      "panel_rna_genes_found": [
+        "CD19",
+        "CD22",
+        "CD33",
+        "CD38",
+        "CD44",
+        "CD81"
+      ],
+      "panel_abseq_epitopes_found": [
+        "CD19:SJ25C1|CD19|AHS0030|pAbO",
+        "CD22|CD22|AHS0195|pAbO",
+        "CD33:WM53|CD33|AHS0044|pAbO",
+        "CD38|CD38|AHS0022|pAbO",
+        "CD44:G44-26|CD44|AHS0054|pAbO",
+        "CD44:L178|CD44|AHS0167|pAbO",
+        "CD81|CD81|AHS0021|pAbO"
+      ]
+    }
+  ],
+  "bulk_cd44_sorted_matrix": {
+    "present": true,
+    "bytes": 12260336,
+    "sha256": "a891d310e4e73c9c4c14f8665a42c3ed7a21e21c684cab30556772abf5075f2f",
+    "n_semicolon_cols": 24,
+    "n_gene_rows": 20704,
+    "sample_cols": [
+      "G1-neg_1",
+      "G1-neg_2",
+      "G1-neg_3",
+      "G1-pos_1",
+      "G1-pos_2",
+      "G1-pos_3"
+    ],
+    "note": "Sorted CD44-neg vs CD44-pos PDLTC-CR bulk RNA-seq (mice #60/#62/#63); baseline hierarchy, not drug perturbation."
+  },
+  "output_csv": {
+    "path": "reports/phase34/gse302493_baseline_abseq_rna_concordance.csv",
+    "rows": 14,
+    "bytes": 4729,
+    "sha256": "4f0ed3db3d327a34d5ce4100c7908f9e9cd7b36388f747ba772bc4606e4fcd2f"
+  },
+  "caveat": "Strictly unperturbed baseline PDX surface-vs-RNA concordance (n=1 human donor across 2 mice). Cells are NOT independent biological replicates. Excluded from Phase 29 scoring."
+}

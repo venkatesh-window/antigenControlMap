@@ -38,7 +38,7 @@
 
 ### Slide 6 — B-ALL RNA Evidence Across Strictly Faceted Modalities
 - **Main message:** Each RNA platform retains its own unit, scale, replicate count, and caveat without cross-modality meta-analysis.
-- **Exact content:** Panel A `GSE214319` PyDESeq2 (`n=2 vs 2`; `REH-WT` mean-fit Jaccard `0.0041`; `CD276` filtered); Panel B `GSE78234` RMA (`n=4 vs 4`; `Jurkat` excluded); Panel C `GSE272398` `ZNF217` KO (`n=3 vs 3`); Panel D `E-MTAB-13204` `NALM6_noNK` (`n=1` pooled lane; `3` sgRNAs != bio replicates).
+- **Exact content:** Panel A `GSE214319` PyDESeq2 (`n=2 vs 2`; `REH-WT` mean-fit Jaccard `0.0041`; `CD276` filtered); Panel B `GSE78234` RMA (`n=4 vs 4`; `Jurkat` excluded); Panel C `GSE272398` `ZNF217` KO (`n=2 vs 2` per sgRNA contrast; `6` libraries total); Panel D `E-MTAB-13204` `NALM6_noNK` (`n=1` pooled lane; `3` sgRNAs != bio replicates).
 - **Recommended figure/table:** [fig2_rna_evidence_by_modality_facet.png](../reports/phase29/figures/fig2_rna_evidence_by_modality_facet.png).
 - **Suggested visual layout:** Large 2x2 faceted figure occupying ~80% of canvas with crisp caption footer.
 
@@ -56,7 +56,7 @@
 
 ### Slide 9 — Dynamic ChEMBL Discovery & Safety/Collateral Risk
 - **Main message:** ChEMBL evidence characterizes primary-target biochemical potency — not direct antigen binding — and must be weighed against normal-tissue and collateral-loss risk.
-- **Exact content:** `14/28` Stage C targets resolved in ChEMBL, `70` dynamic compounds, `254` pChEMBL rows, `5/6` cohort drugs (`Malt1-Mi2` unresolved); `GTEx v8` ubiquitous flags (`CD276`, `CD81`, `NUDT21`, `SRSF3`, `SPPL3`, `PRDX1`); `GSE221273` `Malt1-Mi2` collateral risk `1.00`; `Decitabine` `CD276` `+1.3024` checkpoint caution; `CD33`/`CD38` missing from local 20–22-gene safety panel.
+- **Exact content:** `14/28` Stage C targets resolved in ChEMBL, `70` PubChem-enriched compounds (`203` bioactivity + `60` mechanism = `263` total Stage D molecules), `254` pChEMBL rows, `5/6` cohort drugs (`Malt1-Mi2` unresolved); `GTEx v8` ubiquitous flags (`CD276`, `CD81`, `NUDT21`, `SRSF3`, `SPPL3`, `PRDX1`); `GSE221273` `Malt1-Mi2` collateral risk `1.00`; `Decitabine` `CD276` `+1.3024` checkpoint caution; `CD33`/`CD38` missing from local 20–22-gene safety panel.
 - **Recommended figure/table:** [fig5_chembl_dynamic_bioactivity.png](../reports/phase27/figures/fig5_chembl_dynamic_bioactivity.png) & [fig6_safety_and_collateral_risk_matrix.png](../reports/phase29/figures/fig6_safety_and_collateral_risk_matrix.png).
 - **Suggested visual layout:** Split 50/50 side-by-side charts with 2 concise takeaway bullets underneath.
 
