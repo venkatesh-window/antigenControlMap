@@ -1,0 +1,35 @@
+gene_symbol,in_gtex_v8_panel,gtex_non_lymphoid_ge_10_tpm,gtex_max_non_lymphoid_tpm,gtex_top_non_lymphoid_tissue,in_hpa_p5_panel,hpa_non_lymphoid_ge_10_ntpm,hpa_rna_tissue_specificity,hpa_safety_note,in_depmap_cn_panel,depmap_b_all_median_abs_cn,depmap_b_all_deep_del_lt_0_5,safety_profile_tier,safety_scope
+BTK,True,1,17.428,Lung,True,2,Tissue enhanced,Restricted non-lymphoid normal tissue profile (computational indicator only),True,,,RESTRICTED_NON_LYMPHOID_PROFILE,baseline_normal_tissue_or_genomic_indicator_only
+CD19,True,2,29.364,Small_Intestine_Terminal_Ileum,True,1,Group enriched,Restricted non-lymphoid normal tissue profile (computational indicator only),True,2.0,0.0,RESTRICTED_NON_LYMPHOID_PROFILE,baseline_normal_tissue_or_genomic_indicator_only
+CD22,True,10,201.146,Ovary,True,11,Tissue enhanced,Restricted non-lymphoid normal tissue profile (computational indicator only),True,2.0,0.0,MODERATE_NON_LYMPHOID_EXPRESSION,baseline_normal_tissue_or_genomic_indicator_only
+CD276,True,33,63.184,Cells_Cultured_fibroblasts,True,23,Low tissue specificity,BROAD_IHC_PROTEIN_STAINING (45 non-lymphoid High/Med entries),True,2.0,0.0,UBIQUITOUS_NON_LYMPHOID_CAUTION,baseline_normal_tissue_or_genomic_indicator_only
+CD33,False,,,,False,,,MISSING_FROM_LOCAL_SAFETY_PANEL,False,,,MISSING_FROM_LOCAL_SAFETY_PANEL,baseline_normal_tissue_or_genomic_indicator_only
+CD38,False,,,,False,,,MISSING_FROM_LOCAL_SAFETY_PANEL,False,,,MISSING_FROM_LOCAL_SAFETY_PANEL,baseline_normal_tissue_or_genomic_indicator_only
+CD72,True,0,7.745,Small_Intestine_Terminal_Ileum,True,1,Tissue enriched,Restricted non-lymphoid normal tissue profile (computational indicator only),True,2.0,0.0,RESTRICTED_NON_LYMPHOID_PROFILE,baseline_normal_tissue_or_genomic_indicator_only
+CD79A,True,3,81.736,Small_Intestine_Terminal_Ileum,True,10,Group enriched,EXPRESSED_IN_T_NK_CELLS (26.4 nTPM),True,2.0,0.0,MODERATE_NON_LYMPHOID_EXPRESSION,baseline_normal_tissue_or_genomic_indicator_only
+CD79B,False,,,,False,,,MISSING_FROM_LOCAL_SAFETY_PANEL,False,,,MISSING_FROM_LOCAL_SAFETY_PANEL,baseline_normal_tissue_or_genomic_indicator_only
+CD81,True,51,1119.46,Uterus,True,46,Low tissue specificity,UBIQUITOUS_NORMAL_TISSUE_RNA (46 non-lymphoid tissues >=10 nTPM); EXPRESSED_IN_T_NK_CELLS (34.1 nTPM),True,2.0,0.0,UBIQUITOUS_NON_LYMPHOID_CAUTION,baseline_normal_tissue_or_genomic_indicator_only
+CMIP,False,,,,False,,,MISSING_FROM_LOCAL_SAFETY_PANEL,False,,,MISSING_FROM_LOCAL_SAFETY_PANEL,baseline_normal_tissue_or_genomic_indicator_only
+EBF1,True,21,61.128,Adipose_Subcutaneous,True,6,Low tissue specificity,MISSING_IHC_DATA (never infer absent protein),True,2.0,1.0,UBIQUITOUS_NON_LYMPHOID_CAUTION,baseline_normal_tissue_or_genomic_indicator_only
+GPNMB,True,36,316.157,Cervix_Ectocervix,False,,,MISSING_FROM_LOCAL_SAFETY_PANEL,False,,,UBIQUITOUS_NON_LYMPHOID_CAUTION,baseline_normal_tissue_or_genomic_indicator_only
+HLA-DMA,False,,,,False,,,MISSING_FROM_LOCAL_SAFETY_PANEL,False,,,MISSING_FROM_LOCAL_SAFETY_PANEL,baseline_normal_tissue_or_genomic_indicator_only
+HLA-DPA1,False,,,,False,,,MISSING_FROM_LOCAL_SAFETY_PANEL,False,,,MISSING_FROM_LOCAL_SAFETY_PANEL,baseline_normal_tissue_or_genomic_indicator_only
+HLA-DPB1,False,,,,False,,,MISSING_FROM_LOCAL_SAFETY_PANEL,False,,,MISSING_FROM_LOCAL_SAFETY_PANEL,baseline_normal_tissue_or_genomic_indicator_only
+HLA-DQB1,False,,,,False,,,MISSING_FROM_LOCAL_SAFETY_PANEL,False,,,MISSING_FROM_LOCAL_SAFETY_PANEL,baseline_normal_tissue_or_genomic_indicator_only
+HLA-DRA,False,,,,False,,,MISSING_FROM_LOCAL_SAFETY_PANEL,False,,,MISSING_FROM_LOCAL_SAFETY_PANEL,baseline_normal_tissue_or_genomic_indicator_only
+HLA-DRB1,False,,,,False,,,MISSING_FROM_LOCAL_SAFETY_PANEL,False,,,MISSING_FROM_LOCAL_SAFETY_PANEL,baseline_normal_tissue_or_genomic_indicator_only
+HLA-DRB5,False,,,,False,,,MISSING_FROM_LOCAL_SAFETY_PANEL,False,,,MISSING_FROM_LOCAL_SAFETY_PANEL,baseline_normal_tissue_or_genomic_indicator_only
+IKZF1,True,2,11.056,Small_Intestine_Terminal_Ileum,True,4,Group enriched,EXPRESSED_IN_T_NK_CELLS (46.9 nTPM),True,2.0,1.0,RESTRICTED_NON_LYMPHOID_PROFILE,baseline_normal_tissue_or_genomic_indicator_only
+KLF16,False,,,,False,,,MISSING_FROM_LOCAL_SAFETY_PANEL,False,,,MISSING_FROM_LOCAL_SAFETY_PANEL,baseline_normal_tissue_or_genomic_indicator_only
+MS4A1,True,1,46.032,Small_Intestine_Terminal_Ileum,True,4,Tissue enriched,Restricted non-lymphoid normal tissue profile (computational indicator only),True,2.0,0.0,RESTRICTED_NON_LYMPHOID_PROFILE,baseline_normal_tissue_or_genomic_indicator_only
+MYB,False,,,,False,,,MISSING_FROM_LOCAL_SAFETY_PANEL,False,,,MISSING_FROM_LOCAL_SAFETY_PANEL,baseline_normal_tissue_or_genomic_indicator_only
+NUDT21,True,51,72.178,Brain_Cerebellar_Hemisphere,True,46,Low tissue specificity,UBIQUITOUS_NORMAL_TISSUE_RNA (46 non-lymphoid tissues >=10 nTPM); EXPRESSED_IN_T_NK_CELLS (27.7 nTPM); BROAD_IHC_PROTEIN_STAINING (32 non-lymphoid High/Med entries),True,2.0,0.0,UBIQUITOUS_NON_LYMPHOID_CAUTION,baseline_normal_tissue_or_genomic_indicator_only
+PAX5,True,0,4.087,Small_Intestine_Terminal_Ileum,True,0,Tissue enriched,Restricted non-lymphoid normal tissue profile (computational indicator only),True,2.0,2.0,RESTRICTED_NON_LYMPHOID_PROFILE,baseline_normal_tissue_or_genomic_indicator_only
+PRDX1,True,51,790.598,Esophagus_Mucosa,False,,,MISSING_FROM_LOCAL_SAFETY_PANEL,False,,,UBIQUITOUS_NON_LYMPHOID_CAUTION,baseline_normal_tissue_or_genomic_indicator_only
+SPPL3,True,47,84.05,Skin_Sun_Exposed_Lower_leg,True,46,Low tissue specificity,UBIQUITOUS_NORMAL_TISSUE_RNA (46 non-lymphoid tissues >=10 nTPM),True,2.0,0.0,UBIQUITOUS_NON_LYMPHOID_CAUTION,baseline_normal_tissue_or_genomic_indicator_only
+SRSF3,True,51,169.268,Ovary,True,46,Low tissue specificity,UBIQUITOUS_NORMAL_TISSUE_RNA (46 non-lymphoid tissues >=10 nTPM); EXPRESSED_IN_T_NK_CELLS (191.0 nTPM); BROAD_IHC_PROTEIN_STAINING (93 non-lymphoid High/Med entries),True,2.0,0.0,UBIQUITOUS_NON_LYMPHOID_CAUTION,baseline_normal_tissue_or_genomic_indicator_only
+STAT1,False,,,,False,,,MISSING_FROM_LOCAL_SAFETY_PANEL,False,,,MISSING_FROM_LOCAL_SAFETY_PANEL,baseline_normal_tissue_or_genomic_indicator_only
+TCF3,True,35,77.113,Testis,True,44,Low tissue specificity,UBIQUITOUS_NORMAL_TISSUE_RNA (44 non-lymphoid tissues >=10 nTPM),True,2.0,0.0,UBIQUITOUS_NON_LYMPHOID_CAUTION,baseline_normal_tissue_or_genomic_indicator_only
+TMEM131L,False,,,,False,,,MISSING_FROM_LOCAL_SAFETY_PANEL,False,,,MISSING_FROM_LOCAL_SAFETY_PANEL,baseline_normal_tissue_or_genomic_indicator_only
+ZC3H11A,False,,,,False,,,MISSING_FROM_LOCAL_SAFETY_PANEL,False,,,MISSING_FROM_LOCAL_SAFETY_PANEL,baseline_normal_tissue_or_genomic_indicator_only
+ZNF143,True,25,22.551,Testis,True,10,Low tissue specificity,EXPRESSED_IN_T_NK_CELLS (28.1 nTPM); BROAD_IHC_PROTEIN_STAINING (30 non-lymphoid High/Med entries),True,2.0,0.0,UBIQUITOUS_NON_LYMPHOID_CAUTION,baseline_normal_tissue_or_genomic_indicator_only
