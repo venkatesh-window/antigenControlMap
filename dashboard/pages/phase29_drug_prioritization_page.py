@@ -10,14 +10,18 @@ from src.visualization.phase29_views import (
     CONFIDENCE_TIERS,
     CORE5_ANTIGENS,
     EVIDENCE_TYPES,
+    PHASE35_SUPPLEMENTAL_GENES,
+    PHASE35_SUPPLEMENTAL_LABELS,
     available_risk_statuses,
     build_candidate_evidence_detail,
     build_markdown_export,
     compute_phase29_summary,
     filter_prioritization_df,
+    filter_supplemental_by_genes,
     filter_watchlist_df,
     format_ranking_export_df,
     load_phase29_bundle,
+    load_phase35_supplemental_bundle,
     resolve_reports_dir,
 )
 
@@ -189,6 +193,230 @@ def _render_evidence_inspector(bundle, filtered_queue: pd.DataFrame, filtered_wa
         st.info("No uncertainty flags recorded.")
 
 
+def _render_phase35_supplemental_tab() -> None:
+    """Render isolated Phase 35 safety & Phase 34 GSE302493 baseline context (never alters Phase 29 scores)."""
+    st.subheader("Phase 35 Supplemental Safety & Baseline Context")
+    badges = " | ".join(f"`{lbl}`" for lbl in PHASE35_SUPPLEMENTAL_LABELS)
+    st.error(
+        f"**Context Labels:** {badges} — "
+        "This supplemental view is strictly **read-only** and is **never fed into Phase 29 scores** "
+        "(`Panobinostat -> CD22 = 0.355`, `Panobinostat -> MS4A1 = 0.355`, "
+        "`Dexamethasone -> CD33 = 0.120`, `cellgemma_weight = 0.0`). "
+        "Normal-tissue RNA/IHC does **not** prove clinical toxicity, and baseline PDX/cell-line data "
+        "do **not** demonstrate post-treatment antigen restoration."
+    )
+
+    supp = load_phase35_supplemental_bundle()
+    if supp.missing_files:
+        st.warning(
+            "Missing supplemental evidence file(s): `"
+            + "`, `".join(supp.missing_files)
+            + "`. Available sections are still shown."
+        )
+    if supp.errors:
+        for err in supp.errors:
+            st.error(err)
+    if not supp.is_any_ready:
+        st.info("No Phase 35 supplemental safety or GSE302493 baseline files are currently available.")
+        return
+
+    sel_supp_genes = st.multiselect(
+        "Filter supplemental safety gene panel (GTEx v8 / HPA / DepMap CN)",
+        options=list(PHASE35_SUPPLEMENTAL_GENES),
+        default=list(PHASE35_SUPPLEMENTAL_GENES),
+        key="p36_supp_genes",
+    )
+
+    sec_gtex, sec_hpa, sec_cn, sec_gse = st.tabs([
+        "GTEx v8 RNA (TPM)",
+        "Human Protein Atlas (nTPM & IHC)",
+        "DepMap 24Q4 Copy Number",
+        "GSE302493 Baseline AbSeq & RNA",
+    ])
+
+    with sec_gtex:
+        st.markdown("**Modality:** Bulk normal-tissue median RNA (`TPM`) | **Labels:** `BASELINE ONLY` | `NOT CLINICALLY VALIDATED`")
+        st.caption(
+            "Source: **GTEx Portal API v2** — `dataset_version = gtex_v8 / GENCODE v26 / GRCh38.p12` "
+            "(`54` total tissues = `51` non-lymphoid + `3` lymphoid/blood: `Whole_Blood`, `Spleen`, "
+            "`Cells_EBV-transformed_lymphocytes`). Units (`TPM`) are strictly separate from HPA `nTPM`."
+        )
+        gtex_sum = filter_supplemental_by_genes(supp.safety_summary, sel_supp_genes)
+        if not gtex_sum.empty:
+            gtex_sum_cols = [
+                c
+                for c in (
+                    "gene_symbol",
+                    "ensembl_id",
+                    "gtex_gencode_id",
+                    "gtex_tissues_total",
+                    "gtex_non_lymphoid_total",
+                    "gtex_non_lymphoid_ge_1_tpm",
+                    "gtex_non_lymphoid_ge_10_tpm",
+                    "gtex_max_non_lymphoid_tpm",
+                    "gtex_top3_non_lymphoid",
+                    "gtex_whole_blood_tpm",
+                    "clinical_toxicity_proven",
+                    "phase29_score_impact",
+                )
+                if c in gtex_sum.columns
+            ]
+            st.markdown("##### Gene-Level GTEx v8 Summary")
+            st.dataframe(gtex_sum[gtex_sum_cols], width="stretch", hide_index=True)
+
+        gtex_df = filter_supplemental_by_genes(supp.gtex_v8, sel_supp_genes)
+        if gtex_df.empty:
+            st.info("No GTEx v8 tissue rows match the selected gene filter (or file unavailable).")
+        else:
+            missing_n = int((gtex_df["evidence_status"].astype(str) != "MEASURED").sum()) if "evidence_status" in gtex_df.columns else 0
+            st.caption(f"Showing `{len(gtex_df)}` tissue-gene rows (`non-MEASURED / missing rows = {missing_n}`).")
+            st.dataframe(gtex_df, width="stretch", hide_index=True)
+
+    with sec_hpa:
+        st.markdown("**Modality:** Sorted tissue/blood RNA (`nTPM`) + IHC metadata | **Labels:** `BASELINE ONLY` | `NOT CLINICALLY VALIDATED`")
+        st.caption(
+            "Source: **Human Protein Atlas JSON API** (`https://www.proteinatlas.org/{ENSG}.json`, "
+            "live snapshot fetched `2026-12-25`; version tag is not embedded in per-gene JSON). "
+            "Unreturned tissue/blood keys represent unenriched or unreported fields, **never zero expression**."
+        )
+        hpa_sum = filter_supplemental_by_genes(supp.safety_summary, sel_supp_genes)
+        if not hpa_sum.empty:
+            hpa_sum_cols = [
+                c
+                for c in (
+                    "gene_symbol",
+                    "ensembl_id",
+                    "hpa_rna_tissue_specificity",
+                    "hpa_rna_blood_specificity",
+                    "hpa_ihc_reliability",
+                    "hpa_subcellular_location",
+                    "hpa_data_version_note",
+                    "clinical_toxicity_proven",
+                    "phase29_score_impact",
+                )
+                if c in hpa_sum.columns
+            ]
+            st.markdown("##### HPA Specificity, IHC Reliability & Missing-Evidence Indicators")
+            st.dataframe(hpa_sum[hpa_sum_cols], width="stretch", hide_index=True)
+            if "hpa_ihc_reliability" in hpa_sum.columns:
+                missing_ihc = hpa_sum[hpa_sum["hpa_ihc_reliability"].astype(str).str.contains("MISSING", case=False, na=True)]
+                if not missing_ihc.empty:
+                    mg = ", ".join(missing_ihc["gene_symbol"].astype(str).tolist())
+                    st.warning(
+                        f"**Missing Evidence Indicator (`MISSING_NOT_REPORTED`):** `{mg}` lacks reported "
+                        "HPA IHC reliability and/or subcellular localization metadata. Empty HPA "
+                        "`RNA tissue specific nTPM` entries (`Low tissue specificity`) do **not** mean zero RNA."
+                    )
+
+        hpa_df = filter_supplemental_by_genes(supp.hpa_evidence, sel_supp_genes)
+        if hpa_df.empty:
+            st.info("No HPA measured tissue/blood nTPM rows match the selected gene filter (or file unavailable).")
+        else:
+            st.markdown("##### HPA Measured Tissue- and Blood-Cell-Specific `nTPM` Rows")
+            st.dataframe(hpa_df, width="stretch", hide_index=True)
+
+    with sec_cn:
+        st.markdown("**Modality:** Somatic cell-line absolute copy number (`CN`) & damaging mutations | **Labels:** `BASELINE ONLY` | `NOT POST-TREATMENT`")
+        st.caption(
+            "Source: **DEPMAP_24Q4_PUBLIC** (`OmicsAbsoluteCNGene.csv`, `OmicsSomaticMutationsMatrixDamaging.csv`, "
+            "`Model.csv`; `1,607` pan-cancer / `220` lymphoid / `33` B-ALL lines). "
+            "**`combined_with_normal_tissue_expression = False`** — tumor cell-line genomics are never pooled with GTEx/HPA normal-tissue expression."
+        )
+        cn_df = filter_supplemental_by_genes(supp.depmap_cn, sel_supp_genes)
+        if cn_df.empty:
+            st.info("No DepMap 24Q4 copy-number rows match the selected gene filter (or file unavailable).")
+        else:
+            st.dataframe(cn_df, width="stretch", hide_index=True)
+
+    with sec_gse:
+        st.markdown("**Modality:** Unperturbed baseline PDX CITE-seq/AbSeq (`CLR`) & WTA mRNA (`log1p CP10k`) | **Labels:** `BASELINE ONLY` | `NOT POST-TREATMENT` | `NOT CLINICALLY VALIDATED`")
+        gse_meta = supp.gse302493_summary or {}
+        st.warning(
+            "**Not a post-treatment restoration assay:** "
+            f"`{gse_meta.get('disease_context', 'Adult BCP-ALL PDX (PDLTC-CR, 1 human donor, 2 NSG mice M72/M73)')}` | "
+            f"`is_post_treatment_restoration_assay = {gse_meta.get('is_post_treatment_restoration_assay', False)}` | "
+            f"`post_treatment_surface_protein_status = {gse_meta.get('post_treatment_surface_protein_status', 'NOT_EXPERIMENTALLY_MEASURED')}`. "
+            "Individual cells (`42,999` across `M72`/`M73`) are **not** independent biological replicates."
+        )
+        absent_genes = gse_meta.get("absent_panel_abseq_genes", [])
+        if absent_genes:
+            st.info(
+                "**Missing AbSeq Panel Coverage Indicator:** Absent from `GSE302493` `51`-tag `pAbO` AbSeq panel: `"
+                + "`, `".join(str(g) for g in absent_genes)
+                + "` (absent measurement != zero protein)."
+            )
+
+        if supp.gse302493_abseq is None or supp.gse302493_abseq.empty:
+            st.info("`reports/phase34/gse302493_baseline_abseq_rna_concordance.csv` is unavailable.")
+        else:
+            gse_df = supp.gse302493_abseq.copy()
+            abseq_cols = [
+                c
+                for c in (
+                    "dataset_id",
+                    "gsm_accession",
+                    "sample_label",
+                    "mouse_id",
+                    "n_cells",
+                    "gene_symbol",
+                    "abseq_epitope_col",
+                    "n_pabo_tags_in_clr",
+                    "abseq_clr_mean",
+                    "abseq_clr_median",
+                    "abseq_pct_nonzero",
+                    "treatment_condition",
+                    "post_treatment_surface_protein_status",
+                )
+                if c in gse_df.columns
+            ]
+            rna_cols = [
+                c
+                for c in (
+                    "dataset_id",
+                    "gsm_accession",
+                    "sample_label",
+                    "mouse_id",
+                    "n_cells",
+                    "gene_symbol",
+                    "abseq_epitope_col",
+                    "rna_present_in_wta",
+                    "rna_log1p_cp10k_mean",
+                    "rna_pct_nonzero",
+                    "single_cell_spearman_rho",
+                    "single_cell_spearman_p",
+                    "treatment_condition",
+                )
+                if c in gse_df.columns
+            ]
+            st.markdown("##### Baseline Surface AbSeq Observations (`CLR`, `51`-tag denominator — `NOT POST-TREATMENT`)")
+            st.dataframe(gse_df[abseq_cols], width="stretch", hide_index=True)
+
+            st.markdown("##### Baseline WTA mRNA (`log1p CP10k`) & Within-Cell RNA–AbSeq Rank Concordance (Strictly Separate Table)")
+            st.caption(
+                "Note: `CD44` has two distinct epitopes (`G44-26` vs `L178`) with opposite within-cell Spearman "
+                "correlations (`-0.0797` vs `+0.4436` in `M72`), illustrating epitope-specific measurement limits."
+            )
+            st.dataframe(gse_df[rna_cols], width="stretch", hide_index=True)
+
+            bulk_note = gse_meta.get("bulk_cd44_sorted_matrix")
+            if isinstance(bulk_note, dict) and bulk_note.get("present"):
+                st.caption(
+                    f"Companion sorted bulk RNA-seq matrix archived locally (not drug perturbation): "
+                    f"`{bulk_note.get('n_gene_rows')} genes`, columns `{bulk_note.get('sample_cols')}` — "
+                    f"{bulk_note.get('note', '')}"
+                )
+
+    st.markdown("**Supplemental Source Files (Repository-Relative; Excluded from Phase 29 Scoring)**")
+    st.markdown(
+        "- `reports/phase35/phase35_safety_summary.csv`\n"
+        "- `reports/phase35/phase35_gtex_v8_tissue_expression.csv`\n"
+        "- `reports/phase35/phase35_hpa_safety_evidence.csv`\n"
+        "- `reports/phase35/phase35_depmap_cn_safety_context.csv`\n"
+        "- `reports/phase34/gse302493_baseline_abseq_rna_concordance.csv`\n"
+        "- `reports/phase34/gse302493_baseline_summary.json`"
+    )
+
+
 def render_page() -> None:
     st.title("Phase 29 Drug Prioritization Explorer")
     st.caption(
@@ -306,11 +534,12 @@ def render_page() -> None:
         same_dataset_down_only=same_ds_only,
     )
 
-    tab_queue, tab_detail, tab_wl, tab_figs = st.tabs([
+    tab_queue, tab_detail, tab_wl, tab_figs, tab_supp = st.tabs([
         f"Prioritization Queue ({len(filtered_queue)} / {summary['prioritization_rows']})",
         "Evidence Inspector",
         f"Quarantined Watchlist ({len(filtered_wl)} / {summary['watchlist_rows']})",
         "Figures & Provenance",
+        "Phase 35 Supplemental Safety & Baseline Context",
     ])
 
     with tab_queue:
@@ -436,6 +665,9 @@ def render_page() -> None:
             "- `reports/phase28/phase28_qc_summary.json`\n"
             "- `reports/phase28/phase28_target_qc.csv`"
         )
+
+    with tab_supp:
+        _render_phase35_supplemental_tab()
 
 
 render_page()

@@ -1,0 +1,83 @@
+{
+  "phase": "phase36",
+  "generated_utc": "2026-12-25T12:23:24Z",
+  "base_commit": "98a5b8b37ebce20b7f7450fa3fd2ce7d22e22ac9",
+  "branch": "main",
+  "experiments_performed": false,
+  "phase29_scores_modified": false,
+  "github_release_published": false,
+  "primary_hypotheses": [
+    "Panobinostat -> CD22 (MODERATE, 0.355, KOPN-8 only, paired BH 0.0300, Welch BH 0.1760)",
+    "Panobinostat -> MS4A1 (MODERATE, 0.355, KOPN-8 only, paired BH 0.0073, Welch BH 0.0247)"
+  ],
+  "verified_phase29_summary": {
+    "total_hypotheses": 296,
+    "prioritization_queue": 285,
+    "watchlist": 11,
+    "HIGH": 0,
+    "MODERATE": 2,
+    "LOW": 224,
+    "INSUFFICIENT_EVIDENCE": 70,
+    "cellgemma_weight": 0.0,
+    "panobinostat_cd22": 0.355,
+    "panobinostat_ms4a1": 0.355,
+    "dexamethasone_cd33": 0.12
+  },
+  "tests": {
+    "targeted_p29_p32_p35": "14 passed in 7.66s",
+    "full_pytest_excl_p36_manifest": "164 passed, 1 warning in 1634.57s (0:27:14)",
+    "phase36_initial_apptest": "3 passed, 2 deselected in 5.51s"
+  },
+  "supplemental_dashboard_files_modified": [
+    "src/visualization/phase29_views.py",
+    "dashboard/pages/phase29_drug_prioritization_page.py"
+  ],
+  "deliverables_count": 9,
+  "deliverables": [
+    {
+      "path": "reports/phase36/phase36_executive_summary.md",
+      "bytes": 5544,
+      "sha256": "f5e4595efbb7549003b2179d87416a3e851ebb1231776e62570bdc066c450f30"
+    },
+    {
+      "path": "reports/phase36/phase36_experimental_validation_protocol.md",
+      "bytes": 12971,
+      "sha256": "df17e8286c41f8c9d36a03bfe8f9f62b58cb5288201a86f3baf2beae39828129"
+    },
+    {
+      "path": "reports/phase36/phase36_assay_design_and_controls.md",
+      "bytes": 9924,
+      "sha256": "b0c8b7b36eebddcfcb53f7a8497fe05b12e87f3f6c3fb6050a657976b3805efe"
+    },
+    {
+      "path": "reports/phase36/phase36_statistical_analysis_plan.md",
+      "bytes": 6813,
+      "sha256": "eba3f4ac49bdc768cd475c97e5fa2499238e1e057edfaf340d5640520d4ba8a0"
+    },
+    {
+      "path": "reports/phase36/phase36_success_failure_criteria.md",
+      "bytes": 6709,
+      "sha256": "71e96548d794dcdb40447b3cb26e40f5f0ea03f9cdb182e8888d30a82b791030"
+    },
+    {
+      "path": "reports/phase36/phase36_wetlab_handoff.md",
+      "bytes": 6054,
+      "sha256": "ee64793a2927b39007447207e9f2089d628ca2fac837fc4785701e3ffc51d10e"
+    },
+    {
+      "path": "reports/phase36/phase36_supplemental_dashboard_validation.md",
+      "bytes": 5079,
+      "sha256": "e6763009a5a21492554b3ec040ebbdeb889e8dfe4bd1e6204582a2333d153605"
+    },
+    {
+      "path": "reports/phase36/phase36_reproducibility_and_limitations.md",
+      "bytes": 5173,
+      "sha256": "3d9ef60b9344cc41c082c0125b73c7c0255af4b306569b764a56d09b704fccde"
+    },
+    {
+      "path": "reports/phase36/phase36_validation_report.md",
+      "bytes": 4297,
+      "sha256": "2a6c803c751d7a79e89526660e33778280b4be825abb1014d8fe2093446a57b4"
+    }
+  ]
+}

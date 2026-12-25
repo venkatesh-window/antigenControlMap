@@ -42,6 +42,23 @@ OPTIONAL_SUPPORT_FILES: dict[str, str] = {
     "phase28_qc_summary": "phase28/phase28_qc_summary.json",
 }
 
+PHASE35_SUPPLEMENTAL_GENES: tuple[str, ...] = ("CD33", "CD38", "GPNMB")
+
+PHASE35_SUPPLEMENTAL_LABELS: tuple[str, ...] = (
+    "BASELINE ONLY",
+    "NOT POST-TREATMENT",
+    "NOT CLINICALLY VALIDATED",
+)
+
+PHASE35_SUPPLEMENTAL_FILES: dict[str, str] = {
+    "safety_summary": "phase35/phase35_safety_summary.csv",
+    "gtex_v8": "phase35/phase35_gtex_v8_tissue_expression.csv",
+    "hpa_evidence": "phase35/phase35_hpa_safety_evidence.csv",
+    "depmap_cn": "phase35/phase35_depmap_cn_safety_context.csv",
+    "gse302493_abseq": "phase34/gse302493_baseline_abseq_rna_concordance.csv",
+    "gse302493_summary": "phase34/gse302493_baseline_summary.json",
+}
+
 EXPECTED_PHASE29_COUNTS: dict[str, int] = {
     "total_hypotheses": 296,
     "prioritization_rows": 285,
@@ -137,6 +154,76 @@ class Phase29Bundle:
             and self.hypotheses is not None
             and self.watchlist is not None
         )
+
+
+@dataclass
+class Phase35SupplementalBundle:
+    """Strictly read-only supplemental safety and baseline context (never fed into Phase 29 scores)."""
+
+    reports_rel_prefix: str = "reports"
+    safety_summary: pd.DataFrame | None = None
+    gtex_v8: pd.DataFrame | None = None
+    hpa_evidence: pd.DataFrame | None = None
+    depmap_cn: pd.DataFrame | None = None
+    gse302493_abseq: pd.DataFrame | None = None
+    gse302493_summary: dict[str, Any] = field(default_factory=dict)
+    missing_files: list[str] = field(default_factory=list)
+    errors: list[str] = field(default_factory=list)
+    phase29_score_impact: str = "NONE_READ_ONLY_SEPARATE_SUPPLEMENTAL"
+    status_labels: tuple[str, ...] = PHASE35_SUPPLEMENTAL_LABELS
+
+    @property
+    def is_any_ready(self) -> bool:
+        return any(
+            obj is not None
+            for obj in (
+                self.safety_summary,
+                self.gtex_v8,
+                self.hpa_evidence,
+                self.depmap_cn,
+                self.gse302493_abseq,
+            )
+        )
+
+    @property
+    def is_complete(self) -> bool:
+        return not self.missing_files and not self.errors and self.is_any_ready
+
+
+def load_phase35_supplemental_bundle(reports_dir: Path | None = None) -> Phase35SupplementalBundle:
+    """Load isolated Phase 35 safety tables and Phase 34 GSE302493 baseline AbSeq/RNA files."""
+    rep_dir = resolve_reports_dir(reports_dir)
+    bundle = Phase35SupplementalBundle(reports_rel_prefix="reports")
+
+    for attr, rel in PHASE35_SUPPLEMENTAL_FILES.items():
+        fp = rep_dir / rel
+        if not fp.exists():
+            bundle.missing_files.append(f"reports/{rel}")
+            continue
+        try:
+            if rel.endswith(".json"):
+                setattr(bundle, attr, json.loads(fp.read_text(encoding="utf-8")))
+            else:
+                setattr(bundle, attr, _read_csv_safe(fp))
+        except Exception as exc:  # pragma: no cover - defensive read guard
+            bundle.errors.append(f"Failed to read reports/{rel}: {exc}")
+
+    return bundle
+
+
+def filter_supplemental_by_genes(
+    df: pd.DataFrame | None,
+    genes: list[str] | tuple[str, ...] | None,
+) -> pd.DataFrame:
+    """Filter a supplemental evidence table by ``gene_symbol`` without modifying values or NaNs."""
+    if df is None or df.empty:
+        return pd.DataFrame()
+    if genes is None:
+        return df.copy()
+    if "gene_symbol" not in df.columns:
+        return df.copy()
+    allowed = {str(g).strip().upper() for g in genes}
+    return df[df["gene_symbol"].astype(str).str.strip().str.upper().isin(allowed)].reset_index(drop=True)
 
 
 def resolve_reports_dir(reports_dir: Path | None = None) -> Path:
