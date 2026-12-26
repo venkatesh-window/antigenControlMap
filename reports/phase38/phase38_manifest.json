@@ -1,0 +1,71 @@
+{
+  "phase": "phase38",
+  "generated_utc": "2026-12-26T07:17:57Z",
+  "base_commit": "2ed362049cfe711246dc0a86062aaa1c9214dc3e",
+  "branch": "main",
+  "real_bulk_rnaseq_data_ingested": false,
+  "data_status": "AWAITING_REAL_BULK_RNASEQ_DATA",
+  "synthetic_fixtures_location": "tests/phase38/fixtures/",
+  "phase29_scores_modified": false,
+  "github_release_published": false,
+  "verified_phase29_summary": {
+    "total_hypotheses": 296,
+    "prioritization_queue": 285,
+    "watchlist": 11,
+    "HIGH": 0,
+    "MODERATE": 2,
+    "LOW": 224,
+    "INSUFFICIENT_EVIDENCE": 70,
+    "cellgemma_weight": 0.0,
+    "panobinostat_cd22": 0.355,
+    "panobinostat_ms4a1": 0.355,
+    "dexamethasone_cd33": 0.12
+  },
+  "tests": {
+    "targeted_p29_p32_p35_p36_p37_p38": "29 passed in 52.52s",
+    "full_pytest": "179 passed, 1 warning in 212.53s (0:03:32)"
+  },
+  "deliverables_count": 8,
+  "deliverables": [
+    {
+      "path": "reports/phase38/phase38_executive_summary.md",
+      "bytes": 2070,
+      "sha256": "c1a50fb1164e94b8df8daa7b8f11f947b7e447ce1294fc5539aef0d743e0f23a"
+    },
+    {
+      "path": "reports/phase38/phase38_deseq2_methodology.md",
+      "bytes": 2871,
+      "sha256": "c8fe7e1f739dce29719eb9559804dd0273aa1aac5f92b18096957fdcfaac8445"
+    },
+    {
+      "path": "reports/phase38/phase38_data_dictionary.md",
+      "bytes": 2470,
+      "sha256": "ad0ec9e2e0349c9600f94816cbce36626b13550a62ccf6557739f91ea5b7e0dd"
+    },
+    {
+      "path": "reports/phase38/phase38_upload_validation_report.md",
+      "bytes": 1962,
+      "sha256": "e3f2bd04687d7f944006e26fdc83d17b3609db67c1909fcaaf4112a53ca4c732"
+    },
+    {
+      "path": "reports/phase38/phase38_dashboard_validation.md",
+      "bytes": 1596,
+      "sha256": "46e9fde64dcfc7e734de759dbf65bb0ba78852234a87d9b89fbc1ea7af934650"
+    },
+    {
+      "path": "reports/phase38/phase38_reproducibility_report.md",
+      "bytes": 1181,
+      "sha256": "9aba4ab8cb28890377af672ee1d70ca9a4542f593740cf25a13660e9ac389572"
+    },
+    {
+      "path": "reports/phase38/phase38_scientific_limitations.md",
+      "bytes": 1590,
+      "sha256": "83a4027869d4197cd3519b43beb0a472737b225b2a5a7a1da863c1fbaa9269e6"
+    },
+    {
+      "path": "reports/phase38/phase38_validation_report.md",
+      "bytes": 3228,
+      "sha256": "8c035e65728e447c57581a1504c0de3ff38fb8238cdd6b4e182f099125c6e256"
+    }
+  ]
+}

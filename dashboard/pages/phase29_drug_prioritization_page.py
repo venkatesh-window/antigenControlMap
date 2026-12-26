@@ -2,11 +2,21 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+import tempfile
+
 import pandas as pd
 import streamlit as st
 
 from src.pipeline.phase37.runner import load_phase37_dashboard_state
 from src.pipeline.phase37.schemas import INPUT_FILE_SCHEMAS
+from src.pipeline.phase38.dashboard_loader import load_phase38_dashboard_state
+from src.pipeline.phase38.schemas import PHASE38_TARGET_ANTIGENS, SUPPORTED_UPLOAD_FILES, SYNTHETIC_WATERMARK
+from src.pipeline.phase38.upload_workflow import (
+    build_independent_evidence_comparison,
+    execute_confirmed_upload_analysis,
+    stage_and_validate_uploads,
+)
 from src.visualization.phase29_views import (
     COMPACT_RANKING_COLUMNS,
     CONFIDENCE_TIERS,
@@ -419,6 +429,164 @@ def _render_phase35_supplemental_tab() -> None:
     )
 
 
+def _render_phase38_upload_workflow() -> None:
+    """Safe, non-executing interactive upload -> preview -> validate -> confirm -> run workflow."""
+    with st.expander("Interactive Experimental Data Upload & Validation (Phase 38)", expanded=False):
+        st.caption(
+            "Supported filenames: `"
+            + "`, `".join(str(v["filename"]) for v in SUPPORTED_UPLOAD_FILES.values())
+            + "`. Files are staged into an isolated temporary folder, never executed as code, "
+            "and never overwrite historical raw datasets. Explicit provenance selection and confirmation are required."
+        )
+        uploaded = st.file_uploader(
+            "Upload CSV / TSV / sha256sums.txt files",
+            type=["csv", "tsv", "txt"],
+            accept_multiple_files=True,
+            key="p38_file_uploader",
+        )
+        if uploaded:
+            file_map = {uf.name: uf.getvalue() for uf in uploaded}
+            if st.button("Preview & Validate Uploaded Files", key="p38_validate_btn"):
+                stage_dir = Path(tempfile.mkdtemp(prefix="antigen_p38_stage_"))
+                rep = stage_and_validate_uploads(file_map, stage_dir)
+                st.session_state["p38_upload_validation"] = rep
+
+        val_rep = st.session_state.get("p38_upload_validation")
+        if val_rep:
+            if val_rep.get("errors"):
+                st.error("Validation errors detected:\n" + "\n".join(f"- {e}" for e in val_rep["errors"]))
+            if val_rep.get("warnings"):
+                st.warning("Warnings:\n" + "\n".join(f"- {w}" for w in val_rep["warnings"]))
+            st.dataframe(pd.DataFrame(val_rep.get("files", [])), width="stretch", hide_index=True)
+
+            previews = val_rep.get("previews", {})
+            if previews:
+                pv_name = st.selectbox("Preview uploaded table (top 5 rows)", options=list(previews.keys()), key="p38_pv_sel")
+                st.dataframe(pd.DataFrame(previews[pv_name]), width="stretch", hide_index=True)
+
+            prov_choice = st.radio(
+                "Explicit provenance classification (required — never auto-assigned as REAL)",
+                options=["UNSELECTED", "REAL_EXPERIMENTAL_DATA", "SYNTHETIC_TEST_FIXTURE"],
+                horizontal=True,
+                key="p38_prov_choice",
+            )
+            confirmed = st.checkbox(
+                "I confirm the selected provenance class and authorize analysis of the validated staged copy.",
+                value=False,
+                key="p38_confirm_run",
+            )
+            can_run = bool(val_rep.get("valid_for_analysis") and confirmed and prov_choice != "UNSELECTED")
+            if st.button("Run Validated Analysis", disabled=not can_run, key="p38_run_btn"):
+                out_dir = Path(tempfile.mkdtemp(prefix="antigen_p38_run_"))
+                res = execute_confirmed_upload_analysis(
+                    val_rep,
+                    out_dir,
+                    provenance_class=prov_choice,
+                    explicit_user_confirmation=confirmed,
+                )
+                st.session_state["p38_last_session_result"] = res
+                st.session_state["p38_last_session_outdir"] = str(out_dir)
+                st.success(f"Analysis finished (provenance=`{prov_choice}`, outputs isolated in temporary run directory).")
+
+
+def _render_phase38_bulk_rnaseq_tab() -> None:
+    """Render Phase 38 Bulk RNA-seq PyDESeq2 results without modifying Phase 29 scores."""
+    st.subheader("Phase 38 Bulk RNA-seq (PyDESeq2 Raw Integer Counts)")
+    st.caption(
+        "Raw unnormalized integer counts only (`TPM/FPKM/VST` rejected). Bulk RNA-seq is kept strictly "
+        "separate from RT-qPCR, surface flow cytometry, cell health, and CAR-T cytotoxicity. "
+        "Zero Phase 29 score impact."
+    )
+
+    state = load_phase38_dashboard_state()
+    session_res = st.session_state.get("p38_last_session_result")
+    bulk_payload = None
+    p37_payload = None
+    run_fig_dir: Path | None = None
+    prov_label = state["data_provenance_class"]
+    display_status = state["status"]
+
+    if state["is_real_experimental_data"] and state["payload"] is not None:
+        bulk_payload = state["payload"]
+        run_fig_dir = resolve_reports_dir() / "phase38" / "runtime_real_run" / "figures"
+        p37_state = load_phase37_dashboard_state()
+        p37_payload = p37_state.get("payload")
+    elif session_res and session_res.get("bulk_rnaseq_executed"):
+        bulk_payload = session_res["bulk_rnaseq_results"]
+        p37_payload = session_res.get("phase37_results")
+        prov_label = str(session_res.get("provenance_class", "UNKNOWN"))
+        display_status = f"SESSION_RUN_{prov_label}"
+        out_base = st.session_state.get("p38_last_session_outdir")
+        if out_base:
+            run_fig_dir = Path(out_base) / "bulk_rnaseq_outputs" / "figures"
+
+    k1, k2, k3, k4 = st.columns(4)
+    k1.metric("Bulk RNA-seq Status", display_status)
+    k2.metric("Data Provenance", prov_label)
+    k3.metric("Surface Protein From RNA", "NEVER")
+    k4.metric("Phase 29 Score Impact", "NONE")
+
+    if bulk_payload is None:
+        st.warning(
+            f"**Missing-Data & Provenance Notice:** {state['message']} "
+            f"(Expected real-data path: `{state['results_path']}`)."
+        )
+        st.markdown("##### Independent 5-Modality Evidence Comparison Scaffold (Zero Pooling / Zero Double Counting)")
+        comp_df = build_independent_evidence_comparison(None, None)
+        st.dataframe(comp_df, width="stretch", hide_index=True)
+        return
+
+    if prov_label != "REAL_EXPERIMENTAL_DATA":
+        st.error(f"**{SYNTHETIC_WATERMARK}** — Interactive session output only; NOT biological evidence.")
+    else:
+        st.info("**PROVENANCE:** `REAL_EXPERIMENTAL_DATA` (RNA abundance only — NOT surface-protein restoration or clinical efficacy).")
+
+    cfg = bulk_payload.get("config", {})
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Design Formula", str(cfg.get("design_formula", "N/A")))
+    c2.metric("Genes Tested", str(cfg.get("n_genes_tested", 0)))
+    c3.metric("Sig (padj < alpha)", str(cfg.get("n_sig_padj_alpha", 0)))
+    c4.metric("Fit Type Used", str(cfg.get("fit_type_used", "N/A")))
+
+    st.markdown("##### Target-Antigen Summaries (`CD19`, `CD22`, `MS4A1`, `CD33`, `CD276`, `CD79A`, `CD72`)")
+    st.dataframe(pd.DataFrame(bulk_payload.get("target_antigens", [])), width="stretch", hide_index=True)
+
+    b_meta, b_figs, b_de, b_cmp, b_prov = st.tabs([
+        "Samples, Groups & Batch",
+        "PCA, Distance Heatmap & Volcano",
+        "Top DE Results",
+        "5-Modality Comparison (Unpooled)",
+        "QC Warnings & Provenance",
+    ])
+    with b_meta:
+        st.dataframe(pd.DataFrame(bulk_payload.get("sample_metadata", [])), width="stretch", hide_index=True)
+        st.caption(f"Biological replicates per condition: `{cfg.get('bio_reps_per_condition', {})}` | Batch levels: `{cfg.get('batch_levels', [])}`")
+    with b_figs:
+        if run_fig_dir and run_fig_dir.exists():
+            for fn, cap in [
+                ("fig1_bulk_rnaseq_pca.png", "PCA on log2(normalized counts + 1)"),
+                ("fig2_bulk_rnaseq_sample_distance_heatmap.png", "Sample-Distance Heatmap (Euclidean)"),
+                ("fig3_bulk_rnaseq_volcano.png", "Differential Expression Volcano Plot"),
+            ]:
+                fp = run_fig_dir / fn
+                if fp.exists():
+                    st.image(str(fp), caption=cap, width="stretch")
+        else:
+            st.info("Generated figure PNGs are unavailable for this run.")
+    with b_de:
+        st.dataframe(pd.DataFrame(bulk_payload.get("top_de_genes", [])), width="stretch", hide_index=True)
+    with b_cmp:
+        st.dataframe(build_independent_evidence_comparison(bulk_payload, p37_payload), width="stretch", hide_index=True)
+    with b_prov:
+        warns = cfg.get("warnings", [])
+        if warns:
+            for w in warns:
+                st.warning(w)
+        else:
+            st.info("No QC warnings recorded.")
+        st.json({"software_versions": bulk_payload.get("software_versions", {}), "input_manifest": bulk_payload.get("input_manifest", {})})
+
+
 def _render_phase37_validation_tab() -> None:
     """Render prospective Phase 37 experimental validation status (never modifies Phase 29 scores)."""
     st.subheader("Phase 37 Experimental Validation (Prospective Pipeline)")
@@ -463,6 +631,7 @@ def _render_phase37_validation_tab() -> None:
             {"Tier": "Final Outcome Classification", "Status": "INSUFFICIENT_DATA", "Bio Replicates": 0, "Rule": "SUCCESS / PARTIAL_SUCCESS / FAILURE / INSUFFICIENT_DATA"},
         ]
         st.dataframe(pd.DataFrame(tier_rows), width="stretch", hide_index=True)
+        _render_phase38_upload_workflow()
         return
 
     payload = state["payload"]
@@ -510,6 +679,7 @@ def _render_phase37_validation_tab() -> None:
         with st.expander("Ingestion & QC Warnings", expanded=True):
             for w in warns:
                 st.write(f"- {w}")
+    _render_phase38_upload_workflow()
 
 
 def render_page() -> None:
@@ -629,13 +799,14 @@ def render_page() -> None:
         same_dataset_down_only=same_ds_only,
     )
 
-    tab_queue, tab_detail, tab_wl, tab_figs, tab_supp, tab_p37 = st.tabs([
+    tab_queue, tab_detail, tab_wl, tab_figs, tab_supp, tab_p37, tab_p38 = st.tabs([
         f"Prioritization Queue ({len(filtered_queue)} / {summary['prioritization_rows']})",
         "Evidence Inspector",
         f"Quarantined Watchlist ({len(filtered_wl)} / {summary['watchlist_rows']})",
         "Figures & Provenance",
         "Phase 35 Supplemental Safety & Baseline Context",
         "Phase 37 Experimental Validation",
+        "Phase 38 Bulk RNA-seq",
     ])
 
     with tab_queue:
@@ -767,6 +938,9 @@ def render_page() -> None:
 
     with tab_p37:
         _render_phase37_validation_tab()
+
+    with tab_p38:
+        _render_phase38_bulk_rnaseq_tab()
 
 
 render_page()
