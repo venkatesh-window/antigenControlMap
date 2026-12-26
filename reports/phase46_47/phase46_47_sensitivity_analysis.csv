@@ -1,0 +1,18 @@
+scenario,category,spearman_rank_corr_vs_base,ms4a1_rank,ms4a1_score,cd22_rank,cd22_score,dex_cd33_rank,dex_cd33_score,top1_hypothesis
+baseline_v2,baseline,1.0,1,0.225,2,0.055,58,0.0,V2::DIRECT::PANOBINOSTAT::MS4A1
+ablate_target_bio_rel,ablation,0.4275,1,0.225,2,0.055,10,0.0,V2::DIRECT::PANOBINOSTAT::MS4A1
+ablate_safety_penalty,ablation,0.8716,1,0.225,2,0.055,66,0.0,V2::DIRECT::PANOBINOSTAT::MS4A1
+ablate_collateral_penalty,ablation,1.0,1,0.265,2,0.095,58,0.0,V2::DIRECT::PANOBINOSTAT::MS4A1
+ablate_stat_fragility_penalties,ablation,0.9988,1,0.225,2,0.055,58,0.0,V2::DIRECT::PANOBINOSTAT::MS4A1
+ablate_indep_replication_bonus,ablation,1.0,1,0.225,2,0.055,58,0.0,V2::DIRECT::PANOBINOSTAT::MS4A1
+restore_primary_potency_equal_weight_test,ablation,0.9563,1,0.225,50,0.055,66,0.0,V2::DIRECT::PANOBINOSTAT::MS4A1
+optimistic_missing_data_zero_penalty,missing_evidence,1.0,1,0.225,2,0.055,58,0.0,V2::DIRECT::PANOBINOSTAT::MS4A1
+LODO_drop_GSE212591,leave_one_dataset_out,1.0,1,0.225,2,0.055,58,0.0,V2::DIRECT::PANOBINOSTAT::MS4A1
+LODO_drop_GSE214319,leave_one_dataset_out,0.9762,1,0.225,2,0.055,112,0.0,V2::DIRECT::PANOBINOSTAT::MS4A1
+LODO_drop_GSE221273,leave_one_dataset_out,1.0,1,0.225,2,0.055,58,0.0,V2::DIRECT::PANOBINOSTAT::MS4A1
+LODO_drop_GSE34880,leave_one_dataset_out,1.0,1,0.225,2,0.055,58,0.0,V2::DIRECT::PANOBINOSTAT::MS4A1
+LODO_drop_GSE78234,leave_one_dataset_out,0.9031,111,0.0,112,0.0,56,0.0,V2::INDIRECT::CHEMBL1201576::MS4A1::MS4A1
+drop_cell_line_KOPN-8,cell_line_exclusion,0.9031,111,0.0,112,0.0,56,0.0,V2::INDIRECT::CHEMBL1201576::MS4A1::MS4A1
+drop_cell_line_NALM6,cell_line_exclusion,1.0,1,0.225,2,0.055,58,0.0,V2::DIRECT::PANOBINOSTAT::MS4A1
+drop_cell_line_REH-GCR,cell_line_exclusion,1.0,1,0.225,2,0.055,58,0.0,V2::DIRECT::PANOBINOSTAT::MS4A1
+weight_perturbation_pm25_100_draws,weight_perturbation,0.995,1,0.225,2,0.055,58,0.0,MS4A1_top1_in_100_of_100_draws (min_rho=0.9800)

@@ -1,0 +1,241 @@
+{
+  "phase": "phase46_47",
+  "generated_utc": "2026-12-26T09:10:57Z",
+  "phase29_frozen_outputs_modified": false,
+  "cellgemma_weight": 0.0,
+  "post_treatment_surface_protein_status": "NOT_EXPERIMENTALLY_MEASURED",
+  "counts": {
+    "v2_total_hypotheses": 296,
+    "v2_queue": 120,
+    "v2_watchlist": 11,
+    "v2_unmapped_indirect_review": 165,
+    "rerouted_or_dedup_actions": 165,
+    "public_drug_rna_rows": 101,
+    "patient_cohort_rows": 51,
+    "v2_tier_counts_all": {
+      "INSUFFICIENT_EVIDENCE": 178,
+      "LOW": 117,
+      "MODERATE": 1
+    },
+    "v2_go_no_go_direct30": {
+      "INSUFFICIENT_EVIDENCE": 20,
+      "NO_GO": 8,
+      "CONDITIONAL_GO": 1,
+      "HOLD": 1
+    },
+    "v2_evidence_levels_all": {
+      "L0_INSUFFICIENT_DATA": 183,
+      "L1_COMPUTATIONAL_ASSOCIATION": 111,
+      "L2_QUANTITATIVE_RNA_RESPONSE": 2
+    }
+  },
+  "datasets_meta": {
+    "GSE26790": {
+      "status": "OK",
+      "pmid": "22307227",
+      "genome_wide": {
+        "TOM-1": {
+          "is_b_all": true,
+          "n_probes": 28244,
+          "paired_q_lt_05": 3,
+          "paired_pct": 0.01,
+          "welch_q_lt_05": 0,
+          "welch_pct": 0.0
+        },
+        "MOLT-4": {
+          "is_b_all": false,
+          "n_probes": 28244,
+          "paired_q_lt_05": 0,
+          "paired_pct": 0.0,
+          "welch_q_lt_05": 1611,
+          "welch_pct": 5.7
+        }
+      }
+    },
+    "GSE297397": {
+      "status": "OK",
+      "pmid": "42328790",
+      "contrasts": {
+        "Entinostat_500nM_24h_vs_DMSO": {
+          "n_genes": 26485,
+          "welch_q_lt_05_pct": 14.7
+        },
+        "ARID5B_KO_vs_WT": {
+          "n_genes": 26485,
+          "welch_q_lt_05_pct": 20.07
+        }
+      }
+    },
+    "GSE215385": {
+      "status": "OK",
+      "dex50_global_de_pct_welch": 6.35,
+      "n_mapped_genes": 19669
+    },
+    "GSE309451": {
+      "status": "OK",
+      "n_mapped_genes": 19241
+    },
+    "patient_cohorts": {
+      "GSE222685": {
+        "n_paired_patients": 12,
+        "patients": [
+          "PANGUA",
+          "PASFIF",
+          "PASJTK",
+          "PASMEN",
+          "PASPNY",
+          "PASYFN",
+          "PATIKJ",
+          "PATJJX",
+          "PATSAH",
+          "SJETV043",
+          "SJINF001",
+          "SJPHALL005"
+        ]
+      },
+      "GSE73578": {
+        "n_b_all_patients_total": 37,
+        "n_pairs_6h": 31,
+        "n_pairs_24h": 32
+      },
+      "GSE153670": {
+        "n_cr": 19,
+        "n_nr": 8
+      },
+      "GSE309375": {
+        "n_cart22_pb": 4,
+        "n_cart19_bm": 3
+      }
+    }
+  },
+  "cellgemma_context_audit": {
+    "fisher_escape_overlap": {
+      "test_performed": true,
+      "abs_lfc_ge_1_5_confounded_by_depletion": {
+        "comparator": "GSE130819_long_term_abs_LFC_ge_1_5",
+        "universe_genes": 19112,
+        "cellgemma_emitted_in_univ": 1307,
+        "hits_in_univ": 15273,
+        "overlap": 879,
+        "odds_ratio": 0.4867,
+        "fisher_p_one_sided": 1.0
+      },
+      "positive_escape_lfc_ge_1_5": {
+        "comparator": "GSE130819_long_term_LFC_ge_pos_1_5",
+        "universe_genes": 19112,
+        "cellgemma_emitted_in_univ": 1307,
+        "hits_in_univ": 1,
+        "overlap": 0,
+        "odds_ratio": 0.0,
+        "fisher_p_one_sided": 1.0
+      },
+      "interpretation": "Technical overlap check ONLY (OOC decoder; 0% biological validation weight!)."
+    },
+    "cellgemma_weight": 0.0,
+    "b_all_decoders_matched": "0/13"
+  },
+  "qc_controls": {
+    "all_critical_passed": true,
+    "total_checks": 16,
+    "passed_checks": 16,
+    "critical_failures": 0,
+    "checks": [
+      {
+        "rule": "01_no_duplicate_hypotheses",
+        "passed": true,
+        "severity": "CRITICAL",
+        "detail": "duplicate_v2_hypothesis_ids=0"
+      },
+      {
+        "rule": "02_disjoint_partitions",
+        "passed": true,
+        "severity": "CRITICAL",
+        "detail": "cross_partition_overlap=0"
+      },
+      {
+        "rule": "03_no_unsupported_cd19_routing",
+        "passed": true,
+        "severity": "CRITICAL",
+        "detail": "unsupported_cd19_routes=0; rerouted_logged=165"
+      },
+      {
+        "rule": "04_no_duplicate_drug_target_rels",
+        "passed": true,
+        "severity": "CRITICAL",
+        "detail": "duplicate_indirect_triplets=0"
+      },
+      {
+        "rule": "05_valid_gene_identifiers",
+        "passed": true,
+        "severity": "CRITICAL",
+        "detail": "invalid_genes=[]"
+      },
+      {
+        "rule": "06_exact_score_arithmetic",
+        "passed": true,
+        "severity": "CRITICAL",
+        "detail": "max_abs_arithmetic_diff=0.0"
+      },
+      {
+        "rule": "07_monotonic_within_tier_ranking",
+        "passed": true,
+        "severity": "CRITICAL",
+        "detail": "within_tier_score_inversions=0"
+      },
+      {
+        "rule": "08_fail_closed_safety_states",
+        "passed": true,
+        "severity": "CRITICAL",
+        "detail": "bad_states=[]; unpenalized_missing_safety=0"
+      },
+      {
+        "rule": "09_zero_cellgemma_and_potency_weight",
+        "passed": true,
+        "severity": "CRITICAL",
+        "detail": "cg_nonzero=0; potency_nonzero=0"
+      },
+      {
+        "rule": "10_no_unproven_surface_or_L3plus",
+        "passed": true,
+        "severity": "CRITICAL",
+        "detail": "bad_surface_status=0; bad_L3plus=0"
+      },
+      {
+        "rule": "11_biological_replicate_guard",
+        "passed": true,
+        "severity": "CRITICAL",
+        "detail": "underpowered_n1_significant_calls=0"
+      },
+      {
+        "rule": "12_rna_protein_surface_separation",
+        "passed": true,
+        "severity": "CRITICAL",
+        "detail": "ccle_mislabeled_surface=0"
+      },
+      {
+        "rule": "13_patient_pairing_integrity",
+        "passed": true,
+        "severity": "CRITICAL",
+        "detail": "unpaired_gse222685_rows=0"
+      },
+      {
+        "rule": "14_ranking_stability_pm25",
+        "passed": true,
+        "severity": "WARNING",
+        "detail": "median_rho=0.995"
+      },
+      {
+        "rule": "15_new_dataset_provenance_checksums",
+        "passed": true,
+        "severity": "CRITICAL",
+        "detail": "files=10; dup_names=0; hash_mismatches=0"
+      },
+      {
+        "rule": "16_historical_manifests_intact",
+        "passed": true,
+        "severity": "CRITICAL",
+        "detail": "manifests=18; ok=292; bad=0; miss=0"
+      }
+    ]
+  }
+}

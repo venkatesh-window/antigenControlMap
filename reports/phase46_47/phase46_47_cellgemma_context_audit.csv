@@ -1,0 +1,6 @@
+gene_symbol,source_prompt_rank,visible_in_top1000,n_targets_emitted_up,n_targets_emitted_down,n_from_truncated_512,b_all_decoder_matched,cellgemma_ranking_weight,biological_validation_status
+CD19,1767,False,0,0,0,False,0.0,OUT_OF_CONTEXT_TECHNICAL_EMISSION_ONLY
+CD22,3311,False,3,0,3,False,0.0,OUT_OF_CONTEXT_TECHNICAL_EMISSION_ONLY
+MS4A1,9807,False,9,0,9,False,0.0,OUT_OF_CONTEXT_TECHNICAL_EMISSION_ONLY
+CD33,9321,False,0,0,0,False,0.0,OUT_OF_CONTEXT_TECHNICAL_EMISSION_ONLY
+CD276,12687,False,0,0,0,False,0.0,OUT_OF_CONTEXT_TECHNICAL_EMISSION_ONLY

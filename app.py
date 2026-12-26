@@ -122,6 +122,9 @@ def main() -> None:
         "Phase 29: Unified Drug Prioritization": [
             st.Page("dashboard/pages/phase29_drug_prioritization_page.py", title="Phase 29 Drug Prioritization Explorer"),
         ],
+        "Phase 46-47: Corrected Drug Discovery (v2)": [
+            st.Page("dashboard/pages/phase46_47_corrected_discovery_page.py", title="Phase 46-47 Corrected Discovery (v2)"),
+        ],
     }
     nav = st.navigation(pages)
     nav.run()

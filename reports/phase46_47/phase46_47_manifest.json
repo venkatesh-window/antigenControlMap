@@ -1,0 +1,153 @@
+{
+  "phase": "phase46_47",
+  "generated_utc": "2026-12-26T09:15:12Z",
+  "base_commit": "c2bd77e7315466fe034acdd26858bd5601b4e00e",
+  "branch": "main",
+  "phase29_frozen_outputs_modified": false,
+  "historical_datasets_modified": false,
+  "cellgemma_weight": 0.0,
+  "potency_restoration_weight": 0.0,
+  "post_treatment_surface_protein_status": "NOT_EXPERIMENTALLY_MEASURED",
+  "live_visual_browser_verification_performed": false,
+  "headless_apptest_verification_performed": true,
+  "github_release_published": false,
+  "downloaded_external_raw_datasets": {
+    "manifest_path": "data/raw/geo/phase46_47/download_manifest_phase46_47.json",
+    "gitignored": true,
+    "file_count": 10,
+    "total_bytes": 51556191
+  },
+  "v2_summary_counts": {
+    "v2_total_hypotheses": 296,
+    "v2_queue": 120,
+    "v2_watchlist": 11,
+    "v2_unmapped_indirect_review": 165,
+    "rerouted_or_dedup_actions": 165,
+    "public_drug_rna_rows": 101,
+    "patient_cohort_rows": 51,
+    "v2_tier_counts_all": {
+      "INSUFFICIENT_EVIDENCE": 178,
+      "LOW": 117,
+      "MODERATE": 1
+    },
+    "v2_go_no_go_direct30": {
+      "INSUFFICIENT_EVIDENCE": 20,
+      "NO_GO": 8,
+      "CONDITIONAL_GO": 1,
+      "HOLD": 1
+    },
+    "v2_evidence_levels_all": {
+      "L0_INSUFFICIENT_DATA": 183,
+      "L1_COMPUTATIONAL_ASSOCIATION": 111,
+      "L2_QUANTITATIVE_RNA_RESPONSE": 2
+    }
+  },
+  "qc_controls_summary": {
+    "passed_checks": 16,
+    "total_checks": 16,
+    "all_critical_passed": true
+  },
+  "pytest_full_suite": {
+    "command": "pytest -q --tb=short",
+    "result": "192 passed, 1 warning in 194.10s (0:03:14)",
+    "warning_node": "tests/test_phase6_validation.py::test_phase6_decimal_corruption_abseq_and_divergent_tradeoffs"
+  },
+  "deliverables_count": 19,
+  "deliverables": [
+    {
+      "path": "reports/phase46_47/phase46_47_antigen_loss_mechanisms.csv",
+      "bytes": 3005,
+      "sha256": "2ca62c60d2689f27c03879e3f2055207adabceca4b619a28f5201d021ab0139c"
+    },
+    {
+      "path": "reports/phase46_47/phase46_47_benchmark_comparison.csv",
+      "bytes": 1308,
+      "sha256": "fa852d60066cf78bf1901358edb35f2a482ad06fd617de151c5359f91b8655ab"
+    },
+    {
+      "path": "reports/phase46_47/phase46_47_cellgemma_context_audit.csv",
+      "bytes": 555,
+      "sha256": "83a37bf68cb633dbd2c496680c85864efab45281da5646cc1cd5d058b4b31ec5"
+    },
+    {
+      "path": "reports/phase46_47/phase46_47_combination_hypotheses.csv",
+      "bytes": 2453,
+      "sha256": "1594b24735bc38b730c8f49b3ea1fcb4d62f3eaa38b296b9b48a22d247360f8c"
+    },
+    {
+      "path": "reports/phase46_47/phase46_47_expanded_safety_panel.csv",
+      "bytes": 1987,
+      "sha256": "ae05823e64239648553c59f99c1eb011040c8ab03256e75dfea5646b54e1cb9e"
+    },
+    {
+      "path": "reports/phase46_47/phase46_47_gse215385_combo_interaction_rna.csv",
+      "bytes": 3245,
+      "sha256": "23e6b2df77c8b59d6f8f316d8fa77bf7d64810696ee2f16f7d45b6ebda881caa"
+    },
+    {
+      "path": "reports/phase46_47/phase46_47_gse215385_dose_response_rna.csv",
+      "bytes": 2397,
+      "sha256": "1af100e921587c13ad7992e019e4f8fbaaf03828ab52cc4033c7c7783cf57b3a"
+    },
+    {
+      "path": "reports/phase46_47/phase46_47_gse309451_pdx_validation.csv",
+      "bytes": 3838,
+      "sha256": "e67abc05b3052d93110aaad63c9baf5a41cbdf90fb504dc9f8b4243765dd3820"
+    },
+    {
+      "path": "reports/phase46_47/phase46_47_p29_vs_v2_comparison.csv",
+      "bytes": 6589,
+      "sha256": "5a3f4e688ebe6de4cd213f56cb3355a6d9cd19e48c32d91fdcdf2ffe25fdc897"
+    },
+    {
+      "path": "reports/phase46_47/phase46_47_patient_cohorts_validation.csv",
+      "bytes": 19620,
+      "sha256": "87f0faa9d7937b23d126fa1edcd4e066431960a26f5797f979b272df976a1dcd"
+    },
+    {
+      "path": "reports/phase46_47/phase46_47_public_drug_rna_validation.csv",
+      "bytes": 38613,
+      "sha256": "b661440b2086f07b998e5cc4793fe6a3af2ac8ff1f718db6e5f110410ae3abd8"
+    },
+    {
+      "path": "reports/phase46_47/phase46_47_rerouting_and_dedup_log.csv",
+      "bytes": 34704,
+      "sha256": "74a0e914d2cdccf35d61d42301c5eeb2f05769ff1ad6905af77d81afec36c156"
+    },
+    {
+      "path": "reports/phase46_47/phase46_47_scientific_report.md",
+      "bytes": 10160,
+      "sha256": "df68a43218751a5c876070ac35749fe14e30b4414de7f4bf575230a5f947424a"
+    },
+    {
+      "path": "reports/phase46_47/phase46_47_sensitivity_analysis.csv",
+      "bytes": 1909,
+      "sha256": "ae1d030857aaae1ce429fc965c60edc0dd7514e92fd0b3d10cfbb85020f2f7a0"
+    },
+    {
+      "path": "reports/phase46_47/phase46_47_seven_category_modality_matrix.csv",
+      "bytes": 5425,
+      "sha256": "d843a3011b9fd49c208cd90c3271fdd88257dc70d3510b55f495bf4c24511474"
+    },
+    {
+      "path": "reports/phase46_47/phase46_47_summary.json",
+      "bytes": 6610,
+      "sha256": "9d0c08e9d94f237c65a8be3750d9089b51560b7b6936233830187b157248a5fb"
+    },
+    {
+      "path": "reports/phase46_47/phase46_47_v2_prioritization_queue.csv",
+      "bytes": 192450,
+      "sha256": "bc0b180daf8a9cc4b54705d5529a7783eda836148c9313c1025a12d84d5e52d3"
+    },
+    {
+      "path": "reports/phase46_47/phase46_47_v2_quarantined_watchlist.csv",
+      "bytes": 20346,
+      "sha256": "f2f9f5a304e3e5109d75b69ed01d12997538198960a162b8161dc1e4c31bf351"
+    },
+    {
+      "path": "reports/phase46_47/phase46_47_v2_unmapped_indirect_review.csv",
+      "bytes": 251132,
+      "sha256": "8d4b4f7485dc022f244cc0b6733680ca69d28ad9be2ae1488051dc62afffd339"
+    }
+  ]
+}
