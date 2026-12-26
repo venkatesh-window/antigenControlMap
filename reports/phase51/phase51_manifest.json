@@ -1,0 +1,94 @@
+{
+  "phase": "phase51",
+  "title": "Premium Cinematic UI/UX Transformation",
+  "generated_utc": "2026-12-26T15:59:21Z",
+  "scientific_pipeline_modified": false,
+  "cellgemma_weight": 0.0,
+  "experimental_data_status": "AWAITING_REAL_EXPERIMENTAL_DATA",
+  "live_browser_qa_executed": false,
+  "pytest_phase51": "10 passed in 21.99s",
+  "pytest_full_suite": "223 passed, 1 warning in 364.27s",
+  "file_count": 16,
+  "artifacts": [
+    {
+      "path": ".streamlit/config.toml",
+      "bytes": 250,
+      "sha256": "181267856bbea2620804e077585bc18a83e5fd6d20dc54d31103bced2c38e82d"
+    },
+    {
+      "path": "app.py",
+      "bytes": 8838,
+      "sha256": "87f79d3164ca250fd551c542c88b516d9d344636aa10428da716d1484a7e09e9"
+    },
+    {
+      "path": "dashboard/components.py",
+      "bytes": 4132,
+      "sha256": "53c002ad0d7a0052f6b7402ac6a1b8ddf97a5ebc7fcdc7bed876a8ca57b66acb"
+    },
+    {
+      "path": "dashboard/theme.py",
+      "bytes": 17170,
+      "sha256": "fcc492201b2148454c9a5efb1ef2aacf181614c63a1c31839f733e0366d69233"
+    },
+    {
+      "path": "dashboard/ui_components.py",
+      "bytes": 12546,
+      "sha256": "c47a072aea512873ac1f70d72fa75ea64b18992301157cbe3186980a747f114f"
+    },
+    {
+      "path": "dashboard/home.py",
+      "bytes": 11827,
+      "sha256": "7ecf277acae7e8d3d193e079fadad07c7cef8a8ccb12852f89797f24708f6506"
+    },
+    {
+      "path": "dashboard/presentation_mode.py",
+      "bytes": 11773,
+      "sha256": "9e8a8354c6370ef3c4a12d901591e5e737fb283db701a631816fbf5bc99d3566"
+    },
+    {
+      "path": "dashboard/pages/phase51_candidate_showcase_page.py",
+      "bytes": 7189,
+      "sha256": "60d20cf456662f9456ee7433e68da8a7fc0ab40aba3493187f974fe4b9c2319a"
+    },
+    {
+      "path": "dashboard/pages/phase51_flow_lab_page.py",
+      "bytes": 8678,
+      "sha256": "0812b749b0e857b76d50b58f99bda50861d14df60d0a27dea0caf21473350860"
+    },
+    {
+      "path": "src/visualization/phase51_charts.py",
+      "bytes": 17571,
+      "sha256": "fab52b03ed1b8723d34e1b91115e7ab68678bed532cbc9867e125f0a1c3f612c"
+    },
+    {
+      "path": "tests/phase51/__init__.py",
+      "bytes": 56,
+      "sha256": "ff9eb0aefec1cbb36ca025d30f0a2ef71e19d4009b10d2ec01289914568f855c"
+    },
+    {
+      "path": "tests/phase51/test_phase51_ui.py",
+      "bytes": 8927,
+      "sha256": "98776f1bb977ceeffd9271f8b831d86d116f8f5537040446b70c584bc878a90b"
+    },
+    {
+      "path": "reports/phase51/phase51_implementation_report.md",
+      "bytes": 4659,
+      "sha256": "9fedc950bd2606b39a1ba3f33d5b1aa706a366fdb0019bcb41f973c90934b394"
+    },
+    {
+      "path": "reports/phase51/phase51_ui_component_inventory.csv",
+      "bytes": 5953,
+      "sha256": "67f3b3642e2a9d3e87367836a362747583d44b9e8ffe3fdfd3c0ead9681dff5e"
+    },
+    {
+      "path": "reports/phase51/phase51_perf_and_a11y_report.md",
+      "bytes": 4259,
+      "sha256": "3e52c4e163b8b689ba93927077714faa98c24160bb4b0ce817fc1ef738fe8265"
+    },
+    {
+      "path": "reports/phase51/phase51_test_report.md",
+      "bytes": 3381,
+      "sha256": "bf654887df40b6bf5631def3b430e3430a3aeaf3f1a04fead5ae459fa37c3783"
+    }
+  ]
+}
