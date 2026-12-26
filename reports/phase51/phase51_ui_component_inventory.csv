@@ -1,38 +1,36 @@
 category,name,module,signature_or_key,offline_safe,emoji_free,notes
-component,AnimatedMetricCard,dashboard/ui_components.py,"animated_metric_card(label, value, subtitle, tone, delay_ms)",true,true,Glass KPI card with staggered cgFadeSlideUp entrance
-component,GlassPanel,dashboard/ui_components.py,"glass_panel(title, body_html, meta, badge)",true,true,Translucent surface with full 1px hairline border
-component,ResearchStatusBadge,dashboard/ui_components.py,"research_status_badge(label, tone)",true,true,HTML-escaped status pill across 6 semantic tones
-component,CandidateCard,dashboard/ui_components.py,"candidate_card(drug, antigen, decision, level_code, rna_summary, model, caveat, scope)",true,true,Shows RNA summary, L0-L7 bar, and AWAITING_REAL_EXPERIMENTAL_DATA gate
-component,EvidenceStrengthIndicator,dashboard/ui_components.py,"evidence_strength_indicator_html(level_code)",true,true,8-segment L0-L7 horizontal ladder indicator
-component,WorkflowTimeline,dashboard/ui_components.py,"workflow_timeline(stages)",true,true,Responsive 9-stage grid separating complete vs awaiting-data stages
+component,AnimatedMetricCard,dashboard/ui_components.py,"animated_metric_card(label, value, subtitle, tone, delay_ms)",true,true,Minimal KPI card with gentle cgEnter transition
+component,GlassPanel,dashboard/ui_components.py,"glass_panel(title, body_html, meta, badge)",true,true,Flat dark surface with 1px hairline border
+component,ResearchStatusBadge,dashboard/ui_components.py,"research_status_badge(label, tone)",true,true,HTML-escaped restrained status label
+component,CandidateCard,dashboard/ui_components.py,"candidate_card(drug, antigen, decision, level_code, rna_summary, model, caveat, scope)",true,true,Concise candidate card showing RNA summary and L0-L7 bar
+component,EvidenceStrengthIndicator,dashboard/ui_components.py,evidence_strength_indicator_html(level_code),true,true,8-segment L0-L7 horizontal ladder indicator
+component,WorkflowTimeline,dashboard/ui_components.py,workflow_timeline(stages),true,true,Horizontal progression row for Overview and Experiments
 component,ScientificChartContainer,dashboard/ui_components.py,"scientific_chart_container(title, caption, chart_fn)",true,true,Hairline-bordered container wrapping interactive Altair charts
-component,AnimatedSectionHeader,dashboard/ui_components.py,"animated_section_header(kicker, title, subtitle)",true,true,Consistent monospace kicker, display title, and muted subtitle
-component,EmptyStatePanel,dashboard/ui_components.py,"empty_state_panel(title, subtitle, status_badge)",true,true,Dashed hairline panel for unmeasured lab assays
-component,LoadingIndicator,dashboard/ui_components.py,"loading_indicator(label)",true,true,CSS rotating ring (.cg-loader-ring) plus status label
-component,InteractiveDataTable,dashboard/ui_components.py,"interactive_data_table(df, key, export_name, search_label)",true,true,Live substring filter plus CSV download button
-component,ResearchModuleHeader,dashboard/ui_components.py,"research_module_header(kicker, title, subtitle, badges)",true,true,Standardized glass page header with badge strip
-component,ScientificDisclaimer,dashboard/ui_components.py,"scientific_disclaimer(text)",true,true,Full-hairline amber integrity notice (zero single-sided border)
-hero,MolecularConstellationHero,dashboard/ui_components.py,"render_cinematic_hero(eyebrow, title, subtitle, badges)",true,true,Inline SVG molecular graph with animated dashed edges
-chart,chart_rna_vs_abseq_gse302493,src/visualization/phase51_charts.py,"chart_rna_vs_abseq_gse302493()",true,true,Grouped bar chart of 21522-cell baseline RNA vs BD AbSeq surface
-chart,chart_gse153697_escape,src/visualization/phase51_charts.py,"chart_gse153697_escape()",true,true,FACS-sorted hash.ID zero-count dropout chart (n=1 patient)
-chart,chart_collateral_tradeoff_interactive,src/visualization/phase51_charts.py,"chart_collateral_tradeoff_interactive()",true,true,CD22 vs PAX5 log2FC scatter (class-I vs pan-HDACi)
-chart,chart_gse73578_patient_ms4a1,src/visualization/phase51_charts.py,"chart_gse73578_patient_ms4a1()",true,true,Paired primary B-ALL patient GC trajectories (n=36)
-chart,chart_cellgemma_benchmark,src/visualization/phase51_charts.py,"chart_cellgemma_benchmark()",true,true,Fisher odds ratio overlap chart (weight strictly 0.00)
-chart,chart_p29_vs_v2_scores,src/visualization/phase51_charts.py,"chart_p29_vs_v2_scores()",true,true,Frozen Phase 29 vs Phase 46-47 v2 score audit
-chart,chart_safety_atlas_10antigens,src/visualization/phase51_charts.py,"chart_safety_atlas_10antigens()",true,true,GTEx v8 non-lymphoid RNA breadth (of 51 tissues)
-chart,chart_probeset_forest_gse78234,src/visualization/phase51_charts.py,"chart_probeset_forest_gse78234()",true,true,MS4A1 probeset forest plot across KOPN-8, REH, SEM
-chart,chart_l0_l7_priority_bar,src/visualization/phase51_charts.py,"chart_l0_l7_priority_bar()",true,true,Evidence ceiling bar chart vs L4/L6 dashed thresholds
-page,HomeOverview,dashboard/home.py,"render_home()",true,true,Landing hero, 6 KPIs, 9-stage timeline, 5 candidates, 2 charts, 6 pillars
-page,CandidateShowcaseAtlas,dashboard/pages/phase51_candidate_showcase_page.py,"main()",true,true,5 candidate cards, L0-L7 bar, 4-tab visual atlas
-page,FlowCartStudio,dashboard/pages/phase51_flow_lab_page.py,"main()",true,true,6-tab Phase 50 FCS/comp/MESF/washout/CAR-T/templates studio
-presentation_scene,Scene01_CinematicIntro,dashboard/presentation_mode.py,"cg_pres_scene=0",true,true,Full-screen hero title reveal
-presentation_scene,Scene02_ResearchOverview,dashboard/presentation_mode.py,"cg_pres_scene=1",true,true,4 live KPI metric cards
-presentation_scene,Scene03_AntigenEscape,dashboard/presentation_mode.py,"cg_pres_scene=2",true,true,GSE302493 AbSeq + GSE153697 dropout charts
-presentation_scene,Scene04_CellGemmaAudit,dashboard/presentation_mode.py,"cg_pres_scene=3",true,true,Multi-signature Fisher OR benchmark (weight 0.00)
-presentation_scene,Scene05_DrugDiscoveryWorkflow,dashboard/presentation_mode.py,"cg_pres_scene=4",true,true,9-stage pipeline + P29 vs v2 chart
-presentation_scene,Scene06_CandidateComparison,dashboard/presentation_mode.py,"cg_pres_scene=5",true,true,5 Phase 50 priority CandidateCards
-presentation_scene,Scene07_SafetyAnalysis,dashboard/presentation_mode.py,"cg_pres_scene=6",true,true,GTEx breadth + CD22 vs PAX5 collateral scatter
-presentation_scene,Scene08_ExperimentalValidation,dashboard/presentation_mode.py,"cg_pres_scene=7",true,true,EP1-EP5 experimental program + L0-L7 chart
-presentation_scene,Scene09_FlowCytometry,dashboard/presentation_mode.py,"cg_pres_scene=8",true,true,FCS/MESF readiness empty state
-presentation_scene,Scene10_CartFunctional,dashboard/presentation_mode.py,"cg_pres_scene=9",true,true,Carryover-controlled CAR-T empty state
-presentation_scene,Scene11_LimitationsConclusion,dashboard/presentation_mode.py,"cg_pres_scene=10",true,true,Final integrity notice + GO/HOLD/NO-GO counts
+component,AnimatedSectionHeader,dashboard/ui_components.py,"animated_section_header(kicker, title, subtitle)",true,true,Calm section heading hierarchy
+component,EmptyStatePanel,dashboard/ui_components.py,"empty_state_panel(title, subtitle, status_badge)",true,true,Minimal dashed hairline panel for awaiting-data states
+component,LoadingIndicator,dashboard/ui_components.py,loading_indicator(label),true,true,Lightweight CSS spinner ring plus status label
+component,InteractiveDataTable,dashboard/ui_components.py,"interactive_data_table(df, key, export_name, search_label)",true,true,Searchable table with CSV download button
+component,ResearchModuleHeader,dashboard/ui_components.py,"research_module_header(kicker, title, subtitle, badges)",true,true,Backward-compatible concise page header
+component,ScientificDisclaimer,dashboard/ui_components.py,scientific_disclaimer(text),true,true,Quiet full-hairline scientific notice
+helper,PageHeader,dashboard/ui_components.py,"page_header(title, subtitle)",true,true,Consistent 3-question small title plus one-line purpose
+section_page,Overview,dashboard/home.py,render_home(),true,true,"5 KPIs, 5-step workflow, 5-candidate table, and research status split"
+section_page,AntigenAnalysis,dashboard/pages/antigen_analysis_page.py,main(),true,true,"Antigen escape, patient expression models, and CellGemma outputs"
+section_page,DrugDiscovery,dashboard/pages/drug_discovery_hub_page.py,main(),true,true,"5-column candidate table, row-click detail view, and L0-L7 ceiling chart"
+section_page,SafetyEvidence,dashboard/pages/safety_evidence_page.py,main(),true,true,"Collateral antigen loss, GTEx normal-tissue breadth, and limitations"
+section_page,Experiments,dashboard/pages/experiments_page.py,main(),true,true,"7-step guided workflow and 5-category upload reusing Phases 37, 38, and 50"
+section_page,Reports,dashboard/pages/reports_page.py,main(),true,true,"Output downloads, provenance QC, and collapsed historical phase archive"
+chart,chart_rna_vs_abseq_gse302493,src/visualization/phase51_charts.py,chart_rna_vs_abseq_gse302493(),true,true,Baseline scRNA vs BD AbSeq surface detection (21522 cells)
+chart,chart_gse153697_escape,src/visualization/phase51_charts.py,chart_gse153697_escape(),true,true,FACS-sorted relapse zero-count dropout chart (n=1 patient)
+chart,chart_collateral_tradeoff_interactive,src/visualization/phase51_charts.py,chart_collateral_tradeoff_interactive(),true,true,CD22 gain vs PAX5 identity shift (class-I vs pan-HDACi)
+chart,chart_gse73578_patient_ms4a1,src/visualization/phase51_charts.py,chart_gse73578_patient_ms4a1(),true,true,Paired primary B-ALL patient GC trajectories (n=36)
+chart,chart_cellgemma_benchmark,src/visualization/phase51_charts.py,chart_cellgemma_benchmark(),true,true,Fisher OR overlap chart (weight strictly 0.00)
+chart,chart_p29_vs_v2_scores,src/visualization/phase51_charts.py,chart_p29_vs_v2_scores(),true,true,Frozen Phase 29 vs Phase 46-47 v2 score comparison
+chart,chart_safety_atlas_10antigens,src/visualization/phase51_charts.py,chart_safety_atlas_10antigens(),true,true,GTEx v8 non-lymphoid RNA breadth (of 51 tissues)
+chart,chart_probeset_forest_gse78234,src/visualization/phase51_charts.py,chart_probeset_forest_gse78234(),true,true,"MS4A1 probeset forest plot across KOPN-8, REH, and SEM"
+chart,chart_l0_l7_priority_bar,src/visualization/phase51_charts.py,chart_l0_l7_priority_bar(),true,true,Evidence ceiling vs L4 and L6 thresholds
+presentation_scene,Scene01_Overview,dashboard/presentation_mode.py,cg_pres_scene=0,true,true,5 KPIs and 5-step research workflow
+presentation_scene,Scene02_AntigenAnalysis,dashboard/presentation_mode.py,cg_pres_scene=1,true,true,GSE302493 RNA vs BD AbSeq chart
+presentation_scene,Scene03_DrugDiscovery,dashboard/presentation_mode.py,cg_pres_scene=2,true,true,5-candidate table and L0-L7 ceiling chart
+presentation_scene,Scene04_SafetyEvidence,dashboard/presentation_mode.py,cg_pres_scene=3,true,true,CD22 vs PAX5 collateral tradeoff chart
+presentation_scene,Scene05_Experiments,dashboard/presentation_mode.py,cg_pres_scene=4,true,true,7-step upload workflow readiness
+presentation_scene,Scene06_ReportsConclusions,dashboard/presentation_mode.py,cg_pres_scene=5,true,true,GO/HOLD/NO-GO summary and proof notice

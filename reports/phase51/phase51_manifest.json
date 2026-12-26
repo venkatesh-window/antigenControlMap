@@ -1,49 +1,76 @@
 {
   "phase": "phase51",
-  "title": "Premium Cinematic UI/UX Transformation",
-  "generated_utc": "2026-12-26T15:59:21Z",
+  "title": "Simplified Premium Scientific UI/UX Redesign",
+  "generated_utc": "2026-12-26T16:31:27Z",
   "scientific_pipeline_modified": false,
   "cellgemma_weight": 0.0,
   "experimental_data_status": "AWAITING_REAL_EXPERIMENTAL_DATA",
   "live_browser_qa_executed": false,
-  "pytest_phase51": "10 passed in 21.99s",
-  "pytest_full_suite": "223 passed, 1 warning in 364.27s",
-  "file_count": 16,
+  "main_navigation_sections": 6,
+  "presentation_scenes": 6,
+  "frozen_pre_p51_hashes_ok": 380,
+  "pytest_full_suite": "224 passed, 1 warning in 414.93s",
+  "file_count": 21,
   "artifacts": [
     {
       "path": ".streamlit/config.toml",
-      "bytes": 250,
-      "sha256": "181267856bbea2620804e077585bc18a83e5fd6d20dc54d31103bced2c38e82d"
+      "bytes": 253,
+      "sha256": "937a1ef79456b609bfe243c276ad7578b1f766bdf75a7b01b113ab2432c82491"
     },
     {
       "path": "app.py",
-      "bytes": 8838,
-      "sha256": "87f79d3164ca250fd551c542c88b516d9d344636aa10428da716d1484a7e09e9"
+      "bytes": 1828,
+      "sha256": "980f32b04427aabd7a4246b0457adc0d27845e538c70267ec6d007cdb083cbc7"
     },
     {
       "path": "dashboard/components.py",
-      "bytes": 4132,
-      "sha256": "53c002ad0d7a0052f6b7402ac6a1b8ddf97a5ebc7fcdc7bed876a8ca57b66acb"
+      "bytes": 4378,
+      "sha256": "72120fda466bed4efc2ee5321be82d3d23614b32d3a00ad32e03bd07736826a9"
     },
     {
       "path": "dashboard/theme.py",
-      "bytes": 17170,
-      "sha256": "fcc492201b2148454c9a5efb1ef2aacf181614c63a1c31839f733e0366d69233"
+      "bytes": 12412,
+      "sha256": "930b0ee440e6345396d51d303ef827f1c88b98a948185761048a339224e96be4"
     },
     {
       "path": "dashboard/ui_components.py",
-      "bytes": 12546,
-      "sha256": "c47a072aea512873ac1f70d72fa75ea64b18992301157cbe3186980a747f114f"
+      "bytes": 10331,
+      "sha256": "90ccd59b851e1fa5e56a8df7980f1b601d9c22b12005ce216979f348e29599c5"
     },
     {
       "path": "dashboard/home.py",
-      "bytes": 11827,
-      "sha256": "7ecf277acae7e8d3d193e079fadad07c7cef8a8ccb12852f89797f24708f6506"
+      "bytes": 4664,
+      "sha256": "ca0d4759c31573e0655f04703ddf0bb39c759bf7f1eac2734c2a7fb73629b628"
     },
     {
       "path": "dashboard/presentation_mode.py",
-      "bytes": 11773,
-      "sha256": "9e8a8354c6370ef3c4a12d901591e5e737fb283db701a631816fbf5bc99d3566"
+      "bytes": 7816,
+      "sha256": "bd82596ca1432e638f86f1700f3e24869f7fd3e72e83ae538133cbda6243fd87"
+    },
+    {
+      "path": "dashboard/pages/antigen_analysis_page.py",
+      "bytes": 5600,
+      "sha256": "77221f03487f666a94362cd7c7172dfe0228952aa917d39495fc36df1bc6d8e8"
+    },
+    {
+      "path": "dashboard/pages/drug_discovery_hub_page.py",
+      "bytes": 6189,
+      "sha256": "ce19befd9a7f5c12b0f569ce01d2a390d8cc23708f6c43291fc7d6895bf08804"
+    },
+    {
+      "path": "dashboard/pages/safety_evidence_page.py",
+      "bytes": 4570,
+      "sha256": "9703668efd30be48b17d9b6e6317a713254fb8a3b37c21c059ade9207f6e854e"
+    },
+    {
+      "path": "dashboard/pages/experiments_page.py",
+      "bytes": 21670,
+      "sha256": "0bd79f33578ebce4f440382939c7dc735476d0f38390d8cb310ed83d8cbd34fa"
+    },
+    {
+      "path": "dashboard/pages/reports_page.py",
+      "bytes": 5272,
+      "sha256": "949baa254df74e80841fd6c1253428f38748735fc740f86a7c60fcb7cdd16d6d"
     },
     {
       "path": "dashboard/pages/phase51_candidate_showcase_page.py",
@@ -67,28 +94,28 @@
     },
     {
       "path": "tests/phase51/test_phase51_ui.py",
-      "bytes": 8927,
-      "sha256": "98776f1bb977ceeffd9271f8b831d86d116f8f5537040446b70c584bc878a90b"
+      "bytes": 10048,
+      "sha256": "b02c0375030b300d51871740d75a3319639f8a9fb306ba76bba1de2683cc0cce"
     },
     {
       "path": "reports/phase51/phase51_implementation_report.md",
-      "bytes": 4659,
-      "sha256": "9fedc950bd2606b39a1ba3f33d5b1aa706a366fdb0019bcb41f973c90934b394"
+      "bytes": 3831,
+      "sha256": "d8eb6760b95eaae7ba3b1a9b1aeccc6f552fbea41c10dc1a7b5171040d0fb416"
     },
     {
       "path": "reports/phase51/phase51_ui_component_inventory.csv",
-      "bytes": 5953,
-      "sha256": "67f3b3642e2a9d3e87367836a362747583d44b9e8ffe3fdfd3c0ead9681dff5e"
+      "bytes": 5524,
+      "sha256": "f11929004e0008b8c1f80b9ab75412c9ad1c19b837e11f53efe13d09a8938811"
     },
     {
       "path": "reports/phase51/phase51_perf_and_a11y_report.md",
-      "bytes": 4259,
-      "sha256": "3e52c4e163b8b689ba93927077714faa98c24160bb4b0ce817fc1ef738fe8265"
+      "bytes": 2632,
+      "sha256": "3c85dca16f8b89f7c48dacd0be258d5a18e47254af29d4d31f89461c9b8f90c0"
     },
     {
       "path": "reports/phase51/phase51_test_report.md",
-      "bytes": 3381,
-      "sha256": "bf654887df40b6bf5631def3b430e3430a3aeaf3f1a04fead5ae459fa37c3783"
+      "bytes": 2659,
+      "sha256": "c4ce150621ebd02860d23d95bfda964fc9bdf96ffb9b1d3f39ad2f1968dd477d"
     }
   ]
 }

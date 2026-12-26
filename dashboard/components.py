@@ -1,36 +1,44 @@
-"""Shared Streamlit UI helpers, theme bridge, and verified registry loaders."""
+"""Shared Streamlit UI helpers, theme bridge, and verified data loaders."""
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
+import pandas as pd
 import streamlit as st
 
 from config.settings import get_settings, load_project_config
 from dashboard.theme import inject_design_system
 from src.data.dataset_registry import DatasetRegistry
 
-_SIDEBAR_LOGO_SVG = """
-<div style="display:flex;align-items:center;gap:0.62rem;padding:0.2rem 0 0.45rem 0;">
-  <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <rect x="1.2" y="1.2" width="25.6" height="25.6" rx="7" fill="rgba(34,211,238,0.10)" stroke="rgba(34,211,238,0.45)" stroke-width="1.2"/>
-    <line x1="8" y1="18" x2="14" y2="8" stroke="#22D3EE" stroke-width="1.4"/>
-    <line x1="14" y1="8" x2="20" y2="17" stroke="#8B5CF6" stroke-width="1.4"/>
-    <line x1="8" y1="18" x2="20" y2="17" stroke="rgba(148,163,184,0.55)" stroke-width="1.2"/>
-    <circle cx="14" cy="8" r="2.6" fill="#22D3EE"/>
-    <circle cx="8" cy="18" r="2.3" fill="#10B981"/>
-    <circle cx="20" cy="17" r="2.3" fill="#A78BFA"/>
+_REPO_ROOT = Path(__file__).resolve().parents[1]
+
+_SIDEBAR_BRAND_HTML = """
+<div style="display:flex;align-items:center;gap:0.55rem;padding:0.15rem 0 0.55rem 0;">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <rect x="1" y="1" width="22" height="22" rx="6" fill="rgba(34,211,238,0.10)" stroke="rgba(34,211,238,0.38)" stroke-width="1.2"/>
+    <circle cx="12" cy="7.5" r="2" fill="#22D3EE"/>
+    <circle cx="7.5" cy="16" r="1.9" fill="#8B5CF6"/>
+    <circle cx="16.5" cy="16" r="1.9" fill="#34D399"/>
+    <line x1="12" y1="7.5" x2="7.5" y2="16" stroke="rgba(148,163,184,0.55)" stroke-width="1.1"/>
+    <line x1="12" y1="7.5" x2="16.5" y2="16" stroke="rgba(148,163,184,0.55)" stroke-width="1.1"/>
   </svg>
-  <div style="line-height:1.15;">
-    <div style="font-size:0.92rem;font-weight:720;letter-spacing:-0.02em;color:#F8FAFC;">AntigenControlMap</div>
-    <div style="font-family:ui-monospace,monospace;font-size:0.66rem;letter-spacing:0.06em;color:#94A3B8;text-transform:uppercase;">B-ALL Research Platform</div>
-  </div>
+  <span style="font-size:0.93rem;font-weight:660;letter-spacing:-0.015em;color:#F3F4F6;">AntigenControlMap</span>
 </div>
 """
 
+_SHORT_REASON: dict[str, str] = {
+    "P50::ENTINOSTAT::CD22": "Strongest class-I CD22 RNA hit; spares CD19; awaits flow & washout.",
+    "P50::ROMIDEPSIN::CD22": "TP53-independent CD22 RNA increase; test without Ara-C.",
+    "P50::PANOBINOSTAT::MS4A1": "KOPN-8 only (high heterogeneity); collateral risk in RS4;11.",
+    "P50::PANOBINOSTAT::CD22": "Paired-only KOPN-8 hit (Welch NS); contradicted in RS4;11.",
+    "P50::DEXAMETHASONE::CD33": "Failed NALM6 replication, CD19/CD22 loss, high myeloid CD33 risk.",
+}
+
 
 def inject_research_css() -> None:
-    """Delegate styling to the unified Phase 51 dark biotechnology design system."""
+    """Apply the unified restrained dark design system."""
     inject_design_system()
 
 
@@ -55,33 +63,42 @@ def load_verified_registry() -> tuple[DatasetRegistry | None, str | None]:
         return None, f"Failed to load dataset registry: {exc}"
 
 
+@st.cache_data(ttl=60)
+def load_priority_candidates_df() -> pd.DataFrame:
+    """Load the five authoritative Phase 50 priority candidates unchanged."""
+    fp = _REPO_ROOT / "reports" / "phase50" / "phase50_l0_l7_priority_decisions.csv"
+    if not fp.exists():
+        return pd.DataFrame()
+    df = pd.read_csv(fp)
+    df["main_reason"] = df["phase50_candidate_id"].map(_SHORT_REASON).fillna(df["reason"])
+    return df
+
+
+def format_candidate_summary_table(df: pd.DataFrame) -> pd.DataFrame:
+    """Return the simplified five-column candidate table (no statistical overload)."""
+    if df.empty:
+        return df
+    return pd.DataFrame(
+        {
+            "Drug": df["drug"].astype(str),
+            "Target antigen": df["target_antigen"].astype(str),
+            "Evidence level": df["evidence_level_code"].astype(str),
+            "Decision": df["decision"].astype(str),
+            "Main reason": df["main_reason"].astype(str),
+        }
+    )
+
+
 def render_sidebar_status(cfg: dict[str, Any], registry: DatasetRegistry | None) -> None:
-    """Display compact brand header, presentation toggle, and live verification snapshot."""
+    """Render minimal brand mark, subtle presentation toggle, and quiet research caption."""
     with st.sidebar:
-        st.markdown(_SIDEBAR_LOGO_SVG, unsafe_allow_html=True)
-        if st.button("Presentation Mode", type="primary", key="cg_sb_pres_btn", width="stretch"):
+        st.markdown(_SIDEBAR_BRAND_HTML, unsafe_allow_html=True)
+        if st.button("Presentation mode", key="cg_sb_pres_btn", width="stretch"):
             st.session_state["cg_presentation_mode"] = True
             st.rerun()
-
-        st.markdown(
-            """
-            <div style="border:1px solid rgba(148,163,184,0.16);border-radius:10px;padding:0.68rem 0.78rem;margin:0.65rem 0;background:rgba(13,21,40,0.65);">
-              <div style="font-family:ui-monospace,monospace;font-size:0.64rem;letter-spacing:0.08em;color:#22D3EE;text-transform:uppercase;margin-bottom:0.35rem;">Live Integrity Status</div>
-              <div style="font-size:0.77rem;color:#E2E8F0;line-height:1.45;">
-                Hypotheses: <strong>296</strong> (P29 frozen)<br/>
-                Evidence ceiling: <strong>L1 RNA Only</strong><br/>
-                CellGemma weight: <strong>0.00</strong><br/>
-                Lab data: <span style="color:#FBBF24;">Awaiting real flow</span>
-              </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
+        st.divider()
+        st.caption(
+            f"Focus: {cfg['project']['initial_focus']['target_antigen']} in B-ALL  |  "
+            "Validation: Awaiting lab data"
         )
-        if registry is not None:
-            stats = registry.compute_summary_stats()
-            st.caption(
-                f"Registry: {stats['total_records']} datasets | "
-                f"HIGH: {stats['suitability_counts']['HIGH']} | "
-                f"Target: {cfg['project']['initial_focus']['target_antigen']}"
-            )
-        st.caption("Research use only. Not for clinical diagnosis or patient care.")
+        st.caption("Research use only. Not for clinical decisions.")

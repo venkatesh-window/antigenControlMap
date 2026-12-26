@@ -1,49 +1,38 @@
-# Phase 51 — Premium Cinematic UI/UX Transformation Implementation Report
+# Phase 51 — Simplified Scientific UI/UX Redesign Implementation Report
 
 **Repository:** `antigenControlMap`  
-**Mode:** Frontend-only transformation of the live Streamlit application (zero scientific pipeline modifications)  
-**Scientific Baseline Preserved:** Phases 0-50 (`cellgemma_weight = 0.0`, `296` frozen P29 hypotheses, `AWAITING_REAL_EXPERIMENTAL_DATA`, `355/355` historical manifest hashes intact)
+**Objective:** Reduce visual clutter and cognitive load into a clean, restrained, six-section commercial-style scientific AI platform without modifying any backend calculation, ranking, dataset, or historical manifest.
 
-## 1. Objective & Scope
+## 1. Frontend Audit Summary (Before vs After)
 
-Transform the existing working Streamlit dashboard into a dark midnight-navy, glassmorphic, screen-recording-ready AI biotechnology research platform without building a disconnected mockup, adding paid/external dependencies, or modifying any scientific scoring, dataset, or historical manifest.
+| Dimension | Previous Frontend (`7fafcf5`) | Simplified Redesign |
+|---|---|---|
+| Sidebar navigation | 10 collapsible groups, 66 visible items | **6 flat top-level sections only** |
+| Overview KPIs | 6 KPIs + 4 CTAs + hero SVG + 2 charts + milestone stack + 6-pillar grid | **5 primary KPIs + 3 quiet sections** (workflow, 5-candidate table, status split) |
+| Background motion | Shimmer, floating constellation, drift, pulse dot, flowing dashes | **Removed constant loops**; subtle entrance fade (`240ms`), hover feedback (`150ms`), spinner ring only |
+| Surface styling | Heavy radial gradients + multi-layer glassmorphism + large rounded hero | **Quiet dark charcoal-navy (`#0B111E` / `#111827`)**, minimal 1px hairline borders, one cyan accent (`#22D3EE`), one violet accent (`#8B5CF6`) |
+| Candidate table | Wide multi-column cards | **5-column clean table** (`Drug`, `Target antigen`, `Evidence level`, `Decision`, `Main reason`) + single-row click detail + collapsed technical details |
+| Data upload | Separate technical lab tabs | **Guided 7-step workflow + 5 unified upload categories** (Gene expression, RT-qPCR, Flow cytometry, Cell health, CAR-T functional data) with templates, preview, validation, confirmation gate, and JSON export |
+| Presentation mode | 11 dense scenes | **6 uncluttered 1920x1080 scenes** mirroring the six main sections |
+| Legacy Phases 0-50 | Exposed in sidebar | Preserved 100% intact inside `Reports -> Historical phase archive` and direct file paths |
 
-## 2. Delivered Architecture (10 Code/Config Files, 2,295 Lines)
+## 2. Six Main Navigation Sections
 
-| File | Lines | Purpose |
-|---|---:|---|
-| `.streamlit/config.toml` | 14 | Official dark midnight-navy Streamlit base theme (`#060B18`, `#0D1528`, `#22D3EE`), `toolbarMode="minimal"`, `gatherUsageStats=false` |
-| `dashboard/theme.py` | 646 | Single-source-of-truth CSS design system (`inject_design_system()`, `inject_presentation_chrome()`, `PALETTE`), glassmorphism, full hairline borders, 7 keyframes, reduced-motion safety, responsive `@media (max-width: 900px)` |
-| `dashboard/ui_components.py` | 301 | All 13 reusable UI components + animated inline-SVG molecular-constellation hero (`render_cinematic_hero()`), HTML-escaped, zero emoji |
-| `src/visualization/phase51_charts.py` | 357 | Live disk-backed KPI loader (`load_platform_live_stats()`) + 9 cached dark-themed offline Altair 6.4.0 interactive charts (`plotly` not installed) |
-| `dashboard/pages/phase51_candidate_showcase_page.py` | 161 | Five-candidate showcase (`CandidateCard` + `EvidenceStrengthIndicator`), L0-L7 ceiling chart, and 4 tabbed interactive visual atlas panels |
-| `dashboard/pages/phase51_flow_lab_page.py` | 165 | 6-tab Phase 50 Flow/FCS/Compensation/MESF/Washout/CAR-T Studio wired directly to `src/pipeline/phase50/` with honest empty states |
-| `dashboard/presentation_mode.py` | 190 | Full-screen 11-scene Presentation Mode for 1920x1080 screen recording (hides sidebar/toolbar/footer; Previous/Next/Jump/Exit controls) |
-| `dashboard/components.py` | 87 | Backward-compatible bridge delegating `inject_research_css()` to `dashboard.theme.inject_design_system()` plus dark brand header, Presentation Mode button, and live integrity snapshot |
-| `dashboard/home.py` | 241 | Cinematic landing hero, 4 CTAs, 6 real KPI cards, 9-stage workflow timeline, 5-candidate preview, 2 live Altair highlights, milestone cards, integrity disclaimer, and Six-Pillar glass cards |
-| `app.py` | 133 | Global Presentation Mode intercept and 10 domain-grouped `st.navigation(..., expanded=False)` sections preserving all 66 unique pages (64 legacy + 2 Phase 51) |
+1. **Overview** (`dashboard/home.py`) — 5 live KPIs, 5-step workflow, 5-candidate summary table, and completed vs awaiting-lab research status split.
+2. **Antigen Analysis** (`dashboard/pages/antigen_analysis_page.py`) — 3-way selector (`Antigen escape`, `Expression & models`, `CellGemma outputs`), 1 main chart per view, collapsed `Technical details` and `Learn more`.
+3. **Drug Discovery** (`dashboard/pages/drug_discovery_hub_page.py`) — filterable 5-column candidate table, row-click / selectbox detail card, L0-L7 ceiling chart, collapsed technical fields and frozen Phase 29 queue.
+4. **Safety & Evidence** (`dashboard/pages/safety_evidence_page.py`) — collateral antigen loss, GTEx normal-tissue breadth, and scientific limitations split.
+5. **Experiments** (`dashboard/pages/experiments_page.py`) — 7-step guided workflow and unified 5-category upload interface reusing `src/pipeline/phase37/`, `src/pipeline/phase38/`, and `src/pipeline/phase50/`.
+6. **Reports** (`dashboard/pages/reports_page.py`) — core CSV/MD downloads, provenance QC metrics, and collapsed historical phase archive runner (`Phases 0-50`).
 
-## 3. Navigation Preservation
+## 3. Preserved Scientific Integrity
 
-Every original Phase 0-50 page (`64` pages) remains intact and reachable alongside the `2` new Phase 51 flagship pages (`66` total unique pages across `10` domain groups: `Research Overview`, `Antigen Escape Analysis`, `CellGemma Intelligence`, `Drug Discovery`, `Candidate Prioritization`, `Scientific Evidence`, `Safety Analysis`, `Experimental Validation`, `Flow Cytometry & CAR-T`, `Research Reports`).
+- Zero edits to `src/pipeline/`, `data/`, or `reports/phase29/`–`reports/phase50/`.
+- All five Phase 50 decisions unchanged (`GO`: 2 lab-test only; `HOLD`: 2; `NO-GO`: 1).
+- `cellgemma_weight = 0.00`, `296` frozen P29 hypotheses, `380/380` pre-Phase-51 historical manifest hashes intact (`bad = 0`, `missing = 0`).
+- Zero fabricated laboratory data; validation status remains `AWAITING_REAL_EXPERIMENTAL_DATA`.
 
-## 4. Scientific Integrity Safeguards
+## 4. Verification Summary
 
-- Zero files modified under `src/pipeline/`, `data/`, or `reports/phase29/` through `reports/phase50/`.
-- All live KPIs and chart datasets are read directly from existing verified Phase 1-50 outputs.
-- Zero fabricated laboratory fluorescence, washout, or CAR-T efficacy values; unmeasured assays render explicit `AWAITING_REAL_EXPERIMENTAL_DATA` empty states.
-- `cellgemma_weight = 0.00` displayed prominently across the sidebar, hero, home dashboard, Candidate Showcase, CellGemma chart, and Presentation Mode.
-- No fake loading progress bars; CSS animations are GPU-composited and suppressed under `prefers-reduced-motion: reduce`.
-
-## 5. Verification Summary
-
-- `pytest tests/phase51/ -v --tb=short`: **`10 passed in 21.99s`**.
-- `pytest -q --tb=short`: **`223 passed, 1 warning in 364.27s (0:06:04)`** (only the pre-existing SciPy warning in `tests/test_phase6_validation.py`).
-- Live browser screenshot capture: **NOT EXECUTED** (Chrome remote debugging `DevToolsActivePort` unavailable; Playwright not installed; zero screenshots fabricated). See `phase51_perf_and_a11y_report.md` and `phase51_test_report.md`.
-
-## 6. Accompanying Deliverables
-
-- `reports/phase51/phase51_ui_component_inventory.csv`
-- `reports/phase51/phase51_perf_and_a11y_report.md`
-- `reports/phase51/phase51_test_report.md`
-- `reports/phase51/phase51_manifest.json`
+- Full suite `pytest -q --tb=short`: **`224 passed, 1 warning in 414.93s (0:06:54)`** (11 Phase 51 tests + 213 existing Phase 0-50 tests).
+- Live browser screenshot audit: **Not executed** (Chrome remote debugging `DevToolsActivePort` unavailable; Playwright not installed; zero screenshots fabricated).

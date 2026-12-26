@@ -1,4 +1,4 @@
-"""Phase 51 tests: design-doctrine compliance, offline Altair charts, AppTest smoke & frozen manifests."""
+"""Phase 51 simplified UI tests: 6-section nav, uploads, candidates, doctrine & frozen manifests."""
 
 from __future__ import annotations
 
@@ -8,8 +8,9 @@ from pathlib import Path
 
 from streamlit.testing.v1 import AppTest
 
-from dashboard import ui_components
+from dashboard import components, ui_components
 from dashboard.presentation_mode import SCENES
+from src.pipeline.phase50.cart_and_ingestion import validate_phase50_lab_upload
 from src.visualization import phase51_charts
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -21,6 +22,11 @@ PHASE51_CODE_FILES: tuple[str, ...] = (
     "dashboard/ui_components.py",
     "dashboard/home.py",
     "dashboard/presentation_mode.py",
+    "dashboard/pages/antigen_analysis_page.py",
+    "dashboard/pages/drug_discovery_hub_page.py",
+    "dashboard/pages/safety_evidence_page.py",
+    "dashboard/pages/experiments_page.py",
+    "dashboard/pages/reports_page.py",
     "dashboard/pages/phase51_candidate_showcase_page.py",
     "dashboard/pages/phase51_flow_lab_page.py",
     "src/visualization/phase51_charts.py",
@@ -48,12 +54,27 @@ def test_zero_emoji_and_no_external_cdn_in_phase51_files() -> None:
 
 def test_no_single_sided_colored_accent_borders_on_cards_in_theme() -> None:
     css = (REPO_ROOT / "dashboard" / "theme.py").read_text(encoding="utf-8")
-    # Exclude the circular spinner ring (.cg-loader-ring) from card/alert accent-border check.
     css_no_spinner = re.sub(r"\.cg-loader-ring\s*\{[^}]*\}", "", css)
-    # Only structural hairline dividers on stHeader (border-bottom) and stSidebar (border-right) are permitted.
     for match in re.finditer(r"border-(?:left|right|top|bottom|inline|block)[^;]*;", css_no_spinner):
         decl = match.group(0)
         assert "var(--border-hairline)" in decl, f"Non-hairline single-sided border found: {decl}"
+
+
+def test_six_main_navigation_sections_only() -> None:
+    app_txt = (REPO_ROOT / "app.py").read_text(encoding="utf-8")
+    entries = re.findall(r'st\.Page\("([^"]+)",\s*title="([^"]+)"', app_txt)
+    assert len(entries) == 6, f"Expected exactly 6 top-level nav sections, got {len(entries)}: {entries}"
+    titles = [t for _, t in entries]
+    assert titles == [
+        "Overview",
+        "Antigen Analysis",
+        "Drug Discovery",
+        "Safety & Evidence",
+        "Experiments",
+        "Reports",
+    ]
+    for p, _ in entries:
+        assert (REPO_ROOT / p).exists(), f"Missing navigation target: {p}"
 
 
 def test_all_13_ui_components_exist_and_escape_html() -> None:
@@ -82,7 +103,7 @@ def test_all_13_ui_components_exist_and_escape_html() -> None:
     assert ev.count("active-rna") == 2
 
 
-def test_live_platform_stats_match_authoritative_outputs() -> None:
+def test_live_platform_stats_and_five_candidates_match_phase50() -> None:
     stats = phase51_charts.load_platform_live_stats()
     assert stats["cellgemma_weight"] == 0.0
     assert stats["drug_antigen_hypotheses"] == 296
@@ -92,6 +113,12 @@ def test_live_platform_stats_match_authoritative_outputs() -> None:
     assert stats["antigen_targets_monitored"] == 10
     assert stats["experimental_status"] == "AWAITING_REAL_EXPERIMENTAL_DATA"
     assert stats["verified_artifact_hashes"] == 355
+
+    cdf = components.load_priority_candidates_df()
+    assert len(cdf) == 5
+    tbl = components.format_candidate_summary_table(cdf)
+    assert list(tbl.columns) == ["Drug", "Target antigen", "Evidence level", "Decision", "Main reason"]
+    assert tbl["Decision"].value_counts().to_dict() == {"GO": 2, "HOLD": 2, "NO-GO": 1}
 
 
 def test_all_9_offline_altair_charts_build_cleanly() -> None:
@@ -110,50 +137,58 @@ def test_all_9_offline_altair_charts_build_cleanly() -> None:
         ch = fn()
         assert ch is not None, f"{fn.__name__} returned None"
         spec = ch.to_dict()
-        # Strip JSON schema URI identifier (metadata only, not fetched offline by Vega-Lite).
         spec_no_schema = {k: v for k, v in spec.items() if k != "$schema"}
         raw = json.dumps(spec_no_schema)
-        assert "http://" not in raw and "https://" not in raw, f"External URL in {fn.__name__}: {re.findall(r'https?://[^\" ]+', raw)}"
+        assert "http://" not in raw and "https://" not in raw, f"External URL in {fn.__name__}"
         assert "datasets" in spec and len(spec["datasets"]) > 0, f"Empty dataset in {fn.__name__}"
 
 
-def test_all_app_navigation_pages_exist_and_are_unique() -> None:
-    app_txt = (REPO_ROOT / "app.py").read_text(encoding="utf-8")
-    paths = re.findall(r'st\.Page\("([^"]+)"', app_txt)
-    assert len(paths) == 66, f"Expected 66 unique pages (64 legacy + 2 Phase 51), got {len(paths)}"
-    assert len(set(paths)) == len(paths), "Duplicate page paths in app.py"
-    for p in paths:
-        assert (REPO_ROOT / p).exists(), f"Missing navigation target: {p}"
+def test_invalid_file_upload_rejection_rules() -> None:
+    r_exe = validate_phase50_lab_upload(b"print(1)", "bad.py", "flow")
+    assert not r_exe["valid"] and r_exe["qc_status"] == "REJECTED"
+
+    r_trav = validate_phase50_lab_upload(b"a,b\n1,2\n", "../escape.csv", "flow")
+    assert not r_trav["valid"] and r_trav["qc_status"] == "REJECTED"
+
+    r_syn = validate_phase50_lab_upload(b"a,b\n1,2\n", "SYNTHETIC_mock.csv", "flow", provenance_class="REAL_EXPERIMENTAL_DATA")
+    assert not r_syn["valid"] and "SYNTHETIC" in str(r_syn["reason"]).upper()
+
+    r_fcs = validate_phase50_lab_upload(b"NOT_AN_FCS_FILE", "sample.fcs", "flow")
+    assert not r_fcs["valid"] and r_fcs["qc_status"] == "REJECTED"
 
 
-def test_apptest_app_home_and_phase51_pages_render_cleanly() -> None:
-    at_app = AppTest.from_file(str(REPO_ROOT / "app.py"), default_timeout=30)
-    at_app.run()
-    assert not at_app.exception, f"app.py raised: {at_app.exception}"
+def test_apptest_all_six_sections_render_cleanly() -> None:
+    section_paths = (
+        "app.py",
+        "dashboard/pages/antigen_analysis_page.py",
+        "dashboard/pages/drug_discovery_hub_page.py",
+        "dashboard/pages/safety_evidence_page.py",
+        "dashboard/pages/experiments_page.py",
+        "dashboard/pages/reports_page.py",
+    )
+    for rel in section_paths:
+        at = AppTest.from_file(str(REPO_ROOT / rel), default_timeout=30)
+        at.run()
+        assert not at.exception, f"{rel} raised: {at.exception}"
 
-    at_show = AppTest.from_file(str(REPO_ROOT / "dashboard" / "pages" / "phase51_candidate_showcase_page.py"), default_timeout=30)
-    at_show.run()
-    assert not at_show.exception, f"candidate showcase raised: {at_show.exception}"
-    assert len(at_show.tabs) == 4
-
-    at_flow = AppTest.from_file(str(REPO_ROOT / "dashboard" / "pages" / "phase51_flow_lab_page.py"), default_timeout=30)
-    at_flow.run()
-    assert not at_flow.exception, f"flow lab raised: {at_flow.exception}"
-    assert len(at_flow.tabs) == 6
-    rendered = " ".join(m.value for m in at_flow.markdown)
-    assert "AWAITING_REAL_EXPERIMENTAL_DATA" in rendered
+    # Verify Drug Discovery decision filter works (GO -> 2 rows).
+    at_dd = AppTest.from_file(str(REPO_ROOT / "dashboard/pages/drug_discovery_hub_page.py"), default_timeout=30)
+    at_dd.run()
+    at_dd.selectbox[0].set_value("GO").run()
+    assert not at_dd.exception
+    assert "Showing 2 of 5" in " ".join(c.value for c in at_dd.caption)
 
 
-def test_apptest_presentation_mode_scenes_and_exit() -> None:
-    assert len(SCENES) == 11
-    for scene_idx in (0, 5, 10):
+def test_apptest_presentation_mode_all_6_scenes() -> None:
+    assert len(SCENES) == 6
+    for scene_idx in range(len(SCENES)):
         at = AppTest.from_file(str(REPO_ROOT / "app.py"), default_timeout=30)
         at.session_state["cg_presentation_mode"] = True
         at.session_state["cg_pres_scene"] = scene_idx
         at.run()
         assert not at.exception, f"Presentation scene {scene_idx} raised: {at.exception}"
         md = " ".join(m.value for m in at.markdown)
-        assert f"SCENE {scene_idx + 1:02d} / 11" in md
+        assert f"{scene_idx + 1} / 6" in md
 
 
 def test_apptest_legacy_p29_and_p46_to_p50_pages_intact() -> None:
@@ -182,8 +217,11 @@ def test_frozen_historical_manifests_untouched() -> None:
 
     targets = sorted(
         mf for mf in (REPO_ROOT / "reports").glob("phase*/*manifest*.json")
-        if mf.parent.name == "phase46_47"
-        or (mf.parent.name.replace("phase", "").isdigit() and int(mf.parent.name.replace("phase", "")) >= 27)
+        if mf.parent.name != "phase51"
+        and (
+            mf.parent.name == "phase46_47"
+            or (mf.parent.name.replace("phase", "").isdigit() and int(mf.parent.name.replace("phase", "")) >= 27)
+        )
     )
     for extra in (
         REPO_ROOT / "reports" / "phase28" / "phase28_provenance_report.json",
@@ -191,7 +229,7 @@ def test_frozen_historical_manifests_untouched() -> None:
     ):
         if extra.exists() and extra not in targets:
             targets.append(extra)
-    assert len(targets) >= 22, f"Expected >=22 frozen manifests (P27-P50), got {len(targets)}"
+    assert len(targets) >= 22
     ok = bad = missing = 0
     for mp in targets:
         ents: list[tuple[str, str]] = []
@@ -207,4 +245,4 @@ def test_frozen_historical_manifests_untouched() -> None:
             else:
                 bad += 1
     assert bad == 0 and missing == 0, f"Frozen manifest integrity failure: ok={ok} bad={bad} missing={missing}"
-    assert ok >= 355, f"Expected >=355 verified artifact hashes, got {ok}"
+    assert ok >= 355
