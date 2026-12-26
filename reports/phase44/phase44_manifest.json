@@ -1,0 +1,139 @@
+{
+  "phase": "phase44",
+  "generated_utc": "2026-12-26T08:35:14Z",
+  "base_commit": "4037c8a016ad0cb0c7dd8f8d7c57045ccf75bda7",
+  "branch": "main",
+  "source_code_modified": false,
+  "phase29_scores_modified": false,
+  "github_release_published": false,
+  "real_experimental_validation_claimed": false,
+  "live_visual_browser_verification_performed": false,
+  "headless_apptest_verification_performed": true,
+  "verified_phase29_summary": {
+    "total_hypotheses": 296,
+    "prioritization_rows": 285,
+    "watchlist_rows": 11,
+    "HIGH": 0,
+    "MODERATE": 2,
+    "LOW": 224,
+    "INSUFFICIENT_EVIDENCE": 70,
+    "max_cellgemma_weight": 0.0,
+    "post_treatment_surface_protein_status": "NOT_EXPERIMENTALLY_MEASURED",
+    "queue_watchlist_id_overlap": 0,
+    "car_t_efficacy_claimed": false,
+    "clinical_efficacy_claimed": false
+  },
+  "verified_leading_candidates": [
+    {
+      "priority_rank": 1,
+      "hypothesis_id": "DIRECT::PANOBINOSTAT::CD22",
+      "confidence_tier": "MODERATE",
+      "score": 0.355,
+      "cellgemma_weight": 0.0
+    },
+    {
+      "priority_rank": 2,
+      "hypothesis_id": "DIRECT::PANOBINOSTAT::MS4A1",
+      "confidence_tier": "MODERATE",
+      "score": 0.355,
+      "cellgemma_weight": 0.0
+    },
+    {
+      "priority_rank": 3,
+      "hypothesis_id": "DIRECT::DEXAMETHASONE::CD33",
+      "confidence_tier": "LOW",
+      "score": 0.12,
+      "cellgemma_weight": 0.0
+    }
+  ],
+  "historical_manifests_verified": {
+    "manifest_count": 16,
+    "entries_verified_ok": 278,
+    "mismatches": 0,
+    "missing": 0,
+    "per_manifest": {
+      "reports/phase27/phase27_addendum_manifest.json": "10/10",
+      "reports/phase27/phase27_provenance_manifest.json": "36/36",
+      "reports/phase28/phase28_provenance_report.json": "17/17",
+      "reports/phase29/phase29_provenance_report.json": "59/59",
+      "reports/phase30/phase30_submission_manifest.json": "63/63",
+      "reports/phase33/phase33_audit_manifest.json": "6/6",
+      "reports/phase34/phase34_manifest.json": "9/9",
+      "reports/phase35/phase35_manifest.json": "11/11",
+      "reports/phase36/phase36_manifest.json": "9/9",
+      "reports/phase37/phase37_manifest.json": "9/9",
+      "reports/phase38/phase38_manifest.json": "8/8",
+      "reports/phase39/phase39_manifest.json": "15/15",
+      "reports/phase40/phase40_manifest.json": "6/6",
+      "reports/phase41/phase41_manifest.json": "7/7",
+      "reports/phase42/phase42_release_manifest.json": "7/7",
+      "reports/phase43/phase43_manifest.json": "6/6"
+    }
+  },
+  "pytest_full_suite": {
+    "command": "pytest -q --tb=short",
+    "result": "185 passed, 1 warning in 194.27s (0:03:14)",
+    "warning_node": "tests/test_phase6_validation.py::test_phase6_decimal_corruption_abseq_and_divergent_tradeoffs"
+  },
+  "apptest_demo": {
+    "home_exceptions": 0,
+    "phase29_exceptions": 0,
+    "total_tabs": 14,
+    "cd22_ms4a1_filter_queue": "85 / 285",
+    "cd22_ms4a1_filter_watchlist": "3 / 11",
+    "panobinostat_filter_queue": "2 / 285",
+    "panobinostat_filter_watchlist": "0 / 11",
+    "required_tokens_verified": 6,
+    "export_check": {
+      "csv_rows": 2,
+      "csv_cols": 26,
+      "md_bytes": 3259
+    },
+    "upload_safeguard_py_rejected": true,
+    "auto_provenance_selected": false
+  },
+  "external_kaggle_archive": {
+    "filename": "phase27_kaggle_cellgemma_outputs.zip",
+    "committed_to_git": false,
+    "bytes": 29457,
+    "sha256": "b14c8b9ac3d90de498984187e21407a135690ac0f2cb9e33a26f1e57ef5d4561"
+  },
+  "deliverables_count": 7,
+  "deliverables": [
+    {
+      "path": "reports/phase44/phase44_application_verification.md",
+      "bytes": 4786,
+      "sha256": "8b63069aa8c46b35243228d40cc4b7d58f8fb6e94d48b4423f85aeab9e279b8e"
+    },
+    {
+      "path": "reports/phase44/phase44_candidate_demonstration.md",
+      "bytes": 14543,
+      "sha256": "095725da0153912f4e83a9f0e1c8ed43b01c3465da2423beb37908f7a071bfed"
+    },
+    {
+      "path": "reports/phase44/phase44_end_to_end_workflow.md",
+      "bytes": 12661,
+      "sha256": "6130f3499ecd38aace14c0f01ecc85282e2262a86ff3b5aa1c6970a56cac2be1"
+    },
+    {
+      "path": "reports/phase44/phase44_executive_summary.md",
+      "bytes": 6250,
+      "sha256": "ed4f2e38f7e8f2ec8b6cf7429252c789f1cd74eac5caf94c9cacdb70a144733b"
+    },
+    {
+      "path": "reports/phase44/phase44_external_evaluator_guide.md",
+      "bytes": 6499,
+      "sha256": "fb7bfa46f4bbe7e33f361c216a1a6024c25e0897b24ff77e6eb78e88784be4bd"
+    },
+    {
+      "path": "reports/phase44/phase44_research_questions.md",
+      "bytes": 3331,
+      "sha256": "af4052574dc9ca4003cdb8e62da9890d90d80973df78ad4d68ab43d84a188ee5"
+    },
+    {
+      "path": "reports/phase44/phase44_validation_requirements.md",
+      "bytes": 4463,
+      "sha256": "235d0ef77f1c339d98d990c310a0f2e3357e1f47848105c4fe0342d67824dd58"
+    }
+  ]
+}
