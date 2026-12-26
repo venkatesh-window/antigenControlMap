@@ -1,0 +1,79 @@
+{
+  "phase": "phase42",
+  "proposed_rc_version": "v1.0.0-rc1",
+  "release_tag_created": false,
+  "github_release_published": false,
+  "generated_utc": "2026-12-26T08:04:36Z",
+  "base_commit": "f6065b5db674de9703ff48f4437107da17926fc4",
+  "branch": "main",
+  "source_code_modified": false,
+  "phase29_scores_modified": false,
+  "real_experimental_validation_claimed": false,
+  "historical_manifests_verified": "14/14 (221/221 entries OK)",
+  "external_stage1_archive": {
+    "filename": "phase27_kaggle_cellgemma_outputs.zip",
+    "bytes": 29457,
+    "sha256": "b14c8b9ac3d90de498984187e21407a135690ac0f2cb9e33a26f1e57ef5d4561",
+    "crc_bad": null,
+    "internal_files": 4,
+    "model_weights": 0,
+    "published": false
+  },
+  "clean_venv_verification": {
+    "pip_install_requirements": "PASS (0 conflicts; streamlit 1.69.0, pandas 3.1.2, numpy 2.5.5, pydeseq2 0.7.0)",
+    "smoke_checks": "PASS (p29_inv=True, p35_complete=True, home_exc=0, p29_exc=0, tabs=14, bad_up_valid=False)",
+    "bare_pytest_without_optional_torch": "14 collection errors (ModuleNotFoundError: No module named 'torch' in legacy CellGemma test files)"
+  },
+  "main_env_full_pytest": "185 passed, 1 warning in 197.92s (0:03:17)",
+  "verified_phase29_summary": {
+    "total_hypotheses": 296,
+    "prioritization_queue": 285,
+    "watchlist": 11,
+    "HIGH": 0,
+    "MODERATE": 2,
+    "LOW": 224,
+    "INSUFFICIENT_EVIDENCE": 70,
+    "cellgemma_weight": 0.0,
+    "panobinostat_cd22": 0.355,
+    "panobinostat_ms4a1": 0.355,
+    "dexamethasone_cd33": 0.12
+  },
+  "deliverables_count": 7,
+  "deliverables": [
+    {
+      "path": "reports/phase42/phase42_executive_summary.md",
+      "bytes": 2397,
+      "sha256": "49e98ebf424b9f8456175f30be8b983e1d8cee036bcc00ff1310cb5b7547fe22"
+    },
+    {
+      "path": "reports/phase42/phase42_release_candidate_report.md",
+      "bytes": 4825,
+      "sha256": "b9ea7e52bffc81e89f65c5b54fddad71f079338fe46138342aac13e70b1c54f8"
+    },
+    {
+      "path": "reports/phase42/phase42_installation_verification.md",
+      "bytes": 3510,
+      "sha256": "c5c40c200a512892f1b1a9cab8b3f77624d67a07cb8475e2505a95625a371688"
+    },
+    {
+      "path": "reports/phase42/phase42_application_usage_guide.md",
+      "bytes": 3099,
+      "sha256": "6fcb12e27863aad12fd90e2253f8bbb1be829eb49f8e033db1ad02e6bf4955a5"
+    },
+    {
+      "path": "reports/phase42/phase42_researcher_handoff.md",
+      "bytes": 4395,
+      "sha256": "04f11b59576ea7b508c1249d0d2c25c98a3ed17c9bb14caa3b6c998e1dd3b123"
+    },
+    {
+      "path": "reports/phase42/phase42_scientific_limitations.md",
+      "bytes": 2142,
+      "sha256": "2ff60fd2ef32ecb1c1c841097258a247d235f077069215da8d0998518263376a"
+    },
+    {
+      "path": "reports/phase42/phase42_external_evaluation_checklist.md",
+      "bytes": 1949,
+      "sha256": "690bff1d13be5f758d99f4e1bbebb63b8c27d9638040416b817924b3643db687"
+    }
+  ]
+}
