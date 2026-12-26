@@ -1,0 +1,60 @@
+{
+  "phase": "phase40",
+  "generated_utc": "2026-12-26T07:38:46Z",
+  "base_commit": "0505aa0f2a9baf6a9dac7840ebf4467a8880a83a",
+  "branch": "main",
+  "phase29_scores_modified": false,
+  "github_release_published": false,
+  "real_experimental_validation_claimed": false,
+  "qa_mode": "HEADLESS_STREAMLIT_APPTEST_ONLY_NOT_VISUAL_BROWSER",
+  "verified_phase29_summary": {
+    "total_hypotheses": 296,
+    "prioritization_queue": 285,
+    "watchlist": 11,
+    "HIGH": 0,
+    "MODERATE": 2,
+    "LOW": 224,
+    "INSUFFICIENT_EVIDENCE": 70,
+    "cellgemma_weight": 0.0,
+    "panobinostat_cd22": 0.355,
+    "panobinostat_ms4a1": 0.355,
+    "dexamethasone_cd33": 0.12
+  },
+  "tests": {
+    "targeted_p29_p32_p35_to_p39": "32 passed in 52.98s",
+    "full_pytest_excl_p40_manifest": "182 passed, 1 warning in 177.02s (0:02:57)"
+  },
+  "deliverables_count": 6,
+  "deliverables": [
+    {
+      "path": "reports/phase40/phase40_executive_summary.md",
+      "bytes": 2689,
+      "sha256": "cd52a8d9984a5d8d5e09f211f71f458ed40d86c9ef8fcb772e491c89be6b47cc"
+    },
+    {
+      "path": "reports/phase40/phase40_dashboard_qa.md",
+      "bytes": 3840,
+      "sha256": "973284096aa5c56dfd705746d9b0c6297c5b9316cd3dff5c4ffbdf6ecae9a404"
+    },
+    {
+      "path": "reports/phase40/phase40_research_demo_guide.md",
+      "bytes": 4087,
+      "sha256": "a600a8d134c83ae91dd05d8736e08274a6f182cb552ce433083237ab454d9815"
+    },
+    {
+      "path": "reports/phase40/phase40_scientific_interpretation.md",
+      "bytes": 5388,
+      "sha256": "66c58f5d323cee396965f94d2f29090488256670ae6ebd5e690bf1568cb8a156"
+    },
+    {
+      "path": "reports/phase40/phase40_reproducibility_audit.md",
+      "bytes": 3538,
+      "sha256": "50ea47f100b7fbdda9e852d58fb6b793027f018bd3488bac48f5d8ef5cdb3e4d"
+    },
+    {
+      "path": "reports/phase40/phase40_validation_report.md",
+      "bytes": 2343,
+      "sha256": "2df8bf772ed2a0805ea7f2cd3bec4d9d991ae9b932a0676e33e867c01d91148b"
+    }
+  ]
+}

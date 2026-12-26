@@ -446,10 +446,20 @@ def _render_phase38_upload_workflow() -> None:
         )
         if uploaded:
             file_map = {uf.name: uf.getvalue() for uf in uploaded}
-            if st.button("Preview & Validate Uploaded Files", key="p38_validate_btn"):
-                stage_dir = Path(tempfile.mkdtemp(prefix="antigen_p38_stage_"))
-                rep = stage_and_validate_uploads(file_map, stage_dir)
-                st.session_state["p38_upload_validation"] = rep
+            b1, b2 = st.columns([2, 1])
+            with b1:
+                if st.button("Preview & Validate Uploaded Files", key="p38_validate_btn"):
+                    try:
+                        stage_dir = Path(tempfile.mkdtemp(prefix="antigen_p38_stage_"))
+                        rep = stage_and_validate_uploads(file_map, stage_dir)
+                        st.session_state["p38_upload_validation"] = rep
+                    except Exception as exc:
+                        st.error(f"Upload staging failed safely without modifying repository data: {exc}")
+            with b2:
+                if st.button("Clear Staged Upload", key="p38_clear_upload_btn"):
+                    st.session_state.pop("p38_upload_validation", None)
+        else:
+            st.session_state.pop("p38_upload_validation", None)
 
         val_rep = st.session_state.get("p38_upload_validation")
         if val_rep:
@@ -726,6 +736,18 @@ def render_page() -> None:
     k4.metric("MODERATE", str(summary["MODERATE"]))
     k5.metric("LOW", str(summary["LOW"]))
     k6.metric("INSUFFICIENT_EVIDENCE", str(summary["INSUFFICIENT_EVIDENCE"]))
+
+    with st.expander("Scientific Interpretation & Confidence-Tier Guide (Read First)", expanded=False):
+        st.markdown(
+            "- **What this system predicts:** Computational, hypothesis-generating priority scores (capped at `0.70` without wet-lab proof) over `296` drug-target-antigen hypotheses (`285` queue + `11` quarantined watchlist) in B-ALL — **not** clinical efficacy or proven antigen restoration.\n"
+            "- **Confidence tiers:** Derived conservatively from biological-evidence completeness, independent replication, test sensitivity, ChEMBL target linkage, and adverse/collateral penalties (`HIGH = 0`, `MODERATE = 2`, `LOW = 224`, `INSUFFICIENT_EVIDENCE = 70`).\n"
+            "- **RNA vs surface protein:** RNA upregulation does **not** prove cell-surface restoration; prior B-ALL datasets (e.g., `MENDELEY_X6KKJP7XYV`) document surface `CD19` collapse despite flat RNA.\n"
+            "- **Baseline vs post-treatment protein:** `PXD016800` and `GSE302493` AbSeq measure **unperturbed baseline** surface antigen; `CCLE_PROTEOMICS_2020` measures **whole-cell lysate** (not surface). Post-treatment surface restoration remains `NOT_EXPERIMENTALLY_MEASURED`.\n"
+            "- **CellGemma weight (`0.0`):** `0/13` official `google/cellgemma-e4b` `ExpressionDecoder` checkpoints match B-ALL; Phase 27 Stage 1 outputs carry `17/17` Phase 28 QC flags and contribute **zero** ranking weight.\n"
+            "- **Why `Panobinostat -> CD22` and `Panobinostat -> MS4A1` remain `MODERATE` (`0.355`):** Both rely on a single cell line (`KOPN-8`, `GSE78234`, `n=4` pairs; non-significant in `REH`/`SEM`), `CD22` fails unpaired Welch BH FDR (`0.1760` vs paired `0.0300`), and neither has post-treatment surface-flow or CAR-T validation.\n"
+            "- **Why `HIGH = 0`:** Achieving `HIGH` requires validated post-treatment surface-antigen gain and functional proof, neither of which exists yet.\n"
+            "- **Required next evidence:** Prospective Phase 36 wet-lab validation (`>= 3–4` bio reps, `>= 70%` viability, calibrated `MESF`/flow cytometry, washout persistence, and conditional `>= 2`-donor `CAR-T` vs `UTD` + `KO-NEG` killing). See `reports/phase40/phase40_scientific_interpretation.md` and `reports/phase40/phase40_research_demo_guide.md`."
+        )
 
     # Interactive filters
     assert bundle.prioritization is not None
