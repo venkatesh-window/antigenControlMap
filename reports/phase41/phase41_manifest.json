@@ -1,0 +1,66 @@
+{
+  "phase": "phase41",
+  "generated_utc": "2026-12-26T07:49:32Z",
+  "base_commit": "2da8de2f3c5b5d5132f14281c849ba6d445f6100",
+  "branch": "main",
+  "source_code_modified": false,
+  "phase29_scores_modified": false,
+  "github_release_published": false,
+  "real_experimental_validation_claimed": false,
+  "release_readiness_verdict": "READY_FOR_COMPUTATIONAL_RESEARCH_RELEASE",
+  "historical_manifests_verified": "13/13 (214/214 entries OK)",
+  "overclaim_scan_actual_hits": 0,
+  "stale_prose_hits_p35_to_p40": 0,
+  "full_pytest": "185 passed, 1 warning in 205.96s (0:03:25)",
+  "verified_phase29_summary": {
+    "total_hypotheses": 296,
+    "prioritization_queue": 285,
+    "watchlist": 11,
+    "HIGH": 0,
+    "MODERATE": 2,
+    "LOW": 224,
+    "INSUFFICIENT_EVIDENCE": 70,
+    "cellgemma_weight": 0.0,
+    "panobinostat_cd22": 0.355,
+    "panobinostat_ms4a1": 0.355,
+    "dexamethasone_cd33": 0.12
+  },
+  "deliverables_count": 7,
+  "deliverables": [
+    {
+      "path": "reports/phase41/phase41_executive_summary.md",
+      "bytes": 2376,
+      "sha256": "855ae8e3448995cd99e61476d7e03239338fe5db52022823c5457c374ce6d7b7"
+    },
+    {
+      "path": "reports/phase41/phase41_scientific_consistency_audit.md",
+      "bytes": 4378,
+      "sha256": "feb0bf8718bdb7aa32e7132666cb644a77eed739f1cb474e606f35b5854a038c"
+    },
+    {
+      "path": "reports/phase41/phase41_research_objective_verification.md",
+      "bytes": 2551,
+      "sha256": "e8ec73eafc54d3b468e19d2117e39c048f32220363cd0d5401817d2539bd21f8"
+    },
+    {
+      "path": "reports/phase41/phase41_candidate_reproduction_report.md",
+      "bytes": 2665,
+      "sha256": "1c759f6519e530a4040fb4d4ab9cb739755ab55de371eda0ef2767e75bb2f735"
+    },
+    {
+      "path": "reports/phase41/phase41_dashboard_research_audit.md",
+      "bytes": 1995,
+      "sha256": "dd23f5346a30c0edcc64a8f1b313dc13816cfcdc376a4c72abed3fded96db4bf"
+    },
+    {
+      "path": "reports/phase41/phase41_reproducibility_report.md",
+      "bytes": 1889,
+      "sha256": "cd543d119fe4967eeff770feadc68e44ea47c04fa9b2055ed2eb80b9f51cf205"
+    },
+    {
+      "path": "reports/phase41/phase41_validation_report.md",
+      "bytes": 1881,
+      "sha256": "2ad933eabe14e5c0ed261dd676182a9b0a40a0dd4a94cc01aacd7434e1780145"
+    }
+  ]
+}
