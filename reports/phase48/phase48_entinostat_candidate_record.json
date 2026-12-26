@@ -1,0 +1,52 @@
+{
+  "phase48_candidate_id": "P48::ENTINOSTAT::CD22",
+  "merged_into_phase29_or_p46": false,
+  "compound_name": "Entinostat (MS-275)",
+  "molecule_chembl_id": "CHEMBL27759",
+  "max_phase": 3.0,
+  "mechanism_of_action": "INHIBITOR: Histone deacetylase inhibitor (class I selective HDAC1/2/3)",
+  "chembl_hdac1_potency": "IC50=2000 nM (pChEMBL=5.70; primary-target weight = 0.00 for antigen restoration)",
+  "dataset_id": "GSE297397",
+  "pmid": "42328790",
+  "cell_line": "NALM6",
+  "dose_and_duration": "500 nM, 24 h",
+  "n_bio_reps_per_arm": 3,
+  "cd22_dmso_norm_counts": [
+    890.6,
+    862.1,
+    795.9
+  ],
+  "cd22_entinostat_norm_counts": [
+    2100.6,
+    2284.7,
+    2680.1
+  ],
+  "cd22_log2fc_verified": 1.4641,
+  "cd22_signed_percentile_expr_ge10": 95.7,
+  "cd19_unchanged_verified": true,
+  "stress_and_lineage_confounders": {
+    "CDKN1A_p21_log2fc": 1.44,
+    "PMAIP1_NOXA_log2fc": 1.283,
+    "PAX5_log2fc": -0.67
+  },
+  "arid5b_ko_genome_wide_concordance": {
+    "n_expressed_genes_ge10": 12077,
+    "spearman_rho": 0.1185,
+    "pearson_r": 0.0599,
+    "spearman_p": 5.270520148675446e-39
+  },
+  "cross_hdaci_romidepsin_check": "GSE234091 NALM6_WT Romidepsin 2nM 16h CD22: LFC=+0.9006, q_welch=0.00202, label=RNA_UP",
+  "surface_protein_status": "NOT_EXPERIMENTALLY_MEASURED",
+  "scientific_evidence_level": "L2_QUANTITATIVE_RNA_RESPONSE",
+  "confidence_tier_p48": "LOW",
+  "go_no_go_decision": "CONDITIONAL_GO",
+  "pilot_sample_size_rna": {
+    "valid": true,
+    "cohens_dz": 5.595,
+    "estimated_paired_n_per_line": 3,
+    "alpha": 0.05,
+    "power": 0.8,
+    "caveat": "Anchored to observed mRNA variance only; pilot surface-flow cytometry data are required for definitive power calculations."
+  },
+  "decision_rationale": "Strong non-overlapping NALM6 CD22 RNA jump (+1.464, 95.7th pct, partial ARID5B-KO phenocopy), but accompanied by p21/NOXA stress, PAX5 drop (-0.670), 14.7% global DE, single cell line, and zero surface-protein evidence."
+}

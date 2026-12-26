@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import pandas as pd
 import streamlit as st
@@ -10,13 +11,85 @@ import streamlit as st
 from src.visualization.phase46_47_views import filter_v2_df, load_phase46_47_bundle
 
 
+def _render_phase48_extended_view() -> None:
+    """Render Phase 48 5-HDACi, Entinostat, drug-class, single-cell escape & workflow tabs."""
+    p48 = Path("reports/phase48")
+    sj = p48 / "phase48_summary.json"
+    if not sj.exists():
+        st.error("Missing Phase 48 outputs. Run `python -m src.pipeline.phase48.run_phase48`.")
+        return
+    s48 = json.loads(sj.read_text(encoding="utf-8"))
+    ent = json.loads((p48 / "phase48_entinostat_candidate_record.json").read_text(encoding="utf-8"))
+
+    k1, k2, k3, k4 = st.columns(4)
+    k1.metric("Phase 48 Status", s48.get("experimental_data_status", "AWAITING_REAL_EXPERIMENTAL_DATA"))
+    k2.metric("Phase 48 QC", f"{s48.get('qc_passed', 0)}/{s48.get('qc_total', 0)}")
+    k3.metric("CellGemma Weight", "0.00")
+    k4.metric("Manifests Intact", f"{s48['historical_manifests_verified']['ok']} OK")
+
+    t = st.tabs([
+        "1. Phase 48 Go/No-Go & Drug Classes",
+        "2. Entinostat -> CD22 & ARID5B KO",
+        "3. Romidepsin, Givinostat PDX & Vorinostat",
+        "4. Single-Cell Antigen Escape",
+        "5. CellGemma Multi-Benchmark",
+        "6. Surface/CAR-T & Power Readiness",
+    ])
+    with t[0]:
+        st.subheader("Phase 48 Unified Go / No-Go Decisions (Zero P29/P46-47 Overwrite)")
+        st.dataframe(pd.read_csv(p48 / "phase48_go_no_go_decisions.csv"), width="stretch", hide_index=True)
+        st.markdown("#### Expanded Drug-Class Catalog (Small Molecules vs Targeting Biologics)")
+        st.dataframe(pd.read_csv(p48 / "phase48_drug_class_catalog.csv"), width="stretch", hide_index=True)
+    with t[1]:
+        st.subheader("Independent Candidate Record: Entinostat (`CHEMBL27759`) -> `CD22` (`GSE297397`)")
+        st.warning("Separate Phase 48 record (`merged_into_phase29_or_p46 = False`). Surface protein `NOT_EXPERIMENTALLY_MEASURED`.")
+        st.json(ent)
+    with t[2]:
+        st.subheader("`GSE234091` Class-I HDACi Romidepsin (`2 nM`, `16 h`) + `Cytarabine`")
+        rdf = pd.read_csv(p48 / "phase48_gse234091_romidepsin.csv")
+        st.dataframe(rdf[rdf["is_core5"] == True], width="stretch", hide_index=True)  # noqa: E712
+        st.markdown("#### `GSE234091` Romidepsin + Cytarabine RNA Interaction (RNA FPKM ONLY)")
+        st.dataframe(pd.read_csv(p48 / "phase48_gse234091_rom_arac_combo.csv"), width="stretch", hide_index=True)
+        st.markdown("#### `GSE77270` `Givinostat` (`0.2 uM`, `6 h`, `5` Paired `CRLF2`-r BCP-ALL PDXs)")
+        st.dataframe(pd.read_csv(p48 / "phase48_gse77270_givinostat_pdx.csv"), width="stretch", hide_index=True)
+        st.markdown("#### `GSE34880` `Vorinostat` (`3` Primary ALL Pairs & `REH` Dose-Response) + `GSE304223` `Albendazole`")
+        st.dataframe(pd.read_csv(p48 / "phase48_gse34880_vorinostat_patients.csv"), width="stretch", hide_index=True)
+        st.dataframe(pd.read_csv(p48 / "phase48_gse34880_vorinostat_reh_dose.csv"), width="stretch", hide_index=True)
+        st.dataframe(pd.read_csv(p48 / "phase48_gse304223_albendazole.csv"), width="stretch", hide_index=True)
+    with t[3]:
+        st.subheader("`GSE153697` Cell-Level Antigen Distributions & Negative Subpopulations (`n=1` Patient)")
+        st.dataframe(pd.read_csv(p48 / "phase48_gse153697_coexpression_neg_fracs.csv"), width="stretch", hide_index=True)
+        st.dataframe(pd.read_csv(p48 / "phase48_gse153697_single_cell_distributions.csv"), width="stretch", hide_index=True)
+        st.markdown("#### Mendeley Pre/Relapse RNA vs AbSeq Decoupling & `GSE255306` Adaptive Resistance")
+        st.dataframe(pd.read_csv(p48 / "phase48_mendeley_pre_relapse_decoupling.csv"), width="stretch", hide_index=True)
+        st.dataframe(pd.read_csv(p48 / "phase48_gse255306_adaptive_resistance.csv"), width="stretch", hide_index=True)
+    with t[4]:
+        st.subheader("CellGemma Stage 1 Multi-Signature Overlap Benchmark (Strictly Weight = 0.00)")
+        st.dataframe(pd.read_csv(p48 / "phase48_cellgemma_multi_benchmark.csv"), width="stretch", hide_index=True)
+        st.caption(f"PRIDE discovery status: {s48.get('pride_discovery_result', '')}")
+    with t[5]:
+        st.subheader("Pilot RNA Sample-Size Guidance & Experimental Readiness (`AWAITING_REAL_EXPERIMENTAL_DATA`)")
+        st.json(s48.get("pilot_sample_size_guidance", {}))
+        st.info("Use `src/pipeline/phase48/surface_and_cart_workflows.py` plus Phase 29 Explorer Tabs 6 & 7 (`Phase 37` / `Phase 38`) to ingest calibrated MESF flow cytometry, CAR-T cytotoxicity, and raw-count RNA-seq CSVs.")
+
+
 def main() -> None:
-    st.title("Phase 46-47: Corrected Drug Discovery & Independent Validation (v2)")
+    st.title("Phase 46-48: Corrected Drug Discovery & Comprehensive Validation (v2)")
     st.caption(
         "Scientifically corrected v2 framework preserving frozen Phase 29 historical outputs untouched. "
         "CellGemma weight = 0.00 | Primary-target potency restoration weight = 0.00 | "
         "Post-treatment surface protein = NOT_EXPERIMENTALLY_MEASURED | Zero clinical efficacy claims."
     )
+
+    mode = st.radio(
+        "Explorer View",
+        options=["Phase 46-47 Core (10 Tabs)", "Phase 48 Extended Validation (6 Tabs)"],
+        horizontal=True,
+        key="p46_p48_mode",
+    )
+    if mode == "Phase 48 Extended Validation (6 Tabs)":
+        _render_phase48_extended_view()
+        return
 
     bundle = load_phase46_47_bundle()
     if not bundle.is_ready:

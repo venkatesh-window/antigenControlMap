@@ -1,0 +1,115 @@
+{
+  "phase": "phase48",
+  "generated_utc": "2026-12-26T09:23:36Z",
+  "phase29_and_phase46_47_frozen_modified": false,
+  "experimental_data_status": "AWAITING_REAL_EXPERIMENTAL_DATA",
+  "pride_discovery_result": "0 matching projects across 4 PRIDE keyword queries (missing proteomics evidence disclosed).",
+  "cellgemma_weight": 0.0,
+  "datasets_meta": {
+    "GSE234091": {
+      "status": "OK",
+      "n6_wt_rom_global_de_pct_welch": 0.0,
+      "n_genes_total": 58735
+    },
+    "GSE77270": {
+      "status": "OK",
+      "is_linear_transformed": false,
+      "global_de_pct_paired": 16.04,
+      "n_probes": 54675
+    },
+    "GSE153697_sc": {
+      "status": "OK",
+      "n_cells_aligned": 2919,
+      "populations": {
+        "0": 1134,
+        "1": 794,
+        "2": 578,
+        "3": 306,
+        "4": 60,
+        "5": 47
+      },
+      "patient_count": 1
+    }
+  },
+  "pilot_sample_size_guidance": {
+    "KOPN8_MS4A1_rna_anchor": {
+      "valid": true,
+      "cohens_dz": 9.063,
+      "estimated_paired_n_per_line": 3,
+      "alpha": 0.05,
+      "power": 0.8,
+      "caveat": "Anchored to observed mRNA variance only; pilot surface-flow cytometry data are required for definitive power calculations."
+    },
+    "KOPN8_CD22_rna_anchor": {
+      "valid": true,
+      "cohens_dz": 3.866,
+      "estimated_paired_n_per_line": 3,
+      "alpha": 0.05,
+      "power": 0.8,
+      "caveat": "Anchored to observed mRNA variance only; pilot surface-flow cytometry data are required for definitive power calculations."
+    },
+    "NALM6_Entinostat_CD22_rna_anchor": {
+      "valid": true,
+      "cohens_dz": 5.595,
+      "estimated_paired_n_per_line": 3,
+      "alpha": 0.05,
+      "power": 0.8,
+      "caveat": "Anchored to observed mRNA variance only; pilot surface-flow cytometry data are required for definitive power calculations."
+    }
+  },
+  "historical_manifests_verified": {
+    "count": 19,
+    "ok": 311,
+    "bad": 0,
+    "missing": 0
+  },
+  "phase48_raw_downloads": {
+    "ok": 2,
+    "bad": 0
+  },
+  "qc_passed": 10,
+  "qc_total": 10,
+  "all_qc_passed": true,
+  "qc_checks": [
+    {
+      "rule": "p48_01_entinostat_separate_record",
+      "passed": true
+    },
+    {
+      "rule": "p48_02_zero_cellgemma_weight",
+      "passed": true
+    },
+    {
+      "rule": "p48_03_no_surface_or_cart_claimed",
+      "passed": true
+    },
+    {
+      "rule": "p48_04_no_L3plus_levels",
+      "passed": true
+    },
+    {
+      "rule": "p48_05_raw_downloads_verified",
+      "passed": true
+    },
+    {
+      "rule": "p48_06_historical_manifests_intact",
+      "passed": true
+    },
+    {
+      "rule": "p48_07_romidepsin_n3_verified",
+      "passed": true
+    },
+    {
+      "rule": "p48_08_givinostat_pdx_5pairs",
+      "passed": true
+    },
+    {
+      "rule": "p48_09_biologics_separated_from_small_mol",
+      "passed": true
+    },
+    {
+      "rule": "p48_10_single_cell_escape_distributions",
+      "passed": true
+    }
+  ]
+}

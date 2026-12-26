@@ -1,0 +1,117 @@
+{
+  "phase": "phase48",
+  "generated_utc": "2026-12-26T09:46:50Z",
+  "base_commit": "5f22b4041fcae26e92ca9ef5ffbeed3c4b3d9b6a",
+  "branch": "main",
+  "phase29_and_phase46_47_frozen_modified": false,
+  "experimental_data_status": "AWAITING_REAL_EXPERIMENTAL_DATA",
+  "cellgemma_weight": 0.0,
+  "live_visual_browser_verification_performed": false,
+  "headless_apptest_verification_performed": true,
+  "github_release_published": false,
+  "downloaded_external_raw_datasets": {
+    "manifest_path": "data/raw/geo/phase48/download_manifest_phase48.json",
+    "gitignored": true,
+    "file_count": 2,
+    "total_bytes": 25248582
+  },
+  "historical_manifests_verified": {
+    "count": 19,
+    "ok": 311,
+    "bad": 0,
+    "missing": 0
+  },
+  "qc_summary": {
+    "qc_passed": 10,
+    "qc_total": 10,
+    "all_qc_passed": true
+  },
+  "pytest_full_suite": {
+    "command": "pytest -q --tb=short",
+    "result": "198 passed, 1 warning in 1361.51s (0:22:41)",
+    "warning_node": "tests/test_phase6_validation.py::test_phase6_decimal_corruption_abseq_and_divergent_tradeoffs"
+  },
+  "deliverables_count": 16,
+  "deliverables": [
+    {
+      "path": "reports/phase48/phase48_cellgemma_multi_benchmark.csv",
+      "bytes": 347,
+      "sha256": "dc07fd90cdb876e6ff76ba1d9b7ff349588c8680826004f2657befd506acfcf4"
+    },
+    {
+      "path": "reports/phase48/phase48_drug_class_catalog.csv",
+      "bytes": 2104,
+      "sha256": "b3a6663466cde40c2069c8cf65099c82731eaf2a9ba107ea621260b7f1933eb2"
+    },
+    {
+      "path": "reports/phase48/phase48_entinostat_candidate_record.json",
+      "bytes": 2016,
+      "sha256": "58b1f3d53ac2a020ccac201c24168e15ce94640b516e411080669df93af2a771"
+    },
+    {
+      "path": "reports/phase48/phase48_go_no_go_decisions.csv",
+      "bytes": 1222,
+      "sha256": "a784f4f60801bb912fc2b28bfaae3567da39c681e8171645064c0ba760e5f4fd"
+    },
+    {
+      "path": "reports/phase48/phase48_gse153697_coexpression_neg_fracs.csv",
+      "bytes": 837,
+      "sha256": "8ae65df4f1c08f7b77d52b4cdff9a73bc4ff89871fe128748c46f4b3c3c6701d"
+    },
+    {
+      "path": "reports/phase48/phase48_gse153697_single_cell_distributions.csv",
+      "bytes": 6719,
+      "sha256": "d4284093a696153e3031432e8fad896b9e23316ac28b3f93bd6cc172b7652af3"
+    },
+    {
+      "path": "reports/phase48/phase48_gse234091_rom_arac_combo.csv",
+      "bytes": 2049,
+      "sha256": "43e43773b347afd07e3a24d89c8e4349f93eb588c773532c95e06e7156649ab1"
+    },
+    {
+      "path": "reports/phase48/phase48_gse234091_romidepsin.csv",
+      "bytes": 22456,
+      "sha256": "1af33fbb9ab1624c23b904ec2aa802c90775259afdfa14c4fc55f416740a2dba"
+    },
+    {
+      "path": "reports/phase48/phase48_gse255306_adaptive_resistance.csv",
+      "bytes": 1016,
+      "sha256": "f430529b34757710225de1a44a8681d849fb930822e7404006b721272c143831"
+    },
+    {
+      "path": "reports/phase48/phase48_gse304223_albendazole.csv",
+      "bytes": 1180,
+      "sha256": "53bb76c4467893d02a7633dbb2553f816df400088086ecf59a9590ee1a3a626e"
+    },
+    {
+      "path": "reports/phase48/phase48_gse34880_vorinostat_patients.csv",
+      "bytes": 2168,
+      "sha256": "341afbeb36ccbe47bfd19cd3f6f3039fcfcc7767dcd7bf508f98d379cf74150c"
+    },
+    {
+      "path": "reports/phase48/phase48_gse34880_vorinostat_reh_dose.csv",
+      "bytes": 3473,
+      "sha256": "e1e5f20ec8539b9076bb2757d65223aeef2aeabf79f86b1a7c9d5dc6bc751259"
+    },
+    {
+      "path": "reports/phase48/phase48_gse77270_givinostat_pdx.csv",
+      "bytes": 4866,
+      "sha256": "13821cc0edd70806c011303d41fb160a8a968dcca08ea43e56002e9fe63b5442"
+    },
+    {
+      "path": "reports/phase48/phase48_mendeley_pre_relapse_decoupling.csv",
+      "bytes": 685,
+      "sha256": "b5ac0998c0b6b932b8113c966d9a60387b0bcca4ae071deffd523f83f281f7d1"
+    },
+    {
+      "path": "reports/phase48/phase48_scientific_report.md",
+      "bytes": 8092,
+      "sha256": "a06648d68c07eeb21b24cfad2fc9d64c583716bcd25da6c553ab2679c33f1ac5"
+    },
+    {
+      "path": "reports/phase48/phase48_summary.json",
+      "bytes": 3042,
+      "sha256": "00f671f76852d8c0ffb3ce79ce9add2b5ee2a9af713e385a61f1248eaccd05a3"
+    }
+  ]
+}

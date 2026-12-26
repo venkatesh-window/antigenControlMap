@@ -1,0 +1,7 @@
+dataset_id,population,n_cells,pct_cd19_neg_cd22_neg,pct_cd19_neg_cd22_pos,pct_cd19_neg_ms4a1_pos,pct_triple_neg_19_22_20,pct_all_three_pos,caveat
+GSE153697,0,1134,20.55,7.41,3.7,17.9,4.94,n=1 patient RNA only; scRNA dropout exaggerates triple-negative counts.
+GSE153697,1,794,23.43,23.43,4.28,21.91,4.66,n=1 patient RNA only; scRNA dropout exaggerates triple-negative counts.
+GSE153697,2,578,95.16,2.42,1.04,94.29,0.17,n=1 patient RNA only; scRNA dropout exaggerates triple-negative counts.
+GSE153697,3,306,48.37,18.63,1.31,47.71,5.23,n=1 patient RNA only; scRNA dropout exaggerates triple-negative counts.
+GSE153697,4,60,48.33,5.0,5.0,43.33,5.0,n=1 patient RNA only; scRNA dropout exaggerates triple-negative counts.
+GSE153697,5,47,80.85,4.26,4.26,76.6,0.0,n=1 patient RNA only; scRNA dropout exaggerates triple-negative counts.

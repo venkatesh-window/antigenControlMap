@@ -1,0 +1,4 @@
+benchmark_signature,universe_genes,cellgemma_in_universe,signature_hits,overlap,odds_ratio,fisher_p_one_sided,cellgemma_weight_after_check
+GSE297397_Entinostat_absLFC_ge_1,12667,1089,1252,168,1.7659,0.0,0.0
+GSE297397_ARID5B_KO_absLFC_ge_1,12248,1041,1295,127,1.1943,0.0436,0.0
+GSE130819_CART19_pos_escape_LFC_ge_1_5,19112,1307,1,0,0.0,1.0,0.0

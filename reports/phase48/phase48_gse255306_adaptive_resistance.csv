@@ -1,0 +1,9 @@
+dataset_id,model,target_gene,parental_log2,resistant_log2,delta_resistant_minus_parental,n_bio_reps_per_arm,statistical_test
+GSE255306,REH_CD19_immunotoxin_resistant_vs_parental,CD19,5.1796,3.7045,-1.4752,1,NONE_N1_VS_1_EXPLORATORY_ONLY
+GSE255306,REH_CD19_immunotoxin_resistant_vs_parental,CD22,7.945,7.2627,-0.6823,1,NONE_N1_VS_1_EXPLORATORY_ONLY
+GSE255306,REH_CD19_immunotoxin_resistant_vs_parental,MS4A1,0.0,0.7139,0.7139,1,NONE_N1_VS_1_EXPLORATORY_ONLY
+GSE255306,REH_CD19_immunotoxin_resistant_vs_parental,CD33,0.3437,1.4482,1.1044,1,NONE_N1_VS_1_EXPLORATORY_ONLY
+GSE255306,REH_CD19_immunotoxin_resistant_vs_parental,CD276,0.0,0.0,0.0,1,NONE_N1_VS_1_EXPLORATORY_ONLY
+GSE255306,REH_CD19_immunotoxin_resistant_vs_parental,PAX5,9.8849,9.2796,-0.6053,1,NONE_N1_VS_1_EXPLORATORY_ONLY
+GSE255306,REH_CD19_immunotoxin_resistant_vs_parental,EBF1,8.9913,9.1228,0.1315,1,NONE_N1_VS_1_EXPLORATORY_ONLY
+GSE255306,REH_CD19_immunotoxin_resistant_vs_parental,IKZF1,8.9685,8.8917,-0.0768,1,NONE_N1_VS_1_EXPLORATORY_ONLY

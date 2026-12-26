@@ -1,0 +1,25 @@
+dataset_id,cell_line,drug,dose_um,gsm,target_gene,log2_rma,delta_vs_0uM_log2,n_bio_reps,note
+GSE34880,REH,Vorinostat,0.0,GSM856956,CD19,6.2949,0.0,1,Single-array per dose (n=1); descriptive exploratory only (no EC50 fit claimed).
+GSE34880,REH,Vorinostat,0.5,GSM856957,CD19,5.6226,-0.6722,1,Single-array per dose (n=1); descriptive exploratory only (no EC50 fit claimed).
+GSE34880,REH,Vorinostat,1.0,GSM856958,CD19,6.0363,-0.2585,1,Single-array per dose (n=1); descriptive exploratory only (no EC50 fit claimed).
+GSE34880,REH,Vorinostat,2.5,GSM856959,CD19,5.8202,-0.4747,1,Single-array per dose (n=1); descriptive exploratory only (no EC50 fit claimed).
+GSE34880,REH,Vorinostat,0.0,GSM856956,CD22,5.762,0.0,1,Single-array per dose (n=1); descriptive exploratory only (no EC50 fit claimed).
+GSE34880,REH,Vorinostat,0.5,GSM856957,CD22,5.6874,-0.0746,1,Single-array per dose (n=1); descriptive exploratory only (no EC50 fit claimed).
+GSE34880,REH,Vorinostat,1.0,GSM856958,CD22,6.077,0.315,1,Single-array per dose (n=1); descriptive exploratory only (no EC50 fit claimed).
+GSE34880,REH,Vorinostat,2.5,GSM856959,CD22,5.9779,0.2159,1,Single-array per dose (n=1); descriptive exploratory only (no EC50 fit claimed).
+GSE34880,REH,Vorinostat,0.0,GSM856956,MS4A1,3.1611,0.0,1,Single-array per dose (n=1); descriptive exploratory only (no EC50 fit claimed).
+GSE34880,REH,Vorinostat,0.5,GSM856957,MS4A1,2.9443,-0.2168,1,Single-array per dose (n=1); descriptive exploratory only (no EC50 fit claimed).
+GSE34880,REH,Vorinostat,1.0,GSM856958,MS4A1,2.9616,-0.1995,1,Single-array per dose (n=1); descriptive exploratory only (no EC50 fit claimed).
+GSE34880,REH,Vorinostat,2.5,GSM856959,MS4A1,2.8769,-0.2843,1,Single-array per dose (n=1); descriptive exploratory only (no EC50 fit claimed).
+GSE34880,REH,Vorinostat,0.0,GSM856956,CD276,4.3356,0.0,1,Single-array per dose (n=1); descriptive exploratory only (no EC50 fit claimed).
+GSE34880,REH,Vorinostat,0.5,GSM856957,CD276,3.8254,-0.5102,1,Single-array per dose (n=1); descriptive exploratory only (no EC50 fit claimed).
+GSE34880,REH,Vorinostat,1.0,GSM856958,CD276,3.9671,-0.3685,1,Single-array per dose (n=1); descriptive exploratory only (no EC50 fit claimed).
+GSE34880,REH,Vorinostat,2.5,GSM856959,CD276,3.9454,-0.3902,1,Single-array per dose (n=1); descriptive exploratory only (no EC50 fit claimed).
+GSE34880,REH,Vorinostat,0.0,GSM856956,PAX5,8.1627,0.0,1,Single-array per dose (n=1); descriptive exploratory only (no EC50 fit claimed).
+GSE34880,REH,Vorinostat,0.5,GSM856957,PAX5,8.7466,0.584,1,Single-array per dose (n=1); descriptive exploratory only (no EC50 fit claimed).
+GSE34880,REH,Vorinostat,1.0,GSM856958,PAX5,8.9355,0.7728,1,Single-array per dose (n=1); descriptive exploratory only (no EC50 fit claimed).
+GSE34880,REH,Vorinostat,2.5,GSM856959,PAX5,8.9052,0.7425,1,Single-array per dose (n=1); descriptive exploratory only (no EC50 fit claimed).
+GSE34880,REH,Vorinostat,0.0,GSM856956,EBF1,7.3938,0.0,1,Single-array per dose (n=1); descriptive exploratory only (no EC50 fit claimed).
+GSE34880,REH,Vorinostat,0.5,GSM856957,EBF1,7.483,0.0892,1,Single-array per dose (n=1); descriptive exploratory only (no EC50 fit claimed).
+GSE34880,REH,Vorinostat,1.0,GSM856958,EBF1,7.7187,0.3249,1,Single-array per dose (n=1); descriptive exploratory only (no EC50 fit claimed).
+GSE34880,REH,Vorinostat,2.5,GSM856959,EBF1,7.5586,0.1649,1,Single-array per dose (n=1); descriptive exploratory only (no EC50 fit claimed).
