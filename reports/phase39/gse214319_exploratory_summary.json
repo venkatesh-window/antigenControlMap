@@ -1,0 +1,131 @@
+{
+  "phase": "phase39",
+  "generated_utc": "2026-12-26T07:20:51Z",
+  "validation_mode": "EXPLORATORY_PUBLIC_DATASET_N2_LIMITATION",
+  "dataset_id": "GSE214319",
+  "perturbation": "dexamethasone_vs_vehicle_48h_ethanol",
+  "is_prospective_panobinostat_validation": false,
+  "standard_phase38_min_bio_reps_relaxed": false,
+  "standard_phase38_n3_rejections": {
+    "NALM6": [
+      "Insufficient biological replicates in condition 'dexamethasone': n=2 (minimum required=3).",
+      "Insufficient biological replicates in condition 'vehicle': n=2 (minimum required=3)."
+    ],
+    "REH-WT": [
+      "Insufficient biological replicates in condition 'dexamethasone': n=2 (minimum required=3).",
+      "Insufficient biological replicates in condition 'vehicle': n=2 (minimum required=3)."
+    ],
+    "REH-GCR": [
+      "Insufficient biological replicates in condition 'dexamethasone': n=2 (minimum required=3).",
+      "Insufficient biological replicates in condition 'vehicle': n=2 (minimum required=3)."
+    ]
+  },
+  "source_files_immutable_verified": true,
+  "source_hashes": {
+    "gse214319_raw_counts.parquet": "8a3ae3541c120e65d7f63ed663ffeac373fdf142e06f4974a9d74249af5383e4",
+    "gse214319_sample_metadata.csv": "6e31d0bf7bd2f1754500a8398fd4adde2c4e23ba43317f92fa2abf94ed174bdc",
+    "gse214319_gene_mapping.csv": "f3a41f91b0e6630b5584b674b4a2688e57b5bdec74ef0138ea9e3ac5c8d21d97",
+    "stage_b_gse214319_target_antigens_deseq2.csv": "e37b0457ff174980231f091d90cdf77faff4159b69d39a9171f0dfd4d1afffb9",
+    "phase29_candidate_prioritization.csv": "432d6ad778405acc561f4d3368ec6e5cce904a50c14366b849c64ed65095bd9b",
+    "phase29_adverse_and_unresolved_watchlist.csv": "e96f591e625725fa66da9eeaf1dd6880fdae060aa3d8ae6c4e119950885c6cfc"
+  },
+  "per_line_results": {
+    "NALM6": {
+      "design_formula": "~condition",
+      "n_genes_input": 39376,
+      "n_genes_tested": 19784,
+      "n_genes_filtered_out": 19592,
+      "n_sig_padj_0_05": 7517,
+      "bio_reps_per_condition": {
+        "dexamethasone": 2,
+        "vehicle": 2
+      },
+      "fit_type_used": "parametric",
+      "size_factors": {
+        "GSM6604079": 1.169248,
+        "GSM6604081": 0.965188,
+        "GSM6604080": 0.732069,
+        "GSM6604082": 1.237479
+      },
+      "sha256_verified": true
+    },
+    "REH-WT": {
+      "design_formula": "~condition",
+      "n_genes_input": 39376,
+      "n_genes_tested": 21278,
+      "n_genes_filtered_out": 18098,
+      "n_sig_padj_0_05": 967,
+      "bio_reps_per_condition": {
+        "dexamethasone": 2,
+        "vehicle": 2
+      },
+      "fit_type_used": "parametric",
+      "size_factors": {
+        "GSM6604096": 0.996996,
+        "GSM6604098": 0.878249,
+        "GSM6604097": 1.117178,
+        "GSM6604099": 1.031385
+      },
+      "sha256_verified": true
+    },
+    "REH-GCR": {
+      "design_formula": "~condition",
+      "n_genes_input": 39376,
+      "n_genes_tested": 22035,
+      "n_genes_filtered_out": 17341,
+      "n_sig_padj_0_05": 13648,
+      "bio_reps_per_condition": {
+        "dexamethasone": 2,
+        "vehicle": 2
+      },
+      "fit_type_used": "parametric",
+      "size_factors": {
+        "GSM6604092": 0.819182,
+        "GSM6604094": 0.675437,
+        "GSM6604093": 1.41217,
+        "GSM6604095": 1.308318
+      },
+      "sha256_verified": true
+    }
+  },
+  "comparison_summary": {
+    "rows": 15,
+    "all_evidence_labels_match_phase27": true,
+    "max_abs_diff_log2fc": 0.0,
+    "max_abs_diff_padj": 0.0
+  },
+  "frozen_phase29_snapshot": {
+    "DIRECT::PANOBINOSTAT::CD22": {
+      "table": "queue",
+      "score": 0.355,
+      "tier": "MODERATE"
+    },
+    "DIRECT::PANOBINOSTAT::MS4A1": {
+      "table": "queue",
+      "score": 0.355,
+      "tier": "MODERATE"
+    },
+    "DIRECT::DEXAMETHASONE::CD33": {
+      "table": "queue",
+      "score": 0.12,
+      "tier": "LOW"
+    },
+    "DIRECT::DEXAMETHASONE::CD19": {
+      "table": "watchlist",
+      "score": 0.0,
+      "tier": "LOW"
+    },
+    "DIRECT::DEXAMETHASONE::CD22": {
+      "table": "watchlist",
+      "score": 0.0,
+      "tier": "LOW"
+    }
+  },
+  "phase29_scores_modified": false,
+  "limitations": [
+    "n=2 treated vs n=2 control biological replicates per cell line (exploratory only; sensitive dispersion estimates).",
+    "Dataset tests dexamethasone (48 h, ethanol vehicle) \u2014 NOT Panobinostat.",
+    "RNA-seq captures mRNA abundance only; surface_protein_status = NOT_MEASURED_BY_RNASEQ.",
+    "Healthy donor BM B-cell samples (GPL20301, untreated) excluded from drug contrasts."
+  ]
+}

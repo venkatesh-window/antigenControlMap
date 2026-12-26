@@ -1,0 +1,106 @@
+{
+  "phase": "phase39",
+  "generated_utc": "2026-12-26T07:30:58Z",
+  "base_commit": "d90a9f60c3a195485064230319532d9e1024717d",
+  "branch": "main",
+  "validation_mode": "EXPLORATORY_PUBLIC_DATASET_N2_LIMITATION",
+  "is_prospective_panobinostat_validation": false,
+  "phase29_scores_modified": false,
+  "github_release_published": false,
+  "live_chrome_screenshots_status": "BLOCKED_DEVTOOLS_ACTIVE_PORT_ENOENT",
+  "verified_phase29_summary": {
+    "total_hypotheses": 296,
+    "prioritization_queue": 285,
+    "watchlist": 11,
+    "HIGH": 0,
+    "MODERATE": 2,
+    "LOW": 224,
+    "INSUFFICIENT_EVIDENCE": 70,
+    "cellgemma_weight": 0.0,
+    "panobinostat_cd22": 0.355,
+    "panobinostat_ms4a1": 0.355,
+    "dexamethasone_cd33": 0.12
+  },
+  "tests": {
+    "targeted_p29_p32_p35_p36_p37_p38": "29 passed in 52.13s",
+    "full_pytest_excl_p39_manifest": "179 passed, 1 warning in 192.92s (0:03:12)"
+  },
+  "deliverables_count": 15,
+  "deliverables": [
+    {
+      "path": "reports/phase39/figures/gse214319_nalm6_pca.png",
+      "bytes": 57794,
+      "sha256": "66b5e7a023fd56f8fae3450c96ff43148948e2036e0df3ae33dbd9de0730081c"
+    },
+    {
+      "path": "reports/phase39/figures/gse214319_nalm6_volcano.png",
+      "bytes": 75738,
+      "sha256": "fdd656f356417dc43e70f5949e5ca52eecf97ba9a3b9fa3e05adc1cf71a613ea"
+    },
+    {
+      "path": "reports/phase39/figures/gse214319_reh_gcr_pca.png",
+      "bytes": 54653,
+      "sha256": "959812e4e0c7ebc52eddc94d35a2d9a0ab4d3deec547f7118d251d034561aafa"
+    },
+    {
+      "path": "reports/phase39/figures/gse214319_reh_gcr_volcano.png",
+      "bytes": 101301,
+      "sha256": "cd94527c509697a2b4b2c13dfa7825e1a416f2609384cf19eae210109378ec61"
+    },
+    {
+      "path": "reports/phase39/figures/gse214319_reh_wt_pca.png",
+      "bytes": 54328,
+      "sha256": "9b8f1b7a850d012c1502fed36e0a646da8388393fceb7fc4b63ad61bf7af3563"
+    },
+    {
+      "path": "reports/phase39/figures/gse214319_reh_wt_volcano.png",
+      "bytes": 61935,
+      "sha256": "31dcb648e8328537482228e3c0ab190039053582ebfa4eb7ca62e3debb000457"
+    },
+    {
+      "path": "reports/phase39/gse214319_exploratory_summary.json",
+      "bytes": 4629,
+      "sha256": "0729721ada48927e207c7c2ca20607715eacce2fa7944eaaf25e7ec5d5c0ea0d"
+    },
+    {
+      "path": "reports/phase39/gse214319_phase38_vs_phase27_comparison.csv",
+      "bytes": 3845,
+      "sha256": "901239100c5b8629c83b763a39c4d05a1fb59b6ecf75f3efcd4778eba80bbe88"
+    },
+    {
+      "path": "reports/phase39/phase39_executive_summary.md",
+      "bytes": 2850,
+      "sha256": "4ba9e66eb94fb46b28c9fabb37a338d650e985449300448e7732489a601a3812"
+    },
+    {
+      "path": "reports/phase39/phase39_gse214319_validation_report.md",
+      "bytes": 5180,
+      "sha256": "bd8154d20954fd32b07ce8bd7182c84d361566eb16afb0944a986fda2aeb1b9e"
+    },
+    {
+      "path": "reports/phase39/phase39_release_checklist.md",
+      "bytes": 1855,
+      "sha256": "a0888146c497c3551542afe52ea0319457a6d82f29f6c4dda9541b009ee4a79e"
+    },
+    {
+      "path": "reports/phase39/phase39_reproducibility_audit.md",
+      "bytes": 2198,
+      "sha256": "bd1afa46d2ebbb0b0051b24a7fa058dafa3f66f2b5b189215468dd5705e9ee8f"
+    },
+    {
+      "path": "reports/phase39/phase39_research_demo_guide.md",
+      "bytes": 3042,
+      "sha256": "4fa629dad529c318ac49ece3952914f4f9c82730a17f53521badf0aef0e4c781"
+    },
+    {
+      "path": "reports/phase39/phase39_validation_report.md",
+      "bytes": 2219,
+      "sha256": "ba257203a46fbe77b665c567dc06de84ad0a31a0b8b86ed928dd379eab6052a9"
+    },
+    {
+      "path": "reports/phase39/phase39_visual_qa_report.md",
+      "bytes": 3039,
+      "sha256": "7d5b34f0028b2d8b538598ff54ef3696899aa0a29725544999e07f25a7e4a278"
+    }
+  ]
+}
