@@ -1,0 +1,6 @@
+# Optional CellGemma / PyTorch CPU-only profile (zero CUDA/GPU wheels required).
+# Enables collection and execution of ALL 185 repository tests, including the 14 legacy
+# src/cellgemma/ and PyTorch test modules (Phases 4-10, 12, 14-15, 25-26).
+-r requirements.txt
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch>=2.2.0,<3.0.0

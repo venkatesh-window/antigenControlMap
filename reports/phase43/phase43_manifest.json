@@ -1,0 +1,67 @@
+{
+  "phase": "phase43",
+  "generated_utc": "2026-12-26T08:28:36Z",
+  "base_commit": "7ded09daf58e06c82d49b2c3fb25078d58507c8d",
+  "branch": "main",
+  "src_code_modified": false,
+  "phase29_scores_modified": false,
+  "github_release_published": false,
+  "dependency_profiles": [
+    "requirements.txt",
+    "requirements-cellgemma-cpu.txt",
+    "requirements-dev.txt",
+    "requirements-cloud.txt"
+  ],
+  "test_breakdown": {
+    "total_files": 42,
+    "total_tests": 185,
+    "torch_free_files": 28,
+    "torch_free_tests": 113,
+    "torch_dependent_legacy_files": 14,
+    "torch_dependent_legacy_tests": 72,
+    "tests_requiring_real_gpu": 0
+  },
+  "clean_venv_dev_profile": {
+    "torch_version": "2.16.0+cpu",
+    "cuda_available": false,
+    "collected": "185 tests collected in 11.34s",
+    "first_run_before_comment_fix": "1 failed, 184 passed, 1 warning in 179.66s (0:02:59)"
+  },
+  "post_fix_verification": {
+    "phase30_doc_test": "3 passed in 0.49s",
+    "main_env_full_pytest": "185 passed, 1 warning in 184.88s (0:03:04)"
+  },
+  "deliverables_count": 6,
+  "deliverables": [
+    {
+      "path": "reports/phase43/phase43_executive_summary.md",
+      "bytes": 2445,
+      "sha256": "492679a0400e4a946385f0f7fb38fd04b3b47c18a3e18e86361b8c0b5a317f18"
+    },
+    {
+      "path": "reports/phase43/phase43_dependency_audit.md",
+      "bytes": 2617,
+      "sha256": "ead2076297a0363bc353aa9098f9855843e1ef5cebcf2b2d2b63137ebd3ac02b"
+    },
+    {
+      "path": "reports/phase43/phase43_dependency_configuration.md",
+      "bytes": 2242,
+      "sha256": "81f58c18e74e04727a1faf3d253805bebdb72fe51cf4ff43d685d45249478197"
+    },
+    {
+      "path": "reports/phase43/phase43_clean_environment_verification.md",
+      "bytes": 2042,
+      "sha256": "29fd9f280386886a2ac8732e610b4cc8003c8333bb34770d37ce90af75961e55"
+    },
+    {
+      "path": "reports/phase43/phase43_test_coverage_report.md",
+      "bytes": 1158,
+      "sha256": "6a7d72d78c5ffa75aeb2746f8da03012c25b39be3367c46fd59a5897e9519738"
+    },
+    {
+      "path": "reports/phase43/phase43_scientific_regression_report.md",
+      "bytes": 1247,
+      "sha256": "e72b2228e89f924f494027b5a688784f46c7eb8ce1c820450bf11aac2a719847"
+    }
+  ]
+}

@@ -1,3 +1,6 @@
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
+markers = [
+    "cellgemma_torch: tests requiring optional CPU-compatible PyTorch (install via requirements-cellgemma-cpu.txt or requirements-dev.txt)",
+]

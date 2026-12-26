@@ -1,13 +1,18 @@
-# Core Phase 0-3 dependencies (CPU-only, zero-budget, free open-source stack)
+# antigenControlMap — Default CPU-Only Dependencies (Core App + Research Pipeline + Base Tests)
+#
+# Dependency profiles in this repository:
+#   1. requirements.txt               -> Core Streamlit Explorer + research pipelines + pytest (no torch/CUDA)
+#   2. requirements-cellgemma-cpu.txt -> Adds CPU-only PyTorch so bare `pytest -q` runs ALL 185 tests (no CUDA)
+#   3. requirements-dev.txt           -> Alias for full local dev/test profile (-r requirements-cellgemma-cpu.txt)
+#   4. requirements-cloud.txt         -> Optional Colab/Kaggle GPU inference stack (transformers, bitsandbytes, ...)
+
+# --- Group 1: Core Application Dependencies (Streamlit Explorer, Data & Plotting) ---
 streamlit>=1.38.0,<2.0.0
 pandas>=2.2.0,<4.0.0
 numpy>=2.0.0,<3.0.0
 scipy>=1.13.0,<2.0.0
 statsmodels>=0.14.0,<1.0.0
 scikit-learn>=1.5.0,<2.0.0
-scanpy>=1.10.0,<2.0.0
-anndata>=0.10.0,<1.0.0
-gseapy>=1.1.0,<2.0.0
 matplotlib>=3.8.0,<4.0.0
 seaborn>=0.13.0,<1.0.0
 openpyxl>=3.1.0,<4.0.0
@@ -15,10 +20,23 @@ requests>=2.31.0,<3.0.0
 PyYAML>=6.0.1,<7.0.0
 pydantic>=2.7.0,<3.0.0
 python-dotenv>=1.0.1,<2.0.0
+pyarrow>=16.0.0,<27.0.0
+
+# --- Group 2: Research Pipeline Dependencies (Bulk RNA-seq, Single-Cell & GEO ETL) ---
+anndata>=0.10.0,<1.0.0
+scanpy>=1.10.0,<2.0.0
+gseapy>=1.1.0,<2.0.0
 GEOparse>=2.0.4,<3.0.0
 lxml>=5.0.0,<7.0.0
-pyarrow>=16.0.0,<27.0.0
 pydeseq2>=0.7.0,<1.0.0
+
+# --- Group 3: Development & Testing Dependencies (Core/Phase 29-40 Suite) ---
 pytest>=8.0.0,<10.0.0
-# Optional dependency (do not force a large GPU install into the base CPU environment):
-# torch>=2.0.0  # Optional: required only for Phase 25 Stage 2 PyTorch POC (CPU ok) or cloud GPU notebooks
+
+# --- Group 4: Optional CellGemma / PyTorch Dependencies ---
+# Not installed here to keep core CPU app installs lightweight.
+# torch>=2.0.0  # Optional: required only for Phase 25 Stage 2 POC / legacy CellGemma tests (CPU ok) or cloud GPU notebooks
+# For full 185-test suite execution (CPU-only, no CUDA):
+#   pip install -r requirements-cellgemma-cpu.txt
+# For Colab/Kaggle GPU CellGemma inference:
+#   pip install -r requirements-cloud.txt
