@@ -1,0 +1,6 @@
+endpoint_id,definition,level_unlocked
+EP1_SURFACE_DENSITY,Calibrated MESF (or ABC) log2FC >= +0.585 (1.5x) vs matched vehicle at live-singlet viability >= 70% (paired/Welch BH q < 0.05 across n>=3 bio reps).,L4
+EP2_PCT_POSITIVE,Background-subtracted FMO-gated % antigen-positive increase >= +20 percentage points across n>=3 bio reps.,L4
+EP3_WASHOUT_DURABILITY,>=50% of endpoint MESF gain AND log2FC >= +0.585 retained >=24 h post-washout at viability >= 70%.,L5
+EP4_CART_FUNCTIONAL,"Net immune killing DiD (CAR-T - UTD) >= +10 pp vs vehicle across >=2 independent donors, KO-NEG excess <= +10 pp, carryover excess <= +5 pp.",L6
+EP5_COLLATERAL_GUARD,"No severe collateral loss (CD19, PAX5, EBF1, CD79A drop <= -0.5 log2 or >=25% surface loss) and no unflagged myeloid CD33 shift.",GATE_MODIFIER

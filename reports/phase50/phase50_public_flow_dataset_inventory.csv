@@ -1,0 +1,9 @@
+source,queries,post_tx_hdaci_ball_surface_found,status,notes
+Zenodo API,5,0,CHECKED (1 timeout: entinostat CD22),Only baseline FOXF1/FENDRR RNA (18952693) & unrelated pubs.
+Figshare API,1,0,CHECKED,No raw post-drug HDACi flow datasets.
+NCBI GEO (new terms),4,0,CHECKED,GSE289928 (AML CD33+Decitabine) and GSE59308/GSE27226 (DLBCL) excluded as wrong disease.
+EuropePMC (MESF/Quantibrite/bryostatin),4,0,CHECKED,"Methodological refs PMID 32193224, PMID 29155426 noted (zero raw post-drug FCS)."
+FlowRepository,1,0,UNREACHABLE_TIMEOUT,public_experiment_list timed out; honestly recorded.
+Local repo FCS scan (data/),1,0,CHECKED,0 .fcs files present locally.
+"GSE302493 (local, P49)",1,0,VERIFIED_BASELINE_ONLY,"21,522 untreated PDLTC cells, real baseline BD AbSeq (CD19/CD22/CD33/CD38/CD81)."
+"MENDELEY_X6KKJP7XYV (local, P14)",1,0,VERIFIED_PRE_RELAPSE_ONLY,3 patient pre/relapse pairs RNA vs AbSeq (non-HDACi).

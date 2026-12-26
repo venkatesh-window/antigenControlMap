@@ -1,0 +1,1 @@
+sample_id,fcs_filename,fcs_sha256,cell_line,bio_rep_id,tech_rep_id,control_type,drug,dose_nm,duration_h,washout_h,panel_id,antibody_clone,fluorochrome,cytometer,operator,date_utc,notes

@@ -1,0 +1,76 @@
+{
+  "phase": "phase50",
+  "generated_utc": "2026-12-26T13:53:08Z",
+  "phase29_to_phase49_frozen_modified": false,
+  "experimental_data_status": "AWAITING_REAL_EXPERIMENTAL_DATA",
+  "cellgemma_weight": 0.0,
+  "rna_protein_summary": {
+    "n_real_pairings": 15,
+    "post_treatment_drug_flow_pairings": 0,
+    "status_post_tx_concordance": "AWAITING_REAL_EXPERIMENTAL_DATA",
+    "gse302493_median_rna_adt_rho": 0.1765,
+    "gse302493_max_dropout_gap_pp": 85.94
+  },
+  "templates": [
+    "fcs_sample_manifest_template.csv",
+    "calibration_beads_template.csv",
+    "flow_surface_panel_template.csv",
+    "cart_carryover_coculture_template.csv"
+  ],
+  "figures": [
+    "fig1_phase50_real_rna_vs_abseq_decoupling.png",
+    "fig2_phase50_collateral_identity_tradeoff.png",
+    "fig3_phase50_l0_l7_readiness_gap.png"
+  ],
+  "historical_manifests": {
+    "manifests_checked": 21,
+    "ok": 355,
+    "bad": 0,
+    "missing": 0
+  },
+  "qc_passed": 10,
+  "qc_total": 10,
+  "all_qc_passed": true,
+  "qc_checks": [
+    {
+      "rule": "p50_01_historical_manifests_intact",
+      "passed": true
+    },
+    {
+      "rule": "p50_02_zero_cellgemma_weight",
+      "passed": true
+    },
+    {
+      "rule": "p50_03_no_experimental_success_without_data",
+      "passed": true
+    },
+    {
+      "rule": "p50_04_no_l4_to_l7_without_experiments",
+      "passed": true
+    },
+    {
+      "rule": "p50_05_five_priority_candidates_evaluated",
+      "passed": true
+    },
+    {
+      "rule": "p50_06_no_auto_promotion_vs_p49",
+      "passed": true
+    },
+    {
+      "rule": "p50_07_four_layer_safety_separated",
+      "passed": true
+    },
+    {
+      "rule": "p50_08_post_tx_flow_marked_zero",
+      "passed": true
+    },
+    {
+      "rule": "p50_09_templates_created",
+      "passed": true
+    },
+    {
+      "rule": "p50_10_figures_created",
+      "passed": true
+    }
+  ]
+}

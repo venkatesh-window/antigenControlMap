@@ -1,0 +1,1 @@
+donor_id,cell_line,condition,target_antigen,cart_construct,effector_type,et_ratio,time_h,is_ko_neg_control,is_washout_arm,carryover_supernatant_ctrl,pre_coculture_mesf,direct_drug_lysis_pct,measured_lysis_pct,ifng_pg_ml,il2_pg_ml,tnfa_pg_ml,viability_pct,bio_rep_id,notes

@@ -1,0 +1,1 @@
+sample_id,cell_line,bio_rep_id,tech_rep_id,condition,drug,dose_nm,time_h,washout_h,target_antigen,unstained_control_pass,single_stain_comp_pass,fmo_control_pass,n_live_singlets,viability_pct,pct_positive,mfi_raw,mfi_bg_sub,calibrated_mesf,calibration_r2,antibody_clone,notes

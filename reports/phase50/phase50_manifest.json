@@ -1,0 +1,92 @@
+{
+  "phase": "phase50",
+  "generated_utc": "2026-12-26T13:53:08Z",
+  "n_artifacts": 17,
+  "artifacts": [
+    {
+      "path": "reports/phase50/figures/fig1_phase50_real_rna_vs_abseq_decoupling.png",
+      "bytes": 82293,
+      "sha256": "ec3523ca3754101daa042ce28377ec86a887f4016d9239297dc773b32e80498a"
+    },
+    {
+      "path": "reports/phase50/figures/fig2_phase50_collateral_identity_tradeoff.png",
+      "bytes": 114426,
+      "sha256": "ccf4a1635ff9d709638bf5b8730136fc40228287cf1bb64aa7db694a9450c1f1"
+    },
+    {
+      "path": "reports/phase50/figures/fig3_phase50_l0_l7_readiness_gap.png",
+      "bytes": 73361,
+      "sha256": "0ff3c01cf21a13198715e79def05a4a6bc844d6bc490d5ea3c400db201c0b9db"
+    },
+    {
+      "path": "reports/phase50/phase50_collateral_identity_monitor.csv",
+      "bytes": 2741,
+      "sha256": "734607bb35f8ada97218d77abeeb4b2a7177afab352f0fd7e2d55b65ff7e02bc"
+    },
+    {
+      "path": "reports/phase50/phase50_experimental_program.csv",
+      "bytes": 2173,
+      "sha256": "3ecde6e61b0ad3ddce990d37ff430d32ed2c2686e92d0b8652321cdac00d52a6"
+    },
+    {
+      "path": "reports/phase50/phase50_experimental_protocol.md",
+      "bytes": 4183,
+      "sha256": "0fe3736a7c8398fd0471a087e580fae909490ffd4e3851305c3f6f66be31e275"
+    },
+    {
+      "path": "reports/phase50/phase50_four_layer_safety.csv",
+      "bytes": 2234,
+      "sha256": "5950da75642b7de03eda712ee1f8efeec682c61f4b264c125adf8ec81fe5fb31"
+    },
+    {
+      "path": "reports/phase50/phase50_l0_l7_priority_decisions.csv",
+      "bytes": 4483,
+      "sha256": "2523342e77b5fdcefc962b1be6f9e7ea1710470c217e790d99ef021b8dc764d1"
+    },
+    {
+      "path": "reports/phase50/phase50_predefined_endpoints.csv",
+      "bytes": 801,
+      "sha256": "4f0d2be3fc1d41ffc0a3c4ef064aed162caaf926907b4a210a1619211cabf9ab"
+    },
+    {
+      "path": "reports/phase50/phase50_public_flow_dataset_inventory.csv",
+      "bytes": 918,
+      "sha256": "763c5a37d4b889b8aaccc903347b33dc0a68f6b9840f92bca56dbf56ae97ac4f"
+    },
+    {
+      "path": "reports/phase50/phase50_rna_protein_concordance.csv",
+      "bytes": 3925,
+      "sha256": "be01e56a53ab60296833d7a738dd9956daf832ae76f009c4b41a1e928ea03e58"
+    },
+    {
+      "path": "reports/phase50/phase50_scientific_report.md",
+      "bytes": 3631,
+      "sha256": "bd9c3878a0dc33979d6de716449186a58f18802d33d6a726bf1457ce1af36371"
+    },
+    {
+      "path": "reports/phase50/phase50_summary.json",
+      "bytes": 1930,
+      "sha256": "dc319100b98b1087e24bc5391acfc2719adea9d60ed631c4510007bae89118e9"
+    },
+    {
+      "path": "reports/phase50/templates/calibration_beads_template.csv",
+      "bytes": 117,
+      "sha256": "cd068441fa675ab3a627735c15c35688ef3c7dafb6eed134b9a24f0d78235b3d"
+    },
+    {
+      "path": "reports/phase50/templates/cart_carryover_coculture_template.csv",
+      "bytes": 273,
+      "sha256": "970bbdc7a5fc4c7286746352315afdd5673428c7cd268d780bd29f5d1387a38f"
+    },
+    {
+      "path": "reports/phase50/templates/fcs_sample_manifest_template.csv",
+      "bytes": 186,
+      "sha256": "3c128e71432bd71ce612158b78d10a32841e0502d4eb2f1e049833baf959f219"
+    },
+    {
+      "path": "reports/phase50/templates/flow_surface_panel_template.csv",
+      "bytes": 276,
+      "sha256": "9ee21ff362b282d3f398ca5d8bdaad005f89202656676c3d0c568131c5d87017"
+    }
+  ]
+}
