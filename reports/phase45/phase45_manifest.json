@@ -1,0 +1,98 @@
+{
+  "phase": "phase45",
+  "generated_utc": "2026-12-26T08:41:01Z",
+  "base_commit": "baffa257f6f74e2d38f0663c7d495f76ce4dc240",
+  "branch": "main",
+  "phase29_scores_modified": false,
+  "source_code_modified": false,
+  "historical_datasets_modified": false,
+  "new_models_added": false,
+  "github_release_published": false,
+  "antigen_restoration_claimed": false,
+  "car_t_efficacy_claimed": false,
+  "independent_replay": {
+    "total_hypotheses": 296,
+    "queue_rows": 285,
+    "watchlist_rows": 11,
+    "queue_ids_exact": true,
+    "watch_ids_exact": true,
+    "queue_scores_exact": true,
+    "watch_scores_exact": true,
+    "queue_tiers_exact": true,
+    "watch_tiers_exact": true,
+    "invariants_passed": true,
+    "raw_arithmetic_vs_stored_zeroed_rows": 12,
+    "low_tier_score_inversions": 1,
+    "indirect_defaulted_to_cd19_total": 182,
+    "indirect_direct_cd19_targets": 17,
+    "indirect_dup_chembl_extra_rows": 3,
+    "chembl_missing_moa_rows": "208 / 272",
+    "cellgemma_weight_all_rows": 0.0
+  },
+  "empirical_background_checks": {
+    "gse78234_kopn8_paired_q_lt_05": "9717/54675 (17.8%)",
+    "gse78234_kopn8_welch_q_lt_05": "7580/54675 (13.9%)",
+    "gse78234_sem_paired_q_lt_05": "8067/54675 (14.8%)",
+    "gse78234_reh_paired_q_lt_05": "1465/54675 (2.7%)",
+    "gse78234_jurkat_paired_q_lt_05": "24/54675 (0.04%)",
+    "gse78234_kopn8_cd22_abs_delta_pct": 91.3,
+    "gse78234_kopn8_ms4a1_abs_delta_pct": 99.8,
+    "gse214319_nalm6_sig_padj_lt_05": "7517/19401 (38.7%)",
+    "gse214319_reh_wt_sig_padj_lt_05": "967/13440 (7.2%)",
+    "gse214319_reh_gcr_sig_padj_lt_05": "13648/22035 (61.9%)"
+  },
+  "independent_verdicts": {
+    "DIRECT::PANOBINOSTAT::MS4A1": "QUALIFIED_GO_TARGETED_IN_VITRO_SCREEN_KOPN8_FIRST",
+    "DIRECT::PANOBINOSTAT::CD22": "CONTESTED_SECONDARY_COMESURED_ONLY_NOT_STANDALONE_RANK1",
+    "DIRECT::DEXAMETHASONE::CD33": "NO_GO_FOR_ANTIGEN_RESTORATION_PRIORITIZATION"
+  },
+  "historical_manifests_verified": {
+    "manifest_count": 17,
+    "entries_verified_ok": 285,
+    "mismatches": 0,
+    "missing": 0
+  },
+  "pytest_full_suite": {
+    "command": "pytest -q --tb=short",
+    "result": "185 passed, 1 warning in 187.50s (0:03:07)",
+    "warning_node": "tests/test_phase6_validation.py::test_phase6_decimal_corruption_abseq_and_divergent_tradeoffs"
+  },
+  "deliverables_count": 7,
+  "deliverables": [
+    {
+      "path": "reports/phase45/phase45_alternative_explanations.md",
+      "bytes": 8186,
+      "sha256": "06ecefd31f9242f99962b2816bd46900aef11fd4c778e7f2149578c712f6ea00"
+    },
+    {
+      "path": "reports/phase45/phase45_candidate_challenge.md",
+      "bytes": 13335,
+      "sha256": "2b53429dc6076b2336c8d2dc03363111658045785dc33563b6930c9cde56bcfa"
+    },
+    {
+      "path": "reports/phase45/phase45_dataset_independence_audit.md",
+      "bytes": 7721,
+      "sha256": "e7e348110468a8f6b7910337817a3e1625d9350df38d8cead7f02cde34eba6a7"
+    },
+    {
+      "path": "reports/phase45/phase45_executive_summary.md",
+      "bytes": 6298,
+      "sha256": "72b275e4a0553920b346b9e99c810dd0016fc71f1bfd03d174f71b2922c0506d"
+    },
+    {
+      "path": "reports/phase45/phase45_experimental_evidence_gaps.md",
+      "bytes": 5488,
+      "sha256": "d7449518cfaafe46eb8d771da45f0a7b6593857dc3ecff2d4aaa063fe2a1e4d9"
+    },
+    {
+      "path": "reports/phase45/phase45_independent_verdict.md",
+      "bytes": 5786,
+      "sha256": "da492cb348dc84f164175055309359405ab2986bd1f08f4d98499d06fb47b2e2"
+    },
+    {
+      "path": "reports/phase45/phase45_scoring_methodology_audit.md",
+      "bytes": 8695,
+      "sha256": "b0ffd6743b24f722ae2026cc6955747f3cc637f35568447b35d61681317573ba"
+    }
+  ]
+}
