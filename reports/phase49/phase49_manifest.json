@@ -1,0 +1,147 @@
+{
+  "phase": "phase49",
+  "generated_utc": "2026-12-26T12:15:45Z",
+  "n_artifacts": 28,
+  "artifacts": [
+    {
+      "path": "reports/phase49/figures/fig1_hdaci_class_comparison_heatmap.png",
+      "bytes": 217359,
+      "sha256": "f000e1bddde81e30471a4351dbf93b9eac427da983015537b8d1e3801dd2b0d7"
+    },
+    {
+      "path": "reports/phase49/figures/fig2_entinostat_arid5b_romidepsin_concordance.png",
+      "bytes": 228359,
+      "sha256": "b5d6c2ba466320a680cf92ae9959a099456d3e6b0b4b40621bf1c1b6ef2de47b"
+    },
+    {
+      "path": "reports/phase49/figures/fig3_gse73578_patient_gc_trajectories.png",
+      "bytes": 141329,
+      "sha256": "6b91ce80c877f08bacafd0099d3827e4166cbf83a471ca5f6b52a964c0549649"
+    },
+    {
+      "path": "reports/phase49/figures/fig4_gse153697_hash_escape_dropout_caveat.png",
+      "bytes": 58069,
+      "sha256": "545caedc35d00431661278023cbce9d4c68feae8da79ed008b0a0d8754b78c6f"
+    },
+    {
+      "path": "reports/phase49/figures/fig5_panobinostat_ms4a1_probeset_forest.png",
+      "bytes": 63156,
+      "sha256": "77198d7680d1f0e35a9d7c443024acd2b177d0e1464001133fc1170ee1f35969"
+    },
+    {
+      "path": "reports/phase49/figures/fig6_expanded_10antigen_safety_rna.png",
+      "bytes": 72934,
+      "sha256": "421e692b54a7c46314cd3c543773e97836967a813008892b227abbe7ad21d765"
+    },
+    {
+      "path": "reports/phase49/phase49_dataset_inventory.csv",
+      "bytes": 8948,
+      "sha256": "0bc8fa7301e31c04e11d3042e9c05911e2830d7ee5aa8731abca9a4869e76785"
+    },
+    {
+      "path": "reports/phase49/phase49_entinostat_arid5b_panel.csv",
+      "bytes": 14272,
+      "sha256": "bf428713812677bf704a709e2aa42676236b53ab40e1977fee4b3f4c1abe9f7b"
+    },
+    {
+      "path": "reports/phase49/phase49_expanded_safety_10antigens.csv",
+      "bytes": 4237,
+      "sha256": "3c85543a8a39916a5d56130514638dc189e262123e312649f8083d1f7a37d5cd"
+    },
+    {
+      "path": "reports/phase49/phase49_experimental_templates.csv",
+      "bytes": 1250,
+      "sha256": "3e7ba1cbc7f6e3584abedc68976ba937576f78670a7b6f6c979a1b3d03acc8b2"
+    },
+    {
+      "path": "reports/phase49/phase49_five_tier_antigen_matrix.csv",
+      "bytes": 9479,
+      "sha256": "11294885fcaee9cee49ef20c6f0df702b001d2f72f296f031cd9148b2a985c48"
+    },
+    {
+      "path": "reports/phase49/phase49_gse138177_mllr_hdaci_exploratory.csv",
+      "bytes": 21530,
+      "sha256": "1192c71dc53410c3fcda6229202a1aa5cd98990b36a0f1fbcbb4c36f9b5a71ae"
+    },
+    {
+      "path": "reports/phase49/phase49_gse153697_coexpression_escape.csv",
+      "bytes": 2470,
+      "sha256": "22db6f0fcf4a2523c0f9fafbd1ecaa9ced35f67e8479187252992693dd1dc36e"
+    },
+    {
+      "path": "reports/phase49/phase49_gse153697_sc_distributions.csv",
+      "bytes": 39825,
+      "sha256": "a7aa38e0e50d8379f98bb8c89a486d74bfacddae6ff193affe27a51727950cad"
+    },
+    {
+      "path": "reports/phase49/phase49_gse302493_abseq_baseline.csv",
+      "bytes": 4434,
+      "sha256": "abe32c84b0ac8a134c1e30dd16443c124ba65089711799b54abfffeacf9aa3aa"
+    },
+    {
+      "path": "reports/phase49/phase49_gse73578_patient_trajectories.csv",
+      "bytes": 59643,
+      "sha256": "a65a87efbee85ed0b36ebd94f2181b84e266b049ed09d8230a1007bec0d7941b"
+    },
+    {
+      "path": "reports/phase49/phase49_hdaci_class_comparison.csv",
+      "bytes": 24977,
+      "sha256": "74ab1a4bea2be8ff8b47e158a2ae5b08b247052f25caad65353b2660754fe6f1"
+    },
+    {
+      "path": "reports/phase49/phase49_l0_l7_go_hold_nogo_decisions.csv",
+      "bytes": 9991,
+      "sha256": "afbdcc589d90cc47361630445f0621cb64de7f5b7379b668905687191d026368"
+    },
+    {
+      "path": "reports/phase49/phase49_mechanisms_table.csv",
+      "bytes": 2973,
+      "sha256": "fe7e05db7c845763f3d8923e5df8f5a0a80827cbe25c35bf73ef7c1f1310c93f"
+    },
+    {
+      "path": "reports/phase49/phase49_panobinostat_lodo_loco.csv",
+      "bytes": 608,
+      "sha256": "e654571b76c6ceb28b5d411fa36aad285bd23b3eb2dfc5552c248b7f97cffd7a"
+    },
+    {
+      "path": "reports/phase49/phase49_panobinostat_probeset_forest.csv",
+      "bytes": 11686,
+      "sha256": "be8037618a72ba330b44b88786dae5bcfa71dc08a26bd025a17088711bf5cdf0"
+    },
+    {
+      "path": "reports/phase49/phase49_patient_pdx_validation.csv",
+      "bytes": 11123,
+      "sha256": "e9c544fb0949b73f14658ca3ba9a1371e7b197bbc0b092cbb5b3e2b74752c919"
+    },
+    {
+      "path": "reports/phase49/phase49_real_dose_time_rna.csv",
+      "bytes": 5412,
+      "sha256": "0b7ff33eff2abb993a2408deb87cebc50612605d2e47c79b2b1cdbb7c8fda289"
+    },
+    {
+      "path": "reports/phase49/phase49_romidepsin_combo_comparison.csv",
+      "bytes": 3620,
+      "sha256": "dba506743f6194d40f0dd383240454b9857817c8d114d9bfe06b71a3b00ae684"
+    },
+    {
+      "path": "reports/phase49/phase49_romidepsin_deep_panel.csv",
+      "bytes": 57894,
+      "sha256": "1c5b2623cdd0bb0b631553bb19865dcfb36dfab6d13e3268494ee62c81fbee2e"
+    },
+    {
+      "path": "reports/phase49/phase49_scientific_report.md",
+      "bytes": 9029,
+      "sha256": "f154935baf1dc2590d5e3164c1f29ca4688a8fe569cdf7846dedccdb3751f160"
+    },
+    {
+      "path": "reports/phase49/phase49_statistical_robustness.csv",
+      "bytes": 2229,
+      "sha256": "4d3b0a40f64d589114469cae659c24a17f173c5866356cfb5d9466ec2fa9b850"
+    },
+    {
+      "path": "reports/phase49/phase49_summary.json",
+      "bytes": 9156,
+      "sha256": "4646332c90bb442fcbae33250d43f80a4442856c3f8f85e43e5b75e95aaa98be"
+    }
+  ]
+}

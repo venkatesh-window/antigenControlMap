@@ -1,0 +1,11 @@
+check_domain,dataset,metric,result,pass_or_flag
+Entinostat_CD22_norm_sensitivity,GSE297397,log2(x+1) vs log2(CPM+1) vs rank-pct,"CD22 log2(x+1)=+1.4641 vs log2(CPM+1)=+1.5143; global DE >=10: 36.84%, >=50: 40.18%.",CHECKED_CONSISTENT
+Entinostat_ARID5B_matched_null,GSE297397,"Expression-decile-binned permutation null (1,000 perms)","obs_rho=0.1185, null_mean=0.09971, null_sd=0.00802, perm_p=0.00399",FLAG_CORRELATION_NOT_MEDIATION
+Romidepsin_expressed_gene_DE_fix,GSE234091,"Filtered mean_FPKM>=1.0 vs unfiltered 58,735 rows",unfiltered_de_pct=0.0% vs filtered_fpkm_ge1_de_pct=0.3% (n=11717 genes),FIXED_ZERO_INFLATION
+Romidepsin_vs_Entinostat_no_pool,GSE234091 vs GSE297397,Cross-drug matched-gene Spearman + binned null,"n_matched=9540, rho=0.7129, perm_p=0.002",CHECKED_SEPARATE_DRUGS
+Panobinostat_MS4A1_LODO_and_LOCO,GSE78234;GSE26790,Leave-one-dataset-out & leave-one-cell-line-out,Dropping GSE78234 OR KOPN-8 reduces positive significant B-ALL lines from 1 -> 0 (100% single-line KOPN-8 dependence!).,FLAG_SINGLE_LINE_KOPN8_DEPENDENT
+Panobinostat_MS4A1_heterogeneity,GSE78234(3 lines)+GSE26790(TOM-1),"Cochran Q / I^2 (diagnostic ONLY, NOT pooled)","{'k_studies': 4, 'cochran_q': 247.655, 'df': 3, 'p_het': 0.0, 'i2_pct': 98.8, 'sign_concordance': '2/4 same sign (2+ / 2-)', 'pooled_estimate_reported': False, 'note': 'Heterogeneity diagnostic ONLY; incompatible microarray/FPKM/count scales are NOT meta-pooled into a single effect claim.'}",HIGH_HETEROGENEITY_MODEL_SPECIFIC
+GSE138177_n1_anti_pseudoreplication,GSE138177,Drug arms n=1/arm,Zero p-values computed for LBH589/SAHA drug arms; flagged EXPLORATORY_N1_NO_PVALUE.,STRICT_PASS
+GSE153697_patient_level_guard,GSE153697,Cells vs patients separation,"2,919 cells belong to n=1 patient (4 hash.ID FACS populations); never treated as n=2,919 independent patients.",STRICT_PASS
+GSE309451_mouse_vs_patient_guard,GSE309451,Mice vs PDX donor separation,"n=3 Vehicle vs 3 CHEMO mice represent 1 PDX donor (PDX_HBALL10), not 3 patients.",STRICT_PASS
+GSE302493_baseline_vs_posttx_guard,GSE302493,AbSeq modality labeling,CD19/CD22/CD33/CD38/CD81 BD AbSeq is REAL baseline untreated PDLTC surface protein (n=1 PDLTC); NOT post-drug surface restoration.,STRICT_PASS

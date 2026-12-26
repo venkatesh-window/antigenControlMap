@@ -1,0 +1,8 @@
+analysis_type,dropped_unit,n_lines_remaining,lines_remaining,n_lines_positive_p_lt_05,median_ms4a1_lfc,min_ms4a1_lfc,max_ms4a1_lfc,retains_supported_ms4a1_hit
+LODO,NONE,4,KOPN-8;REH;SEM;TOM-1,1,0.1381,-0.0788,2.7958,True
+LODO,GSE78234,1,TOM-1,0,0.3323,0.3323,0.3323,False
+LODO,GSE26790,3,KOPN-8;REH;SEM,1,-0.0561,-0.0788,2.7958,True
+LOCO,GSE78234:KOPN-8,3,REH;SEM;TOM-1,0,-0.0561,-0.0788,0.3323,False
+LOCO,GSE78234:REH,3,KOPN-8;SEM;TOM-1,1,0.3323,-0.0788,2.7958,True
+LOCO,GSE78234:SEM,3,KOPN-8;REH;TOM-1,1,0.3323,-0.0561,2.7958,True
+LOCO,GSE26790:TOM-1,3,KOPN-8;REH;SEM,1,-0.0561,-0.0788,2.7958,True

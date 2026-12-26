@@ -9,6 +9,7 @@ import pandas as pd
 import streamlit as st
 
 from src.visualization.phase46_47_views import filter_v2_df, load_phase46_47_bundle
+from src.visualization.phase49_views import render_phase49_view
 
 
 def _render_phase48_extended_view() -> None:
@@ -83,12 +84,19 @@ def main() -> None:
 
     mode = st.radio(
         "Explorer View",
-        options=["Phase 46-47 Core (10 Tabs)", "Phase 48 Extended Validation (6 Tabs)"],
+        options=[
+            "Phase 46-47 Core (10 Tabs)",
+            "Phase 48 Extended Validation (6 Tabs)",
+            "Phase 49 Patient, Escape & Evidence (10 Tabs)",
+        ],
         horizontal=True,
         key="p46_p48_mode",
     )
     if mode == "Phase 48 Extended Validation (6 Tabs)":
         _render_phase48_extended_view()
+        return
+    if mode == "Phase 49 Patient, Escape & Evidence (10 Tabs)":
+        render_phase49_view()
         return
 
     bundle = load_phase46_47_bundle()

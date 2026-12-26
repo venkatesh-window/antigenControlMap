@@ -1,0 +1,300 @@
+{
+  "phase": "phase49",
+  "generated_utc": "2026-12-26T12:15:45Z",
+  "phase29_p46_p48_frozen_modified": false,
+  "experimental_data_status": "AWAITING_REAL_EXPERIMENTAL_DATA",
+  "cellgemma_weight": 0.0,
+  "raw_downloads_p49_mb": 84.62,
+  "raw_download_verification": {
+    "manifests": [
+      {
+        "manifest": "data/raw/geo/phase46_47/download_manifest_phase46_47.json",
+        "phase": "phase46_47",
+        "total_bytes": 51556191,
+        "ok": 10,
+        "bad": 0,
+        "missing": 0,
+        "status": "OK"
+      },
+      {
+        "manifest": "data/raw/geo/phase48/download_manifest_phase48.json",
+        "phase": "phase48",
+        "total_bytes": 25248582,
+        "ok": 2,
+        "bad": 0,
+        "missing": 0,
+        "status": "OK"
+      },
+      {
+        "manifest": "data/raw/geo/phase49/download_manifest_phase49.json",
+        "phase": "phase49",
+        "total_bytes": 88725986,
+        "ok": 13,
+        "bad": 0,
+        "missing": 0,
+        "status": "OK"
+      }
+    ],
+    "total_ok": 25,
+    "total_bad": 0,
+    "total_missing": 0
+  },
+  "external_gap_summary": {
+    "pride_api_queries_checked": [
+      "panobinostat B-ALL (0 projects)",
+      "entinostat B-ALL (0 projects)",
+      "romidepsin B-ALL (0 projects)",
+      "CD22 CAR-T surfaceome (0 projects)"
+    ],
+    "post_treatment_surface_protein_public_datasets_found": 0,
+    "baseline_surface_protein_datasets_verified": [
+      "GSE302493 (ALL-BV AbSeq: CD19, CD22, CD33, CD38, CD81)",
+      "MENDELEY_X6KKJP7XYV (3 pre/relapse pairs AbSeq)",
+      "PXD016800 (baseline surfaceome)",
+      "GSE283984 (healthy B-cell AbSeq)"
+    ],
+    "additional_entinostat_ball_rna_datasets_found": 0,
+    "additional_panobinostat_ball_rna_datasets_found": 1,
+    "additional_panobinostat_ball_accession": "GSE138177 (RS4;11 & SEM bortezomib-resistant pro-B MLL-r; n=1/drug arm exploratory only!)",
+    "experimental_upload_pathway_preserved": "src/pipeline/phase37 + src/pipeline/phase38 + src/pipeline/phase48/surface_and_cart_workflows.py + Phase 49 validator extensions"
+  },
+  "entinostat_summary": {
+    "status": "OK",
+    "cd22_log2fc": 1.4641,
+    "cd22_log2fc_cpm": 1.5143,
+    "cd22_q_welch": 0.00516,
+    "cd22_q_paired": 0.03538,
+    "cd22_signed_pct_ge10": 94.3,
+    "norm_sensitivity_note": "CD22 log2(x+1)=+1.4641 vs log2(CPM+1)=+1.5143; global DE >=10: 36.84%, >=50: 40.18%.",
+    "de_pct_expr_ge10": 36.84,
+    "de_pct_expr_ge50": 40.18,
+    "arid5b_spearman_rho": 0.1185,
+    "arid5b_null_mean_rho": 0.09971,
+    "arid5b_null_sd_rho": 0.00802,
+    "arid5b_z_vs_null": 2.34,
+    "arid5b_perm_p": 0.00399,
+    "arid5b_null_detail": {
+      "n_matched": 12077,
+      "spearman_rho": 0.1185,
+      "pearson_r": 0.0599,
+      "null_mean_rho": 0.09971,
+      "null_sd_rho": 0.00802,
+      "z_vs_null": 2.34,
+      "perm_p_two_sided": 0.00399,
+      "n_perm": 500,
+      "n_expr_bins": 10
+    },
+    "arid5b_overlap_up_lfc1": {
+      "odds_ratio": 8.116,
+      "p_one_sided": 1.427739671802107e-105,
+      "overlap": 255
+    },
+    "arid5b_overlap_dn_lfc1": {
+      "odds_ratio": 3.723,
+      "p_one_sided": 0.029989584293384657,
+      "overlap": 4
+    },
+    "gse297398_cutrun_context": "GSE297398 CUT&Run metadata verified (47 NALM6 samples; ARID5B-HDAC1/2 repressor complex tethers HDAC1/2 to enhancers/promoters; genomic binding peaks NOT downloaded; does NOT prove ARID5B mediates Entinostat CD22 induction).",
+    "mediation_claim_permitted": false,
+    "entinostat_additional_geo_datasets_found": 0,
+    "module_summary": [
+      {
+        "module": "B_CELL_IDENTITY_CORE",
+        "genes": "PAX5;EBF1;IKZF1;CD79A;CD79B;CD72;CD19",
+        "entinostat_mean_log2fc": 0.0629,
+        "arid5b_ko_mean_log2fc": 0.0096
+      },
+      {
+        "module": "STRESS_APOPTOSIS",
+        "genes": "CDKN1A;PMAIP1;BCL2L11;BAX;DDIT3",
+        "entinostat_mean_log2fc": 0.4032,
+        "arid5b_ko_mean_log2fc": -0.0535
+      },
+      {
+        "module": "CELL_CYCLE_PROLIF",
+        "genes": "MYC;MKI67",
+        "entinostat_mean_log2fc": -0.1333,
+        "arid5b_ko_mean_log2fc": 0.0893
+      },
+      {
+        "module": "HDAC_TARGETS",
+        "genes": "HDAC1;HDAC2;HDAC3;HDAC6",
+        "entinostat_mean_log2fc": 0.1116,
+        "arid5b_ko_mean_log2fc": 0.1891
+      }
+    ]
+  },
+  "romidepsin_summary": {
+    "status": "OK",
+    "n_genes_total": 57167,
+    "n_expressed_fpkm_ge1": 11717,
+    "n6_wt_de_pct_unfiltered": 0.0,
+    "n6_wt_de_pct_fpkm_ge1": 0.3,
+    "n6_wt_de_pct_fpkm_ge1_paired": 0.0,
+    "n6_wt_median_abs_lfc": 0.1478,
+    "ra_ko_median_abs_lfc": 0.141,
+    "n6_wt_cd22_lfc": 0.9006,
+    "n6_wt_cd22_q_welch": 0.00349,
+    "n6_wt_cd22_q_paired": 0.00016,
+    "n6_ko_cd22_lfc": 0.5831,
+    "n6_ko_cd22_q_welch": 0.00075,
+    "ra_ko_cd22_lfc": 0.0226,
+    "ra_ko_cd22_q_welch": 0.80299,
+    "ent_rom_n_matched": 9540,
+    "ent_rom_spearman_rho": 0.7129,
+    "ent_rom_perm_p": 0.002,
+    "ent_rom_null_detail": {
+      "n_matched": 9540,
+      "spearman_rho": 0.7129,
+      "pearson_r": 0.7357,
+      "null_mean_rho": 0.02904,
+      "null_sd_rho": 0.00969,
+      "z_vs_null": 70.56,
+      "perm_p_two_sided": 0.002,
+      "n_perm": 500,
+      "n_expr_bins": 10
+    }
+  },
+  "panobinostat_summary": {
+    "kopn8_ms4a1_lfc": 2.79582,
+    "kopn8_ms4a1_q_welch": 0.0247,
+    "kopn8_cd22_lfc": 0.736064,
+    "kopn8_cd22_q_welch": 0.176,
+    "ms4a1_heterogeneity": {
+      "k_studies": 4,
+      "cochran_q": 247.655,
+      "df": 3,
+      "p_het": 0.0,
+      "i2_pct": 98.8,
+      "sign_concordance": "2/4 same sign (2+ / 2-)",
+      "pooled_estimate_reported": false,
+      "note": "Heterogeneity diagnostic ONLY; incompatible microarray/FPKM/count scales are NOT meta-pooled into a single effect claim."
+    },
+    "lodo_loco_note": "Dropping GSE78234 OR KOPN-8 reduces positive significant B-ALL lines from 1 -> 0 (100% single-line KOPN-8 dependence!).",
+    "gse138177_rs411_lbh589_n1_ms4a1": 0.8274,
+    "gse138177_rs411_lbh589_n1_cd19": -2.5079,
+    "post_tx_cd20_surface_datasets_found": 0
+  },
+  "givinostat_pdx_summary": {
+    "cd19_lfc": -1.5569,
+    "cd19_p_paired": 0.0142786445326494,
+    "cd19_q_paired": 0.05402,
+    "cd19_q_welch": 0.02166,
+    "ebf1_q_paired": 0.0001
+  },
+  "patient_meta": {
+    "gse73578_traj": {
+      "status": "OK",
+      "n_patients_paired_any": 36,
+      "ms4a1_patient_heterogeneity": {
+        "MS4A1_6h": {
+          "n_patients": 31,
+          "median_delta_log2": 0.5243,
+          "mean_delta_log2": 0.7154,
+          "pct_patients_up_ge_0_585": 48.4,
+          "pct_patients_down_le_neg_0_585": 6.5
+        },
+        "MS4A1_24h": {
+          "n_patients": 32,
+          "median_delta_log2": 1.0491,
+          "mean_delta_log2": 0.9263,
+          "pct_patients_up_ge_0_585": 65.6,
+          "pct_patients_down_le_neg_0_585": 6.2
+        }
+      }
+    },
+    "gse302493_bulk_rows": 13
+  },
+  "gse153697_sc_meta": {
+    "status": "OK",
+    "patient_count": 1,
+    "n_cells": 2919,
+    "hash_id_counts": {
+      "T1-CD19pos": 1189,
+      "T2-CD19neg": 764,
+      "T1-CD19neg": 524,
+      "T2-CD19pos": 442
+    },
+    "cluster_counts": {
+      "0": 1134,
+      "1": 794,
+      "2": 578,
+      "3": 306,
+      "4": 60,
+      "5": 47
+    }
+  },
+  "gse302493_abseq_meta": {
+    "status": "OK",
+    "n_cells": 21522,
+    "n_features_extracted": 19,
+    "patient_count": 1
+  },
+  "figures": [
+    "fig1_hdaci_class_comparison_heatmap.png",
+    "fig2_entinostat_arid5b_romidepsin_concordance.png",
+    "fig3_gse73578_patient_gc_trajectories.png",
+    "fig4_gse153697_hash_escape_dropout_caveat.png",
+    "fig5_panobinostat_ms4a1_probeset_forest.png",
+    "fig6_expanded_10antigen_safety_rna.png"
+  ],
+  "historical_manifests": {
+    "manifests_checked": 20,
+    "ok": 327,
+    "bad": 0,
+    "missing": 0
+  },
+  "qc_passed": 12,
+  "qc_total": 12,
+  "all_qc_passed": true,
+  "qc_checks": [
+    {
+      "rule": "p49_01_raw_downloads_verified",
+      "passed": true
+    },
+    {
+      "rule": "p49_02_historical_manifests_intact",
+      "passed": true
+    },
+    {
+      "rule": "p49_03_zero_cellgemma_weight",
+      "passed": true
+    },
+    {
+      "rule": "p49_04_no_surface_restoration_claimed_from_rna",
+      "passed": true
+    },
+    {
+      "rule": "p49_05_no_l4_to_l7_without_experiments",
+      "passed": true
+    },
+    {
+      "rule": "p49_06_no_arid5b_mediation_claim",
+      "passed": true
+    },
+    {
+      "rule": "p49_07_gse153697_hash_id_fixed",
+      "passed": true
+    },
+    {
+      "rule": "p49_08_gse138177_n1_no_pvalues",
+      "passed": true
+    },
+    {
+      "rule": "p49_09_gse302493_abseq_baseline_not_post_tx",
+      "passed": true
+    },
+    {
+      "rule": "p49_10_five_tier_matrix_50_rows",
+      "passed": true
+    },
+    {
+      "rule": "p49_11_figures_generated",
+      "passed": true
+    },
+    {
+      "rule": "p49_12_cd33_myeloid_safety_prioritized",
+      "passed": true
+    }
+  ]
+}
